@@ -42,6 +42,7 @@ const DEFAULTS = {
   lastActive: 0,
   meetingMinutesToday: 0,
   workMinutesToday: 0,
+  continuousWork: 0,   // phút làm LIÊN TỤC (reset khi nghỉ) — để nhắc nghỉ kiểu Pomodoro
   dayKey: "",
   salaryShownFor: ""   // "YYYY-MM" đã bắn sự kiện lương
 };
@@ -119,6 +120,15 @@ async function detect(countMinutes = false) {
     if (state !== "home" && countMinutes) data.workMinutesToday += 1;
   } else {
     state = inWorkHours ? "break" : "home";
+  }
+
+  // Phút làm LIÊN TỤC: cộng khi đang làm/họp/OT, reset khi nghỉ thật sự
+  if (countMinutes) {
+    if (state === "working" || state === "overtime" || state === "meeting") {
+      data.continuousWork = (data.continuousWork || 0) + 1;
+    } else if (state === "break" || state === "home" || state === "off") {
+      data.continuousWork = 0;
+    }
   }
 
   // Ngày lương đè lên mọi trạng thái trong cả ngày hôm đó

@@ -1,5 +1,5 @@
 /* ===== QUẢN LÝ CỬA SỔ: DẢI (kèm panel mở rộng) + MÀN TẠO NHÂN VẬT ===== */
-let stripId = null, creatorId = null;
+let stripId = null, creatorId = null, dashId = null;
 
 async function openOrFocus(curId, url, w, h) {
   if (curId !== null) {
@@ -22,6 +22,9 @@ chrome.runtime.onMessage.addListener((msg) => {
   if (msg === "open-creator") {
     (async () => { creatorId = await openOrFocus(creatorId, "src/ui/detail.html", 400, 700); })();
   }
+  if (msg === "open-dashboard") {
+    (async () => { dashId = await openOrFocus(dashId, "src/dev/dashboard.html", 1240, 460); })();
+  }
 });
 
 // Tạo nhân vật xong (configured bật) → tự mở/focus dải
@@ -34,4 +37,5 @@ chrome.storage.onChanged.addListener((ch) => {
 chrome.windows.onRemoved.addListener((id) => {
   if (id === stripId) stripId = null;
   if (id === creatorId) creatorId = null;
+  if (id === dashId) dashId = null;
 });

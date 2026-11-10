@@ -117,15 +117,15 @@ function drawCharSprite(ctx, frame, moodIdx, av, x, y, scale) {
   ctx.drawImage(b.body, frame * W, gy, W, H, x, y, dw, dh);
   const outfitI = Math.min(av.outfit || 0, OUTFIT_COUNT - 1);
   ctx.drawImage(b.outfit, outfitI * W, gy, W, H, x, y, dw, dh);
-  const hairI = Math.min(av.hair || 0, HAIR_COUNT - 1);
-  ctx.drawImage(b.hair, hairI * W, 0, W, H, x, y, dw, dh);
-  // Khung 8-9 = dáng ngồi quay sang phải → dùng mặt nghiêng (khung 4-7 của face sheet)
+  // Khung 8-9 = dáng ngồi quay sang phải → mặt nghiêng + tóc dồn ra sau gáy (dịch trái)
   const side = frame >= 8;
+  const hairI = Math.min(av.hair || 0, HAIR_COUNT - 1);
+  ctx.drawImage(b.hair, hairI * W, 0, W, H, x - (side ? 2 * scale : 0), y, dw, dh);
   ctx.drawImage(Sheets.face, ((moodIdx || 0) + (side ? 4 : 0)) * W, 0, W, H, x, y, dw, dh);
   // tương thích cũ: av.glasses (bool) → kính vuông; mới: av.acc (số 0-19)
   const accI = typeof av.acc === "number" ? av.acc : (av.glasses ? 0 : -1);
   if (accI >= 0 && accI < ACC_COUNT) {
-    const dx = side && SIDE_SHIFT_ACCS.has(accI) ? 4 * scale : 0;
+    const dx = side && SIDE_SHIFT_ACCS.has(accI) ? 3 * scale : 0;
     ctx.drawImage(b.acc, accI * W, 0, W, H, x + dx, y, dw, dh);
   }
   return true;

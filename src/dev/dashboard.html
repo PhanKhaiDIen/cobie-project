@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="../ui/bar.css" />
+<title>Dashboard test sự kiện</title>
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
+  h1 { font-size: 13px; letter-spacing: 2px; color: var(--gold); }
+  #cvWrap { flex: none; background: #14121F; box-shadow: 0 0 0 2px var(--line); }
+  #cv { width: 100%; height: 128px; image-rendering: pixelated; display: block; }
+
+  .cols { display: flex; gap: 14px; flex: 1; min-height: 0; }
+  .box { background: var(--panel); box-shadow: 0 0 0 2px var(--line); padding: 10px; }
+  .box h2 { font-size: 9px; letter-spacing: 1px; color: var(--soft); margin-bottom: 8px; }
+
+  #evBtns { flex: 1.2; overflow-y: auto; }
+  #evBtns::-webkit-scrollbar { width: 6px; }
+  #evBtns::-webkit-scrollbar-thumb { background: var(--line); }
+  #evBtns .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #evBtns button {
+    font-family: inherit; font-size: 10px; padding: 7px 6px; text-align: left;
+    border: none; background: var(--panel2); color: var(--ink);
+    cursor: pointer; box-shadow: 0 0 0 2px var(--line);
+  }
+  #evBtns button.on { background: var(--gold); color: #3A2B00; box-shadow: 0 0 0 2px var(--gold); }
+  #evBtns button.natural { grid-column: 1 / -1; text-align: center; }
+
+  #playback { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .prow { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--soft); }
+  .prow button, .prow select {
+    font-family: inherit; font-size: 10px; padding: 5px 8px; border: none;
+    background: var(--panel2); color: var(--ink); cursor: pointer; box-shadow: 0 0 0 2px var(--line);
+  }
+  .prow button.on { background: var(--teal); color: #10251F; box-shadow: 0 0 0 2px var(--teal); }
+  #kSlider { flex: 1; accent-color: #F2C14E; }
+  #kVal { color: var(--gold); font-weight: 700; width: 38px; }
+
+  #sched { flex: 1; }
+  #schedList { font-size: 10px; line-height: 1.9; color: var(--ink); }
+  #schedList em { font-style: normal; color: var(--gold); font-weight: 700; }
+  .hint { font-size: 9px; color: var(--soft); margin-top: 8px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<h1>🧪 DASHBOARD TEST SỰ KIỆN</h1>
+<div id="cvWrap"><canvas id="cv" width="560" height="64"></canvas></div>
+
+<div class="cols">
+  <div class="box" id="evBtns">
+    <h2>ÉP SỰ KIỆN (click để phát)</h2>
+    <div class="grid" id="evGrid"></div>
+  </div>
+
+  <div class="box" id="playback">
+    <h2>ĐIỀU KHIỂN</h2>
+    <div class="prow">
+      <button id="playBtn" class="on">⏸ PAUSE</button>
+      <select id="speedSel">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+      <button id="nightBtn">🌙 ĐÊM</button>
+      <button id="loopBtn" class="on">🔁 LẶP</button>
+    </div>
+    <div class="prow">
+      <span>TIẾN ĐỘ</span>
+      <input id="kSlider" type="range" min="0" max="1000" value="0" />
+      <span id="kVal">—</span>
+    </div>
+    <div class="prow">
+      <span>GIỜ TRONG NGÀY</span>
+      <input id="hourSlider" type="range" min="0" max="24" step="0.25" value="12" />
+      <span id="hourVal">THẬT</span>
+      <button id="hourReal" title="Về giờ thật">⟲</button>
+    </div>
+    <p class="hint">Chọn sự kiện bên trái rồi tua bằng thanh trượt hoặc để tự chạy.
+    "TỰ NHIÊN" trả về lịch random thật (~5-10 phút/sự kiện). Chế độ đêm chỉ có 3 sự kiện ngoài trời.</p>
+  </div>
+
+  <div class="box" id="sched">
+    <h2>LỊCH SỰ KIỆN TỰ NHIÊN SẮP TỚI</h2>
+    <div id="schedList">…</div>
+  </div>
+</div>
+
+<script src="../art/palette.js"></script>
+<script src="../art/charsheet.js"></script>
+<script src="../art/sprites.js"></script>
+<script src="../art/scenes-strip.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

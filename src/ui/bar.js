@@ -6,10 +6,10 @@ const ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
 let cfg = null;
-let expanded = false;
 let demoState = null;
 let currentState = null;
 let speechTimer = 0;
+let applying = false;   // đang tự chỉnh kích thước → bỏ qua sự kiện resize do chính mình gây ra
 
 const STRIP_INNER = 128;  // chiều cao vùng dải (px hiển thị) — nhân vật 32×48 cần canvas cao 64
 
@@ -24,11 +24,12 @@ function fitCanvas() {
   }
 }
 
-// Đặt kích thước cửa sổ theo trạng thái mở rộng; luôn đậu sát đáy màn hình
+// Bố cục KHOÁ CỨNG: panel + dải luôn hiển thị cùng nhau, cửa sổ luôn đúng
+// kích thước và đậu sát đáy màn hình. Người dùng kéo giãn → tự nảy về.
 async function applyWindow() {
+  applying = true;
   const frame = Math.max(0, window.outerHeight - window.innerHeight); // viền + thanh tiêu đề
-  $("#panel").hidden = !expanded;
-  const panelH = expanded ? $("#panel").offsetHeight : 0; // đo chiều cao thật của panel
+  const panelH = $("#panel").offsetHeight;                            // đo chiều cao thật
   const win = await chrome.windows.getCurrent();
   const W = Math.min(screen.availWidth - 60, 1160);
   const H = STRIP_INNER + panelH + frame;
@@ -37,13 +38,17 @@ async function applyWindow() {
     left: Math.round((screen.availWidth - W) / 2),
     top: screen.availHeight - H
   });
-  $("#hint").textContent = expanded ? "▼ THU GỌN" : "CLICK ĐỂ MỞ ▲";
-  if (!expanded && demoState) { // đóng panel → bỏ chế độ xem thử, về trạng thái thật
-    demoState = null;
-    document.querySelectorAll(".demo-btns button").forEach((x) => x.classList.remove("on"));
-  }
   fitCanvas();
+  setTimeout(() => { applying = false; }, 250);
 }
+
+// Khoá tỉ lệ: mọi thay đổi kích thước từ bên ngoài đều bị chỉnh lại
+let relockTimer = 0;
+window.addEventListener("resize", () => {
+  if (applying) return;
+  clearTimeout(relockTimer);
+  relockTimer = setTimeout(applyWindow, 250);
+});
 
 /* ---------------- panel: tâm trạng / năng lượng / số liệu ---------------- */
 const MOOD_OF = { working: 65, meeting: 45, break: 90, slacking: 85, overtime: 25, salary: 100, home: 80, off: 60 };
@@ -79,7 +84,10 @@ function setSpeech(state) {
   const info = STATE_LABELS[state] || STATE_LABELS.off;
   const sp = $("#speech");
   sp.hidden = false;
-  sp.textContent = info.lines[Math.floor(Math.random() * info.lines.length)];
+  // ngồi làm 50 phút liên tục → câu thoại chuyển sang nhắc nghỉ
+  const needBreak = cfg && (cfg.continuousWork || 0) >= 50 && (state === "working" || state === "overtime");
+  const lines = needBreak ? BREAK_LINES : info.lines;
+  sp.textContent = lines[Math.floor(Math.random() * lines.length)];
   sp.classList.remove("pop");
   void sp.offsetWidth;
   sp.classList.add("pop");
@@ -95,11 +103,18 @@ function setState(state) {
 }
 
 /* ---------------- vòng lặp ---------------- */
+const BREAK_LINES = ["Ngồi 50' rồi, nghỉ chút đi!", "Đi rót nước đi sếp ơi ☕", "Duỗi lưng cái đã~", "Mắt mỏi rồi, nhìn xa 20 giây!"];
+
 function loop(t) {
   fitCanvas();
   const state = demoState || (cfg && cfg.state) || "off";
   if (state !== currentState) setState(state);
   if (t - speechTimer > 6000) { speechTimer = t; setSpeech(state); }
+  // bơm thống kê làm việc THẬT cho cảnh (nhắc nghỉ + deadline mode)
+  globalThis.WORK_STATS = {
+    workMin: (cfg && cfg.workMinutesToday) || 0,
+    continuous: (cfg && cfg.continuousWork) || 0,
+  };
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
   requestAnimationFrame(loop);
 }
@@ -127,11 +142,17 @@ chrome.storage.onChanged.addListener((changes) => {
 });
 
 /* ---------------- tương tác ---------------- */
-$("#stripWrap").addEventListener("click", () => { expanded = !expanded; applyWindow(); });
-
 $("#editBtn").addEventListener("click", async () => {
   await chrome.storage.local.set({ configured: false });
   chrome.runtime.sendMessage("open-creator");
+});
+
+$("#devBtn").addEventListener("click", async () => {
+  // mở trực tiếp, không đi qua background (tránh trường hợp context cũ bị vô hiệu)
+  await chrome.windows.create({
+    url: chrome.runtime.getURL("src/dev/dashboard.html"),
+    type: "popup", width: 1240, height: 480, focused: true,
+  });
 });
 
 document.querySelectorAll(".demo-btns button").forEach((b) => {

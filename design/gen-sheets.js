@@ -62,6 +62,7 @@ const COLORS = {
   "1": [0, 0, 0, 34],                         // bóng mũi
   e: [70, 50, 96, 80],                        // quầng mắt
   f: [150, 96, 56, 135],                      // tàn nhang
+  o: [140, 70, 60, 220],                      // miệng mảnh (kiểu tham chiếu)
 };
 function hexRgb(hx) { return [parseInt(hx.slice(1, 3), 16), parseInt(hx.slice(3, 5), 16), parseInt(hx.slice(5, 7), 16)]; }
 function colRgba(v) { return Array.isArray(v) ? v : [...hexRgb(v), 255]; }
@@ -130,6 +131,7 @@ function torso(g, fe) { (fe ? torsoF : torsoM)(g); }
 
 function handsDown(g, fe) {
   const cl = fe ? 7 : 6, cr = fe ? 24 : 25;
+  put(g, 31, cl, "W"); put(g, 31, cr, "W");   // cổ tay áo trắng (như ảnh tham chiếu)
   put(g, 32, cl, "s"); put(g, 33, cl, "s"); put(g, 34, cl, "d");
   put(g, 32, cr, "s"); put(g, 33, cr, "s"); put(g, 34, cr, "d");
 }
@@ -140,8 +142,9 @@ function armsPhone(g) {
 }
 function armCoffeeR(g, fe) {
   P_(g, 18, 25, "KK");
-  fill(g, 19, 25, 26, "s"); fill(g, 20, 25, 26, "s"); put(g, 21, 25, "d");
+  fill(g, 19, 25, 26, "s"); fill(g, 20, 25, 26, "s"); put(g, 21, 25, "W");
   put(g, 22, 24, "t"); put(g, 22, 25, "t"); put(g, 23, 24, "t");
+  put(g, 31, fe ? 7 : 6, "W");
   put(g, 32, fe ? 7 : 6, "s"); put(g, 33, fe ? 7 : 6, "s");
 }
 function armsDance(g) {
@@ -150,38 +153,75 @@ function armsDance(g) {
   put(g, 18, 3, "t"); put(g, 18, 4, "t"); put(g, 19, 4, "t"); put(g, 19, 5, "t"); put(g, 20, 5, "t"); put(g, 20, 6, "t");
   put(g, 18, 27, "t"); put(g, 18, 28, "t"); put(g, 19, 26, "t"); put(g, 19, 27, "t"); put(g, 20, 25, "t"); put(g, 20, 26, "t");
 }
-function armTypeR(g, fe, low) {
+function armTypeR(g, fe, low, both) {
   const r0 = low ? 31 : 29;
+  if (both) {                       // NGỒI nghiêng: cả hai tay đưa về bàn phím
+    fill(g, r0, 26, 30, "s");
+    fill(g, r0 + 1, 26, 29, "s");
+    put(g, r0 - 1, 25, "t"); put(g, r0, 25, "W"); put(g, r0 - 1, 24, "t");
+    return;
+  }
   fill(g, r0, 26, 29, "s");
   fill(g, r0 + 1, 26, 28, "s");
-  put(g, r0 - 1, 25, "t"); put(g, r0, 25, "t"); put(g, r0 - 1, 24, "t");
+  put(g, r0 - 1, 25, "t"); put(g, r0, 25, "W"); put(g, r0 - 1, 24, "t");
+  put(g, 31, fe ? 7 : 6, "W");
   put(g, 32, fe ? 7 : 6, "s"); put(g, 33, fe ? 7 : 6, "s");
+}
+// Mũi nhô bên phải — chỉ dùng cho dáng ngồi nghiêng
+function noseSide(g) {
+  put(g, 11, 26, "K");
+  put(g, 12, 26, "s"); put(g, 12, 27, "K");
+  put(g, 13, 26, "s"); put(g, 13, 27, "K");
+  put(g, 14, 26, "K");
 }
 
 /* ================================================================
    CHÂN — hàng 36-47. Nữ mảnh hơn, giày có gót.
    ================================================================ */
+// Váy chữ A mặc định của model NỮ (outfit có váy riêng sẽ đè lên)
+function femSkirt(g) {
+  fill(g, 35, 8, 23, "P");
+  put(g, 36, 7, "K"); fill(g, 36, 8, 23, "P"); put(g, 36, 24, "K");
+  put(g, 37, 6, "K"); fill(g, 37, 7, 23, "P"); put(g, 37, 24, "p"); put(g, 37, 25, "K");
+  put(g, 38, 6, "K"); fill(g, 38, 7, 24, "p"); put(g, 38, 25, "K");
+  fill(g, 39, 7, 24, "K");
+}
+// Giày cao gót tại cặp cột (xl, xr) — mỗi giày 2px + gót nhọn
+function femHeels(g, xl, xr) {
+  P_(g, 44, xl - 1, "KBBK"); P_(g, 44, xr - 1, "KBBK");
+  put(g, 44, xl, "c"); put(g, 44, xr, "c");
+  P_(g, 45, xl - 1, "KBBK"); P_(g, 45, xr - 1, "KBBK");
+  put(g, 46, xl, "B"); put(g, 46, xr, "B");                  // gót nhọn
+}
 function legsStand(g, fe) {
-  put(g, 36, 8, "K"); fill(g, 36, 9, 22, "P"); put(g, 36, 23, "K");
-  for (let r = 37; r <= 43; r++) {
-    if (fe) { P_(g, r, 9, "KPPK"); P_(g, r, 19, "KPPK"); }
-    else { P_(g, r, 8, "KPPpK"); P_(g, r, 19, "KpPPK"); }
-  }
   if (fe) {
-    P_(g, 44, 8, "KBBBK"); P_(g, 44, 19, "KBBBK");
-    put(g, 44, 9, "c"); put(g, 44, 20, "c");
-    P_(g, 45, 8, "KBBBK"); P_(g, 45, 19, "KBBBK");
-    P_(g, 46, 9, "KBK"); P_(g, 46, 20, "KBK");               // gót
-    fill(g, 47, 9, 11, "K"); fill(g, 47, 20, 22, "K");
-  } else {
-    P_(g, 44, 7, "KBBBBK"); P_(g, 44, 19, "KBBBBK");
-    put(g, 44, 8, "c"); put(g, 44, 20, "c");
-    P_(g, 45, 7, "KBBBBK"); P_(g, 45, 19, "KBBBBK");
-    P_(g, 46, 7, "KBBBBK"); P_(g, 46, 19, "KBBBBK");
-    fill(g, 47, 7, 12, "K"); fill(g, 47, 19, 24, "K");
+    femSkirt(g);
+    for (let r = 40; r <= 43; r++) {                         // chân trần
+      put(g, r, 9, "K"); put(g, r, 10, "s"); put(g, r, 11, "d"); put(g, r, 12, "K");
+      put(g, r, 19, "K"); put(g, r, 20, "s"); put(g, r, 21, "d"); put(g, r, 22, "K");
+    }
+    femHeels(g, 10, 20);
+    return;
   }
+  put(g, 36, 8, "K"); fill(g, 36, 9, 22, "P"); put(g, 36, 23, "K");
+  for (let r = 37; r <= 43; r++) { P_(g, r, 8, "KPPpK"); P_(g, r, 19, "KpPPK"); }
+  P_(g, 44, 7, "KBBBBK"); P_(g, 44, 19, "KBBBBK");
+  put(g, 44, 8, "c"); put(g, 44, 20, "c");
+  P_(g, 45, 7, "KBBBBK"); P_(g, 45, 19, "KBBBBK");
+  P_(g, 46, 7, "KBBBBK"); P_(g, 46, 19, "KBBBBK");
+  fill(g, 47, 7, 12, "K"); fill(g, 47, 19, 24, "K");
 }
 function legsWalk1(g, fe) {
+  if (fe) {                                                  // sải chân trần + gót
+    femSkirt(g);
+    for (let r = 40; r <= 43; r++) {
+      const sh = r - 40;                                     // chân choãi dần
+      put(g, r, 8 - sh, "K"); put(g, r, 9 - sh, "s"); put(g, r, 10 - sh, "d"); put(g, r, 11 - sh, "K");
+      put(g, r, 20 + sh, "K"); put(g, r, 21 + sh, "s"); put(g, r, 22 + sh, "d"); put(g, r, 23 + sh, "K");
+    }
+    femHeels(g, 6, 24);
+    return;
+  }
   put(g, 36, 8, "K"); fill(g, 36, 9, 22, "P"); put(g, 36, 23, "K");
   P_(g, 37, 7, "KPPPK"); P_(g, 37, 20, "KPPPK");
   P_(g, 38, 6, "KPPPK"); P_(g, 38, 21, "KPPPK");
@@ -196,6 +236,7 @@ function legsWalk1(g, fe) {
   fill(g, 46, 3, 8, "K"); fill(g, 46, 22, 27, "K");
 }
 function legsWalk2(g, fe) {
+  if (fe) { legsStand(g, true); return; }                    // nhịp khép chân
   put(g, 36, 8, "K"); fill(g, 36, 9, 22, "P"); put(g, 36, 23, "K");
   P_(g, 37, 8, "KPPPK"); P_(g, 37, 19, "KPPPK");
   for (let r = 38; r <= 43; r++) { P_(g, r, 7, "KPPpK"); P_(g, r, 20, "KpPPK"); }
@@ -209,6 +250,13 @@ function legsSit(g, fe) {         // NGỒI NGHIÊNG PHẢI: đùi ngang, ống 
   put(g, 37, 7, "K"); fill(g, 37, 8, 23, "P"); put(g, 37, 24, "p"); put(g, 37, 25, "K");
   put(g, 38, 7, "K"); put(g, 38, 8, "p"); fill(g, 38, 9, 23, "P"); put(g, 38, 24, "K");
   put(g, 39, 8, "K"); fill(g, 39, 9, 23, "p"); put(g, 39, 24, "K");
+  if (fe) {                                                  // ống chân trần + gót
+    for (let r = 40; r <= 42; r++) { put(g, r, 20, "K"); put(g, r, 21, "s"); put(g, r, 22, "d"); put(g, r, 23, "K"); }
+    P_(g, 43, 20, "KBBK"); put(g, 43, 21, "c");
+    P_(g, 44, 20, "KBBK");
+    put(g, 45, 21, "B");                                     // gót nhọn
+    return;
+  }
   P_(g, 40, 20, "KPpK");
   P_(g, 41, 20, "KPpK");
   P_(g, 42, 20, "KPpK");
@@ -232,8 +280,8 @@ function makeBody(fe) {
     mk((g) => armsPhone(g), (g) => legsStand(g, fe)),
     mk((g) => armCoffeeR(g, fe), (g) => legsStand(g, fe)),
     mk((g) => armsDance(g), (g) => legsStand(g, fe)),
-    mk((g) => armTypeR(g, fe, false), (g) => legsSit(g, fe)),
-    mk((g) => armTypeR(g, fe, true), (g) => legsSit(g, fe)),
+    mk((g) => { armTypeR(g, fe, false, true); noseSide(g); }, (g) => legsSit(g, fe)),
+    mk((g) => { armTypeR(g, fe, true, true); noseSide(g); }, (g) => legsSit(g, fe)),
   ];
 }
 const BODY_M = makeBody(false);
@@ -579,68 +627,65 @@ const HAIR_FRAMES = [
    Mắt 3×4 có 2 điểm sáng. Chính diện: mắt cột 10-12 & 19-21.
    Nghiêng: dồn +4 (cột 14-16 & 23-25).
    ================================================================ */
+// Mắt kiểu ảnh tham chiếu: khối đặc 2×3, KHÔNG chấm sáng, đặt xa nhau
 function eyeAt(g, r, c) {
-  for (let rr = r; rr <= r + 3; rr++) for (let cc = c; cc <= c + 2; cc++) put(g, rr, cc, "K");
-  put(g, r, c, "W"); put(g, r + 1, c, "W");                 // điểm sáng lớn
-  put(g, r + 2, c + 2, "w");                                // điểm sáng nhỏ
+  for (let rr = r; rr <= r + 2; rr++) { put(g, rr, c, "K"); put(g, rr, c + 1, "K"); }
 }
-function eyesFront(g) { eyeAt(g, 10, 10); eyeAt(g, 10, 19); put(g, 14, 16, "1"); }
-function eyesSide(g) { eyeAt(g, 10, 14); eyeAt(g, 10, 23); put(g, 14, 20, "1"); }
+function eyesFront(g) { eyeAt(g, 11, 9); eyeAt(g, 11, 21); }
+function eyesSide(g) { eyeAt(g, 11, 12); eyeAt(g, 11, 24); }
 function faceFocus() {
   const g = frame(); eyesFront(g);
-  P_(g, 16, 15, "RR");
+  P_(g, 16, 15, "oo");                                      // miệng mảnh kín đáo
   return g;
 }
 function faceHappy() {
   const g = frame(); eyesFront(g);
   P_(g, 14, 7, "CC"); P_(g, 14, 23, "CC");
-  P_(g, 16, 15, "RR"); P_(g, 17, 15, "rr");
+  P_(g, 16, 15, "RR"); P_(g, 17, 15, "rr");                 // miệng mở nhỏ
   return g;
 }
 function faceTired() {
   const g = frame();
-  P_(g, 10, 10, "KKK"); P_(g, 10, 19, "KKK");               // mí sụp
-  for (let r = 11; r <= 13; r++) { fill(g, r, 10, 12, "K"); fill(g, r, 19, 21, "K"); }
-  P_(g, 14, 10, "eee"); P_(g, 14, 19, "eee");
-  put(g, 14, 16, "1");
+  P_(g, 11, 9, "KK"); P_(g, 11, 21, "KK");                  // mí sụp
+  P_(g, 12, 9, "KK"); P_(g, 12, 21, "KK");
+  P_(g, 13, 9, "KK"); P_(g, 13, 21, "KK");
+  P_(g, 14, 9, "ee"); P_(g, 14, 21, "ee");                  // quầng mắt
   P_(g, 16, 15, "KK");
   put(g, 7, 24, "9"); put(g, 8, 24, "9"); put(g, 8, 23, "9");
   return g;
 }
 function faceSneaky() {
   const g = frame();
-  P_(g, 10, 10, "KKK"); P_(g, 10, 19, "KKK");
-  P_(g, 11, 10, "KKK"); P_(g, 11, 19, "KKK");
-  put(g, 11, 10, "W"); put(g, 11, 19, "W");
-  put(g, 14, 16, "1");
-  P_(g, 16, 17, "RR"); put(g, 15, 19, "R");
+  P_(g, 11, 9, "KK"); P_(g, 11, 21, "KK");                  // mắt lim dim
+  P_(g, 12, 9, "KK"); P_(g, 12, 21, "KK");
+  P_(g, 16, 17, "RR"); put(g, 15, 19, "R");                 // cười mỉm lệch
   return g;
 }
 function faceFocusR() {
   const g = frame(); eyesSide(g);
-  P_(g, 16, 19, "RR");
+  P_(g, 16, 19, "oo");
   return g;
 }
 function faceHappyR() {
   const g = frame(); eyesSide(g);
-  P_(g, 14, 11, "CC");
+  P_(g, 14, 10, "CC");
   P_(g, 16, 19, "RR"); P_(g, 17, 19, "rr");
   return g;
 }
 function faceTiredR() {
   const g = frame();
-  P_(g, 10, 14, "KKK"); P_(g, 10, 23, "KKK");
-  for (let r = 11; r <= 13; r++) { fill(g, r, 14, 16, "K"); fill(g, r, 23, 25, "K"); }
-  P_(g, 14, 14, "eee"); P_(g, 14, 23, "ee");
+  P_(g, 11, 12, "KK"); P_(g, 11, 24, "KK");
+  P_(g, 12, 12, "KK"); P_(g, 12, 24, "KK");
+  P_(g, 13, 12, "KK"); P_(g, 13, 24, "KK");
+  P_(g, 14, 12, "ee"); P_(g, 14, 24, "ee");
   P_(g, 16, 19, "KK");
   put(g, 7, 8, "9"); put(g, 8, 8, "9");
   return g;
 }
 function faceSneakyR() {
   const g = frame();
-  P_(g, 10, 14, "KKK"); P_(g, 10, 23, "KKK");
-  P_(g, 11, 14, "KKK"); P_(g, 11, 23, "KKK");
-  put(g, 11, 14, "W"); put(g, 11, 23, "W");
+  P_(g, 11, 12, "KK"); P_(g, 11, 24, "KK");
+  P_(g, 12, 12, "KK"); P_(g, 12, 24, "KK");
   P_(g, 16, 21, "RR"); put(g, 15, 23, "R");
   return g;
 }
