@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="popup.css" />
+<title>Đồng Nghiệp Ảo</title>
+</head>
+<body>
+
+<!-- ===================== MÀN TẠO NHÂN VẬT ===================== -->
+<section id="creator" hidden>
+  <h1>TẠO NHÂN VẬT</h1>
+  <p class="sub">Bạn ấy sẽ sống đời công sở song song với bạn.</p>
+
+  <div class="preview-wrap">
+    <canvas id="previewCv" width="60" height="80"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <span class="lbl">MÀU DA</span>
+      <div class="swatches" id="skinSw"></div>
+    </div>
+    <div class="row">
+      <span class="lbl">KIỂU TÓC</span>
+      <div class="chips" id="hairSt"></div>
+    </div>
+    <div class="row">
+      <span class="lbl">MÀU TÓC</span>
+      <div class="swatches" id="hairSw"></div>
+    </div>
+    <div class="row">
+      <span class="lbl">MÀU ÁO</span>
+      <div class="swatches" id="shirtSw"></div>
+    </div>
+    <div class="row">
+      <span class="lbl">KÍNH</span>
+      <button class="chip" id="glassesBtn">KHÔNG</button>
+    </div>
+    <div class="row">
+      <span class="lbl">TÊN</span>
+      <input id="nameInput" maxlength="12" value="Bé Na" />
+    </div>
+    <div class="row two">
+      <label>GIỜ LÀM <input id="startInput" type="number" min="0" max="23" value="9" /></label>
+      <label>GIỜ TAN <input id="endInput" type="number" min="1" max="24" value="18" /></label>
+    </div>
+    <div class="row">
+      <span class="lbl">NGÀY LƯƠNG</span>
+      <label class="salary-lbl">NGÀY <input id="salaryInput" type="number" min="1" max="31" value="25" /> HÀNG THÁNG</label>
+    </div>
+  </div>
+
+  <button id="startBtn" class="primary">▶ BẮT ĐẦU ĐI LÀM</button>
+  <p class="privacy">Mọi dữ liệu lưu ngay trên máy bạn, không gửi đi đâu cả.</p>
+</section>
+
+<!-- ===================== MÀN SỐNG ===================== -->
+<section id="life" hidden>
+  <header>
+    <strong id="charName">Bé Na</strong>
+    <span id="stateLabel" class="state-pill">ĐANG LÀM VIỆC</span>
+    <button id="editBtn" title="Chỉnh nhân vật">✎</button>
+  </header>
+
+  <div class="scene-wrap">
+    <canvas id="sceneCv" width="280" height="100"></canvas>
+    <div id="speech" class="speech"></div>
+  </div>
+
+  <div class="stats">
+    <div><em id="workMin">0</em><span>PHÚT LÀM</span></div>
+    <div><em id="meetMin">0</em><span>PHÚT HỌP</span></div>
+    <div><em id="salaryCount">—</em><span>NGÀY TỚI LƯƠNG</span></div>
+  </div>
+
+  <div class="demo-bar">
+    <span>XEM THỬ:</span>
+    <div class="demo-btns">
+      <button data-demo="working">Làm việc</button>
+      <button data-demo="meeting">Họp</button>
+      <button data-demo="break">Nghỉ</button>
+      <button data-demo="slacking">Lướt mạng</button>
+      <button data-demo="overtime">Tăng ca</button>
+      <button data-demo="salary">Ngày lương</button>
+      <button data-demo="home">Về nhà</button>
+    </div>
+  </div>
+</section>
+
+<script src="pixel.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
