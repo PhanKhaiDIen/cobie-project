@@ -20,7 +20,7 @@
   #panel .meter > span { width: 72px; }
   #panel .stats { flex: none; width: 230px; }
 
-  #stripWrap { flex: 1; position: relative; cursor: pointer; min-height: 0; }
+  #stripWrap { flex: 1; position: relative; min-height: 0; }
   #stripCv { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
   #tag {
     position: absolute; left: 8px; top: 6px;
@@ -31,16 +31,12 @@
     color: #10251F; background: #4EC9A8;
     font-size: 8px; font-weight: 700; letter-spacing: 1px; padding: 2px 6px;
   }
-  #hint {
-    position: absolute; right: 8px; bottom: 5px; pointer-events: none;
-    color: #8B86A8; font-size: 8px; letter-spacing: 1px;
-  }
   #speech { position: absolute; left: 10px; top: 28px; }
 </style>
 </head>
 <body>
 
-<section id="panel" hidden>
+<section id="panel">
   <div class="col">
     <header>
       <strong id="charName">Bé Na</strong>
@@ -71,11 +67,10 @@
   </div>
 </section>
 
-<div id="stripWrap" title="Click để mở rộng / thu gọn">
+<div id="stripWrap">
   <canvas id="stripCv" width="440" height="70"></canvas>
   <div id="speech" class="speech" hidden></div>
   <div id="tag"><span id="tagName">Bé Na</span><span id="tagState">...</span></div>
-  <div id="hint">CLICK ĐỂ MỞ ▲</div>
 </div>
 
 <script src="../art/palette.js"></script>

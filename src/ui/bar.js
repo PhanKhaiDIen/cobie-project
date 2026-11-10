@@ -6,10 +6,10 @@ const ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
 let cfg = null;
-let expanded = false;
 let demoState = null;
 let currentState = null;
 let speechTimer = 0;
+let applying = false;   // đang tự chỉnh kích thước → bỏ qua sự kiện resize do chính mình gây ra
 
 const STRIP_INNER = 128;  // chiều cao vùng dải (px hiển thị) — nhân vật 32×48 cần canvas cao 64
 
@@ -24,11 +24,12 @@ function fitCanvas() {
   }
 }
 
-// Đặt kích thước cửa sổ theo trạng thái mở rộng; luôn đậu sát đáy màn hình
+// Bố cục KHOÁ CỨNG: panel + dải luôn hiển thị cùng nhau, cửa sổ luôn đúng
+// kích thước và đậu sát đáy màn hình. Người dùng kéo giãn → tự nảy về.
 async function applyWindow() {
+  applying = true;
   const frame = Math.max(0, window.outerHeight - window.innerHeight); // viền + thanh tiêu đề
-  $("#panel").hidden = !expanded;
-  const panelH = expanded ? $("#panel").offsetHeight : 0; // đo chiều cao thật của panel
+  const panelH = $("#panel").offsetHeight;                            // đo chiều cao thật
   const win = await chrome.windows.getCurrent();
   const W = Math.min(screen.availWidth - 60, 1160);
   const H = STRIP_INNER + panelH + frame;
@@ -37,13 +38,17 @@ async function applyWindow() {
     left: Math.round((screen.availWidth - W) / 2),
     top: screen.availHeight - H
   });
-  $("#hint").textContent = expanded ? "▼ THU GỌN" : "CLICK ĐỂ MỞ ▲";
-  if (!expanded && demoState) { // đóng panel → bỏ chế độ xem thử, về trạng thái thật
-    demoState = null;
-    document.querySelectorAll(".demo-btns button").forEach((x) => x.classList.remove("on"));
-  }
   fitCanvas();
+  setTimeout(() => { applying = false; }, 250);
 }
+
+// Khoá tỉ lệ: mọi thay đổi kích thước từ bên ngoài đều bị chỉnh lại
+let relockTimer = 0;
+window.addEventListener("resize", () => {
+  if (applying) return;
+  clearTimeout(relockTimer);
+  relockTimer = setTimeout(applyWindow, 250);
+});
 
 /* ---------------- panel: tâm trạng / năng lượng / số liệu ---------------- */
 const MOOD_OF = { working: 65, meeting: 45, break: 90, slacking: 85, overtime: 25, salary: 100, home: 80, off: 60 };
@@ -127,8 +132,6 @@ chrome.storage.onChanged.addListener((changes) => {
 });
 
 /* ---------------- tương tác ---------------- */
-$("#stripWrap").addEventListener("click", () => { expanded = !expanded; applyWindow(); });
-
 $("#editBtn").addEventListener("click", async () => {
   await chrome.storage.local.set({ configured: false });
   chrome.runtime.sendMessage("open-creator");
