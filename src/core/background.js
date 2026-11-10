@@ -1,7 +1,7 @@
 // Đồng Nghiệp Ảo — bộ não phát hiện ngữ cảnh.
 // Toàn bộ dữ liệu được xử lý và lưu NGAY TRÊN MÁY (chrome.storage.local).
 // Không có gì được gửi đi bất cứ đâu.
-
+import "./windows.js";
 const MEETING_HOSTS = [
   "meet.google.com",
   "zoom.us",
