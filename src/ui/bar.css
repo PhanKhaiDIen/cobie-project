@@ -44,6 +44,14 @@ body.bar-mode #life {
 .state-pill[data-state="home"]     { background: #4F6BD8; color: #fff; }
 #editBtn { margin-left: auto; border: none; background: none; font-size: 13px; cursor: pointer; color: var(--soft); }
 
+.meters { display: flex; gap: 12px; }
+.meter { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.meter > span { font-size: 8px; letter-spacing: 1px; color: var(--soft); flex: none; }
+.meter .track { flex: 1; height: 8px; background: var(--panel); box-shadow: 0 0 0 2px var(--line); }
+.meter .track i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .4s steps(6); }
+.meter .track i.mid { background: var(--gold); }
+.meter .track i.low { background: var(--red); }
+
 .stats { display: flex; gap: 8px; }
 .stats div { flex: 1; background: var(--panel); box-shadow: 0 0 0 2px var(--line); text-align: center; padding: 6px 2px; }
 .stats em { font-style: normal; font-weight: 700; font-size: 15px; display: block; color: var(--gold); }
@@ -59,15 +67,27 @@ body.bar-mode #life {
 }
 .demo-btns button.on { background: var(--gold); color: #3A2B00; box-shadow: 0 0 0 2px var(--gold); }
 
-/* ===== CHẾ ĐỘ TẠO NHÂN VẬT (cửa sổ dọc) ===== */
-body.creator-mode #creator { padding: 16px; }
+/* ===== CHẾ ĐỘ TẠO NHÂN VẬT (cửa sổ dọc, chia tab) ===== */
+body.creator-mode #creator { padding: 14px 16px; }
+.tabs { display: flex; gap: 4px; margin: 10px 0; }
+.tabs button {
+  flex: 1; font-family: inherit; font-size: 9px; font-weight: 700; letter-spacing: 1px;
+  padding: 6px 2px; border: none; cursor: pointer;
+  background: var(--panel2); color: var(--soft); box-shadow: 0 0 0 2px var(--line);
+}
+.tabs button.on { background: var(--gold); color: #3A2B00; box-shadow: 0 0 0 2px var(--gold); }
+.tab-pane { min-height: 210px; max-height: 210px; overflow-y: auto; padding-right: 4px; }
+.tab-pane::-webkit-scrollbar { width: 6px; }
+.tab-pane::-webkit-scrollbar-thumb { background: var(--line); }
+.chip-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.chip-grid .chip { flex: 0 0 auto; }
 h1 { font-size: 15px; letter-spacing: 2px; color: var(--gold); }
 .sub { font-size: 11px; color: var(--soft); margin-top: 3px; }
 .preview-wrap {
   background: var(--panel); box-shadow: 0 0 0 2px var(--line);
-  margin: 12px 0; display: flex; justify-content: center; padding: 6px 0;
+  margin: 10px 0 0; display: flex; justify-content: center; padding: 4px 0;
 }
-#previewCv { width: 120px; height: 160px; image-rendering: pixelated; }
+#previewCv { width: 152px; height: 212px; image-rendering: pixelated; }
 .controls .row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
 .lbl { font-size: 10px; letter-spacing: 1px; color: var(--soft); width: 76px; flex: none; }
 .swatches { display: flex; gap: 6px; }

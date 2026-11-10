@@ -3,17 +3,27 @@
 <head>
 <meta charset="UTF-8" />
 <title>Đồng Nghiệp Ảo</title>
+<link rel="stylesheet" href="bar.css" />
 <style>
-  * { box-sizing: border-box; margin: 0; }
+  /* Cửa sổ duy nhất: panel trạng thái (ẩn/hiện) nằm TRÊN dải cảnh, cùng 1 cửa sổ */
   html, body { height: 100%; overflow: hidden; }
-  body {
-    background: #14121F; cursor: pointer;
-    font-family: "Courier New", ui-monospace, monospace;
-    display: flex; align-items: stretch;
+  body { display: flex; flex-direction: column; background: #14121F; }
+
+  #panel {
+    flex: none; display: flex; align-items: center; gap: 14px;
+    padding: 8px 12px; background: var(--bg);
+    border-bottom: 2px solid var(--line);
   }
+  #panel .col { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
+  #panel header { display: flex; align-items: center; gap: 8px; }
+  #panel .meters { flex-direction: column; gap: 4px; }
+  #panel .meter > span { width: 72px; }
+  #panel .stats { flex: none; width: 230px; }
+
+  #stripWrap { flex: 1; position: relative; cursor: pointer; min-height: 0; }
   #stripCv { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
   #tag {
-    position: fixed; left: 8px; top: 6px;
+    position: absolute; left: 8px; top: 6px;
     display: flex; align-items: center; gap: 6px; pointer-events: none;
   }
   #tagName { color: #F2C14E; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
@@ -22,19 +32,57 @@
     font-size: 8px; font-weight: 700; letter-spacing: 1px; padding: 2px 6px;
   }
   #hint {
-    position: fixed; right: 8px; bottom: 5px; pointer-events: none;
+    position: absolute; right: 8px; bottom: 5px; pointer-events: none;
     color: #8B86A8; font-size: 8px; letter-spacing: 1px;
   }
+  #speech { position: absolute; left: 10px; top: 28px; }
 </style>
 </head>
-<body title="Click để mở bảng chi tiết">
+<body>
+
+<section id="panel" hidden>
+  <div class="col">
+    <header>
+      <strong id="charName">Bé Na</strong>
+      <span id="stateLabel" class="state-pill">...</span>
+      <button id="editBtn" title="Chỉnh nhân vật">✎</button>
+    </header>
+    <div class="meters">
+      <div class="meter"><span>TÂM TRẠNG</span><div class="track"><i id="moodBar"></i></div></div>
+      <div class="meter"><span>NĂNG LƯỢNG</span><div class="track"><i id="energyBar"></i></div></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div><em id="workMin">0</em><span>PHÚT LÀM</span></div>
+    <div><em id="meetMin">0</em><span>PHÚT HỌP</span></div>
+    <div><em id="salaryCount">—</em><span>TỚI LƯƠNG</span></div>
+  </div>
+  <div class="demo-bar">
+    <span>XEM THỬ</span>
+    <div class="demo-btns">
+      <button data-demo="working">Làm</button>
+      <button data-demo="meeting">Họp</button>
+      <button data-demo="break">Nghỉ</button>
+      <button data-demo="slacking">Lướt</button>
+      <button data-demo="overtime">OT</button>
+      <button data-demo="salary">Lương</button>
+      <button data-demo="home">Về</button>
+    </div>
+  </div>
+</section>
+
+<div id="stripWrap" title="Click để mở rộng / thu gọn">
   <canvas id="stripCv" width="440" height="70"></canvas>
+  <div id="speech" class="speech" hidden></div>
   <div id="tag"><span id="tagName">Bé Na</span><span id="tagState">...</span></div>
   <div id="hint">CLICK ĐỂ MỞ ▲</div>
-  <script src="../art/palette.js"></script>
-  <script src="../art/sprites.js"></script>
-  <script src="../art/scenes-strip.js"></script>
-  <script src="../shared/state.js"></script>
-  <script src="bar.js"></script>
+</div>
+
+<script src="../art/palette.js"></script>
+<script src="../art/charsheet.js"></script>
+<script src="../art/sprites.js"></script>
+<script src="../art/scenes-strip.js"></script>
+<script src="../shared/state.js"></script>
+<script src="bar.js"></script>
 </body>
 </html>
