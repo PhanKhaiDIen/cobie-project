@@ -33,7 +33,7 @@ const SLACK_HOSTS = [
 const DEFAULTS = {
   configured: false,
   name: "Bé Na",
-  avatar: { skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false },
+  avatar: { gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false, outfit: 1, acc: -1 },
   workStart: 9,        // giờ bắt đầu làm
   workEnd: 18,         // giờ tan làm
   salaryDay: 25,       // ngày nhận lương hàng tháng
@@ -64,7 +64,9 @@ async function getData() {
   return { ...DEFAULTS, ...data };
 }
 
-async function detect() {
+// countMinutes: chỉ true khi gọi từ alarm mỗi phút — các lần gọi do sự kiện
+// (chuyển tab, load trang) không được cộng phút, tránh thổi phồng bộ đếm.
+async function detect(countMinutes = false) {
   const data = await getData();
   const now = new Date();
   const key = todayKey(now);
@@ -77,16 +79,10 @@ async function detect() {
   }
 
   // --- Ngày lương? (ưu tiên cao nhất trong ngày đó) ---
+  // Tháng ngắn hơn salaryDay (vd 31 trong tháng 30 ngày) → lấy ngày cuối tháng.
   const monthKey = `${now.getFullYear()}-${now.getMonth() + 1}`;
-  const isSalaryDay = now.getDate() === Number(data.salaryDay);
-  if (isSalaryDay && data.salaryShownFor !== monthKey) {
-    data.salaryShownFor = monthKey;
-    data.state = "salary";
-    chrome.action.setBadgeText({ text: "💰" });
-    chrome.action.setBadgeBackgroundColor({ color: "#F6C453" });
-    await chrome.storage.local.set(data);
-    return;
-  }
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const isSalaryDay = now.getDate() === Math.min(Number(data.salaryDay), daysInMonth);
 
   // --- Đang họp? Bất kỳ tab nào mở trang họp và đang phát tiếng,
   //     hoặc tab họp đang là tab active ---
@@ -109,20 +105,27 @@ async function detect() {
   let state = "off";
   if (meetingTab) {
     state = "meeting";
-    data.meetingMinutesToday += 1;
+    if (countMinutes) data.meetingMinutesToday += 1;
   } else if (idleState !== "active") {
     state = inWorkHours ? "break" : "home";
   } else if (hostMatches(activeUrl, SLACK_HOSTS)) {
     state = "slacking";
   } else if (hostMatches(activeUrl, WORK_HOSTS)) {
     state = afterHours ? "overtime" : "working";
-    data.workMinutesToday += 1;
+    if (countMinutes) data.workMinutesToday += 1;
   } else if (activeUrl) {
     // trang khác: coi là làm việc nhẹ trong giờ, ngoài giờ coi như lướt web
     state = inWorkHours ? "working" : afterHours ? "overtime" : "home";
-    if (state !== "home") data.workMinutesToday += 1;
+    if (state !== "home" && countMinutes) data.workMinutesToday += 1;
   } else {
     state = inWorkHours ? "break" : "home";
+  }
+
+  // Ngày lương đè lên mọi trạng thái trong cả ngày hôm đó
+  // (bộ đếm phút họp/làm ở trên vẫn chạy bình thường).
+  if (isSalaryDay) {
+    state = "salary";
+    data.salaryShownFor = monthKey;
   }
 
   data.state = state;
@@ -134,7 +137,9 @@ async function detect() {
     break: "☕", overtime: "🌙", home: "", salary: "💰", off: ""
   };
   chrome.action.setBadgeText({ text: badges[state] || "" });
-  if (state === "overtime") {
+  if (state === "salary") {
+    chrome.action.setBadgeBackgroundColor({ color: "#F6C453" });
+  } else if (state === "overtime") {
     chrome.action.setBadgeBackgroundColor({ color: "#5A4FCF" });
   } else {
     chrome.action.setBadgeBackgroundColor({ color: "#3E8E7E" });
@@ -156,7 +161,7 @@ chrome.runtime.onStartup.addListener(() => {
 });
 
 chrome.alarms.onAlarm.addListener((a) => {
-  if (a.name === "tick") detect();
+  if (a.name === "tick") detect(true);
 });
 
 // Phản ứng nhanh khi người dùng chuyển tab
