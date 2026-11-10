@@ -1,24 +1,20 @@
+// Màn TẠO NHÂN VẬT — chia TAB vì nhiều lựa chọn (20 tóc, 20 phụ kiện...).
+// Panel trạng thái + dải cảnh nằm chung trong bar.html.
 const $ = (s) => document.querySelector(s);
 
 let cfg = null;
-let demoState = null;
 let rafId = null;
 
 async function load() {
   cfg = await chrome.storage.local.get(null);
-  if (!cfg.configured) showCreator();
-  else showLife();
+  showCreator();
 }
 
-/* ---------------- TẠO NHÂN VẬT ---------------- */
-
 function showCreator() {
-  $("#creator").hidden = false;
-  $("#life").hidden = true;
   if (rafId) cancelAnimationFrame(rafId);
 
-  const av = cfg.avatar || { skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false };
-
+  const av = { gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false, outfit: 1, acc: -1,
+             ...(cfg.avatar || {}) };
   const cv = $("#previewCv");
   const ctx = cv.getContext("2d");
   ctx.imageSmoothingEnabled = false;
@@ -26,16 +22,23 @@ function showCreator() {
   const renderPreview = (t = 0) => {
     ctx.clearRect(0, 0, cv.width, cv.height);
     const f = Math.floor(t / 400) % 2;
-    drawChar(ctx, av, f ? BODY_STAND : BODY_WALK1, "happy", 6, 6, 4 / 1.0);
+    drawChar(ctx, av, f ? BODY_STAND : BODY_WALK1, "happy", 6, 5, 4 / 1.0);
   };
-  // nhịp thở nhẹ trong preview
-  let pt = 0;
   const previewLoop = (t) => {
     renderPreview(t);
-    if (!$("#creator").hidden) rafId = requestAnimationFrame(previewLoop);
+    rafId = requestAnimationFrame(previewLoop);
   };
   rafId = requestAnimationFrame(previewLoop);
 
+  /* ---- chuyển tab ---- */
+  document.querySelectorAll("#tabBar button").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll("#tabBar button").forEach((x) => x.classList.toggle("on", x === b));
+      document.querySelectorAll(".tab-pane").forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.tab; });
+    };
+  });
+
+  /* ---- các bộ chọn ---- */
   const makeSwatches = (el, colors, key) => {
     el.innerHTML = "";
     colors.forEach((c, i) => {
@@ -46,31 +49,35 @@ function showCreator() {
       el.appendChild(b);
     });
   };
-
-  const makeHairChips = () => {
-    const el = $("#hairSt");
+  const makeChips = (el, names, key, offset = 0) => {
     el.innerHTML = "";
-    HAIR_STYLES.forEach((n, i) => {
+    names.forEach((n, i) => {
+      const idx = i + offset;
       const b = document.createElement("button");
-      b.className = "chip" + (av.hair === i ? " on" : "");
+      b.className = "chip" + (av[key] === idx ? " on" : "");
       b.textContent = n;
-      b.onclick = () => { av.hair = i; makeHairChips(); };
+      b.onclick = () => {
+        av[key] = idx;
+        if (key === "acc") av.glasses = (idx === 0);   // tương thích cũ
+        makeChips(el, names, key, offset);
+      };
       el.appendChild(b);
     });
   };
 
+  const GENDERS = ["Nam", "Nữ"];
+  const OUTFITS = ["Áo thun", "Sơ mi", "Vest", "Hoodie", "Len cổ lọ", "Đầm"];
+  const ACCS = ["Không", "Kính vuông", "Kính tròn", "Kính râm", "Kính mắt mèo", "Tai nghe", "AirPods",
+                "Khăn đỏ", "Khăn len", "Nơ bướm", "Thẻ nhân viên", "Beret", "Mũ len", "Băng đô",
+                "Nơ cài tóc", "Hoa cài", "Khuyên tai", "Vòng ngọc trai", "Râu quai nón", "Ria mép", "Tàn nhang"];
+
+  makeChips($("#genderSt"), GENDERS, "gender");
   makeSwatches($("#skinSw"), SKINS, "skin");
   makeSwatches($("#hairSw"), HAIR_COLORS, "hairColor");
   makeSwatches($("#shirtSw"), SHIRTS, "shirt");
-  makeHairChips();
-
-  const gBtn = $("#glassesBtn");
-  const refreshG = () => {
-    gBtn.textContent = av.glasses ? "CÓ ĐEO" : "KHÔNG";
-    gBtn.classList.toggle("on", av.glasses);
-  };
-  gBtn.onclick = () => { av.glasses = !av.glasses; refreshG(); };
-  refreshG();
+  makeChips($("#hairSt"), HAIR_STYLES, "hair");
+  makeChips($("#outfitSt"), OUTFITS, "outfit");
+  makeChips($("#accSt"), ACCS, "acc", -1);        // "Không" = -1
 
   if (cfg.name) $("#nameInput").value = cfg.name;
   if (cfg.workStart) $("#startInput").value = cfg.workStart;
@@ -86,84 +93,9 @@ function showCreator() {
       workEnd: Math.min(24, Math.max(1, +$("#endInput").value || 18)),
       salaryDay: Math.min(31, Math.max(1, +$("#salaryInput").value || 25))
     });
-    chrome.runtime.sendMessage("detect-now", () => load());
+    chrome.runtime.sendMessage("detect-now");
+    window.close(); // xong việc → đóng; windows.js sẽ tự mở/focus thanh ngang
   };
 }
 
-/* ---------------- MÀN SỐNG ---------------- */
-
-function daysToSalary() {
-  const now = new Date();
-  const d = Number(cfg.salaryDay);
-  let target = new Date(now.getFullYear(), now.getMonth(), d);
-  if (now.getDate() > d) target = new Date(now.getFullYear(), now.getMonth() + 1, d);
-  return Math.round((target - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-}
-
-let currentState = "off";
-let speechTimer = 0;
-
-function setSpeech(state, force) {
-  const info = STATE_LABELS[state] || STATE_LABELS.off;
-  const sp = $("#speech");
-  sp.textContent = info.lines[Math.floor(Math.random() * info.lines.length)];
-  sp.classList.remove("pop");
-  void sp.offsetWidth;
-  sp.classList.add("pop");
-}
-
-function setState(state) {
-  currentState = state;
-  const info = STATE_LABELS[state] || STATE_LABELS.off;
-  $("#stateLabel").textContent = info.pill;
-  $("#stateLabel").dataset.state = state;
-  setSpeech(state, true);
-}
-
-function showLife() {
-  $("#creator").hidden = true;
-  $("#life").hidden = false;
-  if (rafId) cancelAnimationFrame(rafId);
-
-  $("#charName").textContent = cfg.name || "Bé Na";
-  $("#workMin").textContent = cfg.workMinutesToday || 0;
-  $("#meetMin").textContent = cfg.meetingMinutesToday || 0;
-  const ds = daysToSalary();
-  $("#salaryCount").textContent = ds === 0 ? "!!" : ds;
-
-  const cv = $("#sceneCv");
-  const ctx = cv.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
-
-  setState(demoState || cfg.state || "off");
-
-  // vòng lặp game
-  const loop = (t) => {
-    renderScene(ctx, cfg.avatar, currentState, t);
-    // đổi câu thoại mỗi ~6 giây
-    if (t - speechTimer > 6000) { speechTimer = t; setSpeech(currentState); }
-    if (!$("#life").hidden) rafId = requestAnimationFrame(loop);
-  };
-  rafId = requestAnimationFrame(loop);
-
-  $("#editBtn").onclick = async () => {
-    await chrome.storage.local.set({ configured: false });
-    load();
-  };
-
-  document.querySelectorAll(".demo-btns button").forEach((b) => {
-    b.onclick = () => {
-      demoState = b.dataset.demo;
-      document.querySelectorAll(".demo-btns button").forEach(x => x.classList.toggle("on", x === b));
-      setState(demoState);
-    };
-  });
-}
-
-chrome.storage.onChanged.addListener((changes) => {
-  if (changes.state && cfg && cfg.configured && !demoState) {
-    setState(changes.state.newValue);
-  }
-});
-
-chrome.runtime.sendMessage("detect-now", () => load());
+load();

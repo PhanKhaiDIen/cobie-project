@@ -178,7 +178,7 @@ function drawGrid(ctx, rows, x, y, px, colors) {
 }
 
 // Vẽ nhân vật đầy đủ (đầu + thân) tại x,y (góc trái-trên), px = cỡ pixel
-function drawChar(ctx, av, body, mood, x, y, px) {
+function drawCharLegacy(ctx, av, body, mood, x, y, px) {
   const colors = {
     H: HAIR_COLORS[av.hairColor],
     S: SKINS[av.skin],
@@ -196,4 +196,25 @@ function drawChar(ctx, av, body, mood, x, y, px) {
     ctx.fillRect(x + 3.8 * px, gy + px * 0.15, px * 0.55, px * 0.55); // glint
     ctx.fillRect(x + 6.8 * px, gy + px * 0.15, px * 0.55, px * 0.55);
   }
+}
+// ===== CẦU NỐI: drawChar giữ nguyên chữ ký cũ, ruột dùng sprite-ảnh =====
+// Scenes không phải sửa gì. Sheet chưa nạp xong → tự fallback sprite cũ.
+// Dáng NGỒI gõ phím (khung 8/9 trên sheet) — fallback cũ dùng tạm dáng đứng gõ
+const BODY_SIT1 = [...BODY_TYPE1];
+const BODY_SIT2 = [...BODY_TYPE2];
+
+const FRAME_OF = new Map([
+  [BODY_STAND, 0], [BODY_WALK1, 1], [BODY_WALK2, 2],
+  [BODY_TYPE1, 3], [BODY_TYPE2, 4], [BODY_PHONE, 5],
+  [BODY_COFFEE, 6], [BODY_DANCE1, 7], [BODY_DANCE2, 7], // dance2 tạm dùng khung 7, vẽ sau
+  [BODY_SIT1, 8], [BODY_SIT2, 9],
+]);
+const MOOD_IDX = { focus: 0, happy: 1, tired: 2, sneaky: 3 };
+
+function drawChar(ctx, av, body, mood, x, y, px) {
+  const frame = FRAME_OF.get(body) ?? 0;
+  // sprite cũ 12 rộng × px  ≈  sprite v4 24 rộng × (px·0.5) → cùng kích thước trên màn hình
+  const ok = typeof drawCharSprite === "function" &&
+             drawCharSprite(ctx, frame, MOOD_IDX[mood] ?? 0, av, x, y, px * 0.5);
+  if (!ok) drawCharLegacy(ctx, av, body, mood, x, y, px);
 }

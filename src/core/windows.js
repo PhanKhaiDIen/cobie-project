@@ -1,5 +1,5 @@
-/* ===== QUẢN LÝ 2 CỬA SỔ: DẢI MỎNG + TRANG CHI TIẾT ===== */
-let stripId = null, detailId = null;
+/* ===== QUẢN LÝ CỬA SỔ: DẢI (kèm panel mở rộng) + MÀN TẠO NHÂN VẬT ===== */
+let stripId = null, creatorId = null;
 
 async function openOrFocus(curId, url, w, h) {
   if (curId !== null) {
@@ -10,21 +10,28 @@ async function openOrFocus(curId, url, w, h) {
   return win.id;
 }
 
-// Click icon: chưa tạo nhân vật → mở trang chi tiết (có màn creator); rồi → mở dải
+// Click icon: chưa tạo nhân vật → mở màn tạo; rồi → mở dải (panel mở rộng nằm trong dải)
 chrome.action.onClicked.addListener(async () => {
   const { configured } = await chrome.storage.local.get({ configured: false });
-  if (!configured) detailId = await openOrFocus(detailId, "src/ui/detail.html", 400, 600);
-  else stripId = await openOrFocus(stripId, "src/ui/bar.html", 1000, 96);
+  if (!configured) creatorId = await openOrFocus(creatorId, "src/ui/detail.html", 400, 700);
+  else stripId = await openOrFocus(stripId, "src/ui/bar.html", 1000, 170);
 });
 
-// Dải gửi tin khi bị click → mở trang chi tiết
+// Nút ✎ trên panel của dải → mở màn tạo nhân vật
 chrome.runtime.onMessage.addListener((msg) => {
-  if (msg === "open-detail") {
-    (async () => { detailId = await openOrFocus(detailId, "src/ui/detail.html", 660, 150); })();
+  if (msg === "open-creator") {
+    (async () => { creatorId = await openOrFocus(creatorId, "src/ui/detail.html", 400, 700); })();
+  }
+});
+
+// Tạo nhân vật xong (configured bật) → tự mở/focus dải
+chrome.storage.onChanged.addListener((ch) => {
+  if (ch.configured && ch.configured.newValue === true) {
+    (async () => { stripId = await openOrFocus(stripId, "src/ui/bar.html", 1000, 170); })();
   }
 });
 
 chrome.windows.onRemoved.addListener((id) => {
   if (id === stripId) stripId = null;
-  if (id === detailId) detailId = null;
+  if (id === creatorId) creatorId = null;
 });

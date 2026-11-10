@@ -1,10 +1,14 @@
 // ===== PIXEL ENGINE — vẽ nhân vật & cảnh văn phòng kiểu Task Bar Hero =====
 // Mọi thứ vẽ bằng canvas, sprite định nghĩa bằng chuỗi ký tự, không ảnh ngoài.
 
-const SKINS = ["#F2CBA3", "#E2A878", "#B97B4F", "#7D4E2E"];
-const HAIR_COLORS = ["#241F1C", "#5C3A22", "#9C7A52", "#B4556E"];
-const SHIRTS = ["#3E8E7E", "#4F6BD8", "#C8584E", "#E0A23C", "#7D5BC4"];
-const HAIR_STYLES = ["Tóc ngắn", "Tóc dài", "Búi củ hành"];
+// Ô màu ở màn tạo nhân vật — PHẢI cùng thứ tự với *_TONES trong charsheet.js
+const SKINS = ["#F8CBA6", "#EFBE93", "#D29B6E", "#B97B4F", "#8E5B38", "#6B4226"];
+const HAIR_COLORS = ["#26222B", "#4E3425", "#8A5C3B", "#D9A846", "#C06836", "#D9718F", "#4E6BC4", "#A49BB8"];
+const SHIRTS = ["#3E8E7E", "#4F6BD8", "#C8584E", "#E0A23C", "#7D5BC4", "#D9718F", "#34323F", "#E8E4DA"];
+const HAIR_STYLES = [
+  "Ngắn", "Vuốt ngược", "Mái lật", "Bổ luống", "Spiky", "Xoăn ngắn", "Đầu đinh", "Búi nam", "Wolf cut", "Mohawk",
+  "Dài thẳng", "Dài gợn sóng", "Bob", "Lob mái thưa", "Búi cao", "Hai búi", "Đuôi ngựa", "Đuôi lệch", "Tóc tết", "Twin tails",
+];
 
 const PANTS = "#3A4466";
 const SHOE = "#20233B";
