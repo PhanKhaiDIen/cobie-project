@@ -3,9 +3,29 @@
    renderStrip(ctx, av, state, t, W, H). Nhân vật 32×48 trên canvas (drawChar px=2).
    Sàn dày 10px: fy = H - 10; nhân vật đứng tại cy = fy - 48. */
 
-/* ---------- đồng nghiệp NPC ---------- */
-const NPC1 = { gender: 0, skin: 2, hair: 4, hairColor: 1, shirt: 0, outfit: 3, acc: -1 };  // nam spiky + hoodie
-const NPC2 = { gender: 1, skin: 0, hair: 12, hairColor: 5, shirt: 3, outfit: 1, acc: 1 }; // nữ bob hồng + sơ mi + kính
+/* ---------- đội ngũ đồng nghiệp NPC ---------- */
+const STAFF = [
+  { gender: 0, skin: 2, hair: 4, hairColor: 1, shirt: 0, outfit: 3, acc: -1 },  // nam spiky + hoodie
+  { gender: 1, skin: 0, hair: 12, hairColor: 5, shirt: 3, outfit: 1, acc: 1 },  // nữ bob hồng + sơ mi + kính
+  { gender: 0, skin: 1, hair: 1, hairColor: 0, shirt: 6, outfit: 2, acc: 0 },   // nam vuốt ngược + vest + kính
+  { gender: 1, skin: 3, hair: 16, hairColor: 3, shirt: 4, outfit: 4, acc: 16 }, // nữ đuôi ngựa + len + ngọc trai
+];
+const NPC1 = STAFF[0], NPC2 = STAFF[1];
+// Hành vi của mỗi nhân viên — đổi ngẫu nhiên (deterministic) mỗi ~9 giây, lệch pha nhau.
+// Bám GIỜ THẬT: 12-13h nghỉ trưa đa số rời bàn; chiều thứ 6 cả phòng lười hẳn.
+function staffMood(idx, f) {
+  const hr = realHour();
+  const block = ((f / 32) | 0) + idx * 13;
+  const r = ((block * 2654435761) ^ (idx * 97)) >>> 0;
+  const roll = r % 8;
+  if (hr >= 12 && hr < 13) return idx % 3 === 0 ? "type" : "away";            // giờ ăn trưa
+  const friday = new Date().getDay() === 5 && hr >= 15;
+  if (friday) {                                                               // chiều thứ 6
+    return roll < 2 ? "type" : roll < 4 ? "slack" : roll === 4 ? "sleep"
+         : roll === 5 ? "stretch" : "away";
+  }
+  return roll < 4 ? "type" : roll === 4 ? "sleep" : roll === 5 ? "slack" : roll === 6 ? "stretch" : "away";
+}
 
 /* ---------- helper chung ---------- */
 function groundBand(ctx, W, H, a, b, line, accent) {
@@ -33,11 +53,22 @@ function spPlant(ctx, x, fy) {
   px(ctx, x + 10, fy - 19, 4, 10, "#4E9B6F");
   px(ctx, x + 1, fy - 17, 4, 8, "#4E9B6F");
 }
-function spClock(ctx, x, y, f) {
+// Giờ NGOÀI ĐỜI THẬT — dashboard có thể ép bằng globalThis.FORCE_HOUR (0-24)
+function realHour() {
+  if (typeof globalThis !== "undefined" && globalThis.FORCE_HOUR != null) return globalThis.FORCE_HOUR;
+  const d = new Date();
+  return d.getHours() + d.getMinutes() / 60;
+}
+function spClock(ctx, x, y, f) {              // đồng hồ treo tường chạy GIỜ THẬT
   px(ctx, x - 1, y - 1, 13, 13, "#3E3A58");
   px(ctx, x, y, 11, 11, "#F5EFDD");
-  px(ctx, x + 5, y + 2, 1, 4, "#1E1826");
-  px(ctx, x + 6, y + 5, 3, 1, "#1E1826");
+  const hr = realHour();
+  const ha = ((hr % 12) / 12) * Math.PI * 2;
+  const ma = ((hr % 1) * 60 / 60) * Math.PI * 2;
+  for (let i = 1; i <= 2; i++)                // kim giờ
+    px(ctx, x + 5 + Math.round(Math.sin(ha) * i), y + 5 - Math.round(Math.cos(ha) * i), 1, 1, "#1E1826");
+  for (let i = 1; i <= 4; i++)                // kim phút
+    px(ctx, x + 5 + Math.round(Math.sin(ma) * i * 0.9), y + 5 - Math.round(Math.cos(ma) * i * 0.9), 1, 1, "#565C6B");
   if (f % 2) px(ctx, x + 5, y + 5, 1, 1, "#B5382F");
 }
 function spFicus(ctx, x, fy) {
@@ -48,46 +79,287 @@ function spFicus(ctx, x, fy) {
   px(ctx, x + 6, fy - 34, 9, 8, "#4E9B6F");
 }
 
-/* ================= LÀM VIỆC & TĂNG CA — văn phòng đèn vàng ấm (ngồi làm) ================= */
-const WORK_DAY = {
-  wall: "#3A3153", wallLn: "#453B63",
-  wood: "#A9703E", woodLit: "#C98B52", woodDk: "#7A4C2B",
-  crt: "#D9CBA8", crtDk: "#B8A888",
-  floorA: "#C9A36B", floorB: "#B8905A", floorLn: "#8F6E42", accent: "#E0A23C",
+/* ================= LÀM VIỆC & TĂNG CA — VĂN PHÒNG LẦU CAO, TƯỜNG KÍNH =================
+   Nội thất hiện đại tông xám (bàn xám, màn hình phẳng, ghế đen tựa đầu, tủ hồ sơ be,
+   cây nước, cửa thang máy). Tường kính nhìn ra trời: ngày mây trôi + nóc cao ốc,
+   đêm sao + trăng + thành phố sáng đèn. */
+const HI_DAY = {
+  frame: "#2E3242", sill: "#565C6B", ceil: "#2E3242",
+  wallR: "#4A4F62", wallLn: "#565C6B", skirt: "#3A3E50",
+  floorA: "#4E5468", floorB: "#464C5E", floorLn: "#5E6478", accent: "#4F6BD8",
+  desk: "#9AA2B5", deskLit: "#C3C9D8", deskDk: "#565C6B",
+  cab: "#B5B0A4", cabDk: "#A8A398", door: "#C9C4B8",
 };
-const WORK_NIGHT = {
-  wall: "#221C38", wallLn: "#2B2444",
-  wood: "#6B4A33", woodLit: "#7E5B40", woodDk: "#4E3A2C",
-  crt: "#8F897A", crtDk: "#726C5E",
-  floorA: "#5C4A3E", floorB: "#4E3E33", floorLn: "#3A2E26", accent: "#7D5BC4",
+const HI_NIGHT = {
+  frame: "#232736", sill: "#3A3E50", ceil: "#1C202E",
+  wallR: "#262A3A", wallLn: "#32364A", skirt: "#1E2230",
+  floorA: "#2E3242", floorB: "#282C3C", floorLn: "#3A3E52", accent: "#7D5BC4",
+  desk: "#565C6B", deskLit: "#6B7184", deskDk: "#3A3E50",
+  cab: "#6B6860", cabDk: "#5E5C55", door: "#8F8B80",
 };
-function spBlindWin(ctx, x, y, P, lit) {
-  px(ctx, x - 1, y - 1, 36, 24, P.woodDk);
-  px(ctx, x, y, 34, 22, lit ? "#F5DFA6" : "#1A2238");
-  for (let i = 3; i < 22; i += 4) px(ctx, x, y + i, 34, 1, lit ? "#E3C27E" : "#232C4A");
-  if (!lit) px(ctx, x + 22, y + 4, 5, 5, "#F4EBC3");
+// Chân trời thành phố bên dưới cửa kính (văn phòng ở lầu cao)
+function skyline(ctx, W, yb, night, f) {
+  for (let i = 0; i < Math.ceil(W / 70); i++) {               // lớp xa
+    const bx = i * 73 + 20, h = 8 + (i % 3) * 2;
+    px(ctx, bx, yb - h, 26, h, night ? "#181D33" : "#A8C6DD");
+  }
+  for (let i = 0; i < Math.ceil(W / 56); i++) {               // lớp gần: tháp có cửa sổ
+    const bx = i * 59 + 4, h = 12 + (i * 7) % 9;
+    px(ctx, bx, yb - h, 20, h, night ? "#1C2238" : "#7FA8C9");
+    for (let wy = 2; wy < h - 2; wy += 4)
+      for (let wx = 2; wx < 17; wx += 5)
+        px(ctx, bx + wx, yb - h + wy, 2, 2,
+           night ? ((i + wy + wx) % 3 ? "#F2C14E" : "#1C2238") : "#C9E2F0");
+    if (i % 4 === 1) {                                        // ăng-ten + đèn báo không
+      px(ctx, bx + 9, yb - h - 4, 1, 4, night ? "#3A3E50" : "#6B8FB5");
+      if (f % 2) px(ctx, bx + 9, yb - h - 5, 1, 1, "#E0588A");
+    }
+  }
 }
-function spBookshelfW(ctx, x, fy, P, night) {
-  const books = night
-    ? ["#6E2B26", "#2C5E52", "#3A4D8F", "#8F6B2E", "#55408A", "#7E423C", "#2C6A5E"]
-    : ["#B5382F", "#3E8E7E", "#4F6BD8", "#E0A23C", "#7D5BC4", "#C8584E", "#4EC9A8"];
-  px(ctx, x, fy - 48, 38, 48, P.wood);
-  px(ctx, x, fy - 48, 38, 1, P.woodLit);
-  [fy - 44, fy - 30, fy - 16].forEach((sy, si) => {
-    px(ctx, x + 3, sy, 32, 11, P.woodDk);
-    for (let b = 0; b < 8; b++) {
-      const h = 6 + ((b + si) % 3);
-      px(ctx, x + 4 + b * 4, sy + 11 - h, 3, h, books[(b + si) % books.length]);
+// BẦU TRỜI THEO GIỜ THẬT: đêm → bình minh → ngày → hoàng hôn → chạng vạng → đêm
+const SKY_PHASES = {
+  night:  { top: "#10142A", mid: "#141A33", cloud: null,      lit: true,  stars: true,  moon: true },
+  dawn:   { top: "#F2B5A0", mid: "#E8909E", cloud: "#FBE9D8", lit: true,  stars: false, sun: [0.16, 26, "#FBE79B"] },
+  day:    { top: "#9EDCF2", mid: "#8FD0EC", cloud: "#FFFFFF", lit: false, stars: false },
+  sunset: { top: "#F2A65E", mid: "#E8778A", cloud: "#FBD9C0", lit: false, stars: false, sun: [0.80, 24, "#F2C14E"] },
+  dusk:   { top: "#6E5A9E", mid: "#4A4580", cloud: "#8E7FB5", lit: true,  stars: true },
+};
+function dayPhase(hr) {
+  if (hr < 5.5 || hr >= 19.5) return "night";
+  if (hr < 7.5) return "dawn";
+  if (hr < 16) return "day";
+  if (hr < 18.3) return "sunset";
+  return "dusk";
+}
+function skyReal(ctx, W, y0, y1, f) {
+  const P = SKY_PHASES[dayPhase(realHour())];
+  px(ctx, 0, y0, W, y1 - y0, P.mid);
+  px(ctx, 0, y0, W, 7, P.top);
+  if (P.stars)
+    for (let i = 0; i < Math.ceil(W / 40); i++)
+      px(ctx, (i * 41 + 13) % W, y0 + (i * 7) % 16 + 2, 1, 1, "#F4EBC3");
+  if (P.moon) {
+    px(ctx, (W * 0.72) | 0, y0 + 3, 9, 9, "#F4EBC3");
+    px(ctx, (W * 0.72 + 3) | 0, y0 + 5, 5, 5, P.mid);         // trăng khuyết
+  }
+  if (P.sun) {                                                // mặt trời thấp (bình minh/hoàng hôn)
+    const [sp, sy, sc] = P.sun;
+    px(ctx, (W * sp) | 0, y0 + sy - 4, 8, 8, sc);
+    dither(ctx, (W * sp - 4) | 0, y0 + sy - 8, 16, 14, sc, 2);
+  }
+  if (P.cloud)
+    [[0.08, 7, 16], [0.38, 11, 20], [0.66, 5, 14], [0.90, 12, 18]].forEach(([p, yy, w]) => {
+      const cx = ((W * p + f) % (W + w)) - w;                 // mây trôi chậm
+      px(ctx, cx, y0 + yy, w, 3, P.cloud); px(ctx, cx + 3, y0 + yy - 2, w - 8, 2, P.cloud);
+    });
+  if (!P.stars && !P.sun) {                                   // chim chỉ bay ban ngày
+    const bx = (W * 0.55 + f * 2) % W;
+    px(ctx, bx, y0 + 8, 2, 1, "#3A4152"); px(ctx, bx + 3, y0 + 7, 2, 1, "#3A4152");
+  }
+  skyline(ctx, W, y1, P.lit, f);
+}
+/* ---------- SỰ KIỆN NGẪU NHIÊN (mỗi ~5-10 phút một lần) ----------
+   0 Người Nhện đu qua · 1 máy bay bay ngang · 2 người lau kính (ngoài cửa kính)
+   3 sếp la nhân viên ngủ gật · 4 người rời văn phòng · 5 đứng uống nước
+   6 đi vệ sinh (ra cửa rồi quay lại) — ban đêm chỉ còn sự kiện ngoài trời. */
+const BOSS = { gender: 0, skin: 1, hair: 6, hairColor: 0, shirt: 6, outfit: 2, acc: 18 };    // sếp ria mép
+const COURIER = { gender: 1, skin: 1, hair: 10, hairColor: 2, shirt: 7, outfit: 1, acc: 9 }; // chị văn thư đeo thẻ
+const CLEANER = { gender: 1, skin: 2, hair: 3, hairColor: 7, shirt: 0, outfit: 0, acc: 12 }; // cô lao công băng đô
+const SHIPPER = { gender: 0, skin: 1, hair: 2, hairColor: 4, shirt: 3, outfit: 3, acc: -1 }; // shipper hoodie vàng
+const ITGUY   = { gender: 0, skin: 0, hair: 5, hairColor: 1, shirt: 1, outfit: 0, acc: 0 };  // anh IT kính vuông
+
+/* 21 sự kiện:
+   NGOÀI KÍNH: 0 Người Nhện · 1 máy bay · 2 lau kính · 8 bồ câu đậu bệ · 9 drone giao hàng
+               10 máy bay kéo băng rôn · 11 mưa+chớp+cầu vồng · 12 pháo hoa (đêm) · 13 UFO (hiếm)
+   TRONG VP:   3 sếp la ngủ gật · 4 rời văn phòng · 5 uống nước · 6 đi WC · 7 văn thư giao giấy
+               14 sếp đi tuần (ai lười vội cày) · 15 lao công đẩy xe · 16 mất điện
+               17 shipper trà sữa · 18 sinh nhật · 19 IT sửa máy · 20 mèo văn phòng */
+const EVT_DUR = [9000, 9000, 20000, 13000, 11000, 12000, 16000, 18000,
+                 12000, 10000, 14000, 26000, 14000, 9000,
+                 18000, 18000, 8000, 20000, 16000, 16000, 16000];
+const POOL_DAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20];
+const POOL_NIGHT = [0, 1, 2, 8, 9, 10, 11, 12];
+function officeEvent(t, night) {
+  // Dashboard test có thể ép sự kiện qua globalThis.FORCE_EVENT = { type, k }
+  if (typeof globalThis !== "undefined" && globalThis.FORCE_EVENT) {
+    const fe = globalThis.FORCE_EVENT;
+    return { type: fe.type, k: Math.max(0, Math.min(1, fe.k)), ms: 0 };
+  }
+  const PERIOD = 330000;                                     // mỗi chu kỳ ~5.5 phút có 1 sự kiện
+  const cycle = Math.floor(t / PERIOD);
+  const r = ((cycle * 2654435761) ^ 0x9E37) >>> 0;
+  const pool = night ? POOL_NIGHT : POOL_DAY;
+  let type = pool[r % pool.length];
+  if (((r >>> 12) % 29) === 0) type = 13;                    // UFO — cực hiếm, gặp là hên
+  const dur = EVT_DUR[type];
+  const start = 10000 + ((r >>> 8) % (PERIOD - dur - 20000));
+  const local = t - cycle * PERIOD - start;
+  if (local < 0 || local > dur) return null;
+  return { type, k: local / dur, ms: local };
+}
+function evSpidey(ctx, W, k) {                // Người Nhện đu dây qua toà nhà (to, rõ)
+  const x = (-20 + k * (W + 40)) | 0;
+  const y = (5 + Math.abs(Math.sin(k * Math.PI * 2)) * 10) | 0;
+  px(ctx, x + 9, 3, 1, y - 2, "#E8EDF2");     // dây tơ 2 sợi
+  px(ctx, x + 10, 3, 1, y - 2, "#C9C4D4");
+  px(ctx, x + 8, y - 2, 3, 4, "#C8322B");     // tay phải bám dây
+  px(ctx, x + 1, y + 2, 11, 6, "#C8322B");    // đầu to
+  px(ctx, x + 2, y + 1, 9, 8, "#C8322B");
+  px(ctx, x + 3, y + 3, 3, 3, "#E8EDF2");     // mắt trắng to
+  px(ctx, x + 8, y + 3, 3, 3, "#E8EDF2");
+  px(ctx, x + 3, y + 3, 3, 1, "#C9C4D4"); px(ctx, x + 8, y + 3, 3, 1, "#C9C4D4");
+  px(ctx, x + 2, y + 9, 9, 4, "#C8322B");     // thân
+  px(ctx, x + 6, y + 9, 1, 4, "#8C2A24");     // vân lưới
+  px(ctx, x + 2, y + 13, 9, 3, "#2E4A9E");    // hông xanh
+  px(ctx, x - 3, y + 7, 5, 2, "#C8322B");     // tay trái duỗi ra sau
+  px(ctx, x, y + 16, 3, 4, "#2E4A9E"); px(ctx, x + 8, y + 16, 3, 4, "#2E4A9E"); // chân co
+  px(ctx, x, y + 19, 3, 2, "#C8322B"); px(ctx, x + 8, y + 19, 3, 2, "#C8322B"); // giày đỏ
+}
+function evPlane(ctx, W, k, night, f) {       // máy bay bay ngang
+  const x = (W + 20 - k * (W + 70)) | 0, y = 6;
+  for (let i = 1; i <= 3; i++) px(ctx, x + 16 + i * 7, y + 3, 4, 1, night ? "#3A3E50" : "#DDEAF2"); // vệt khói
+  px(ctx, x, y + 2, 16, 3, "#E8EDF2");
+  px(ctx, x - 2, y + 2, 2, 2, "#C9C4D4");     // mũi
+  px(ctx, x + 12, y - 1, 3, 3, "#C9C4D4");    // đuôi đứng
+  px(ctx, x + 5, y + 4, 6, 2, "#C9C4D4");     // cánh
+  [3, 6, 9].forEach((d) => px(ctx, x + d, y + 3, 1, 1, "#4F6BD8"));
+  if (night && f % 2) px(ctx, x + 13, y, 1, 1, "#E0588A");
+}
+function evWasher(ctx, W, k, t) {             // người lau kính thả giàn
+  const gx = (W * 0.30) | 0, gy = (3 + k * 16) | 0;
+  px(ctx, gx + 3, 3, 1, gy + 9, "#565C6B");   // dây treo
+  px(ctx, gx + 27, 3, 1, gy + 9, "#565C6B");
+  const wob = Math.floor(t / 450) % 2;        // nhịp lau
+  if (wob) dither(ctx, gx + 16, gy - 2, 12, 10, "#E8F6FB", 2); // vệt kính sạch
+  px(ctx, gx + 6, gy - 4, 6, 4, "#E0A23C");   // mũ bảo hộ
+  px(ctx, gx + 6, gy, 6, 4, "#D9A077");       // mặt
+  px(ctx, gx + 7, gy + 1, 1, 1, "#241F1C"); px(ctx, gx + 10, gy + 1, 1, 1, "#241F1C");
+  px(ctx, gx + 5, gy + 4, 8, 7, "#4F6BD8");   // áo liền quần
+  px(ctx, gx + 12, gy + 2 + wob * 3, 5, 2, "#D9A077");       // tay lau
+  px(ctx, gx + 17, gy + 1 + wob * 3, 2, 4, "#3A4152");       // cây gạt
+  px(ctx, gx, gy + 11, 31, 3, "#8A8FA0");     // sàn giàn
+  px(ctx, gx, gy + 11, 31, 1, "#B5BAC8");
+  px(ctx, gx + 23, gy + 7, 6, 4, "#B5382F");  // xô nước
+}
+function evPigeon(ctx, W, k, t) {             // bồ câu đậu bệ cửa kính (to, rõ)
+  const sx = (W * 0.565) | 0;                 // khoảng kính trống giữa hai bàn — không bị che
+  let x, y, fly = false;
+  if (k < 0.15) { const p = k / 0.15; x = (sx - 80 + 80 * p) | 0; y = (10 + 16 * p) | 0; fly = true; }
+  else if (k > 0.85) { const p = (k - 0.85) / 0.15; x = (sx + 90 * p) | 0; y = (26 - 20 * p) | 0; fly = true; }
+  else { x = sx; y = 26; }
+  px(ctx, x, y + 2, 12, 7, "#9AA2B5");        // thân
+  px(ctx, x + 1, y + 4, 8, 5, "#E8EDF2");     // bụng trắng
+  px(ctx, x - 3, y + 2, 4, 4, "#8A8FA0");     // đuôi
+  const peck = !fly && Math.floor(t / 500) % 2;
+  px(ctx, x + 10, y - 2 + (peck ? 3 : 0), 6, 5, "#9AA2B5");  // đầu (mổ gật gù)
+  px(ctx, x + 15, y + (peck ? 3 : 0), 3, 2, "#E0A23C");      // mỏ
+  px(ctx, x + 12, y - 1 + (peck ? 3 : 0), 2, 2, "#1E1826");  // mắt
+  px(ctx, x + 11, y + 2, 3, 1, "#4E9B6F");    // cổ ánh xanh
+  if (fly) {                                  // vỗ cánh
+    const flap = Math.floor(t / 120) % 2;
+    px(ctx, x + 2, y - 4 + flap * 4, 8, 3, "#B5BAC8");
+    px(ctx, x + 3, y - 6 + flap * 5, 6, 2, "#C9CEDB");
+  } else {
+    px(ctx, x + 2, y + 3, 7, 3, "#8A8FA0");   // cánh xếp
+    px(ctx, x + 3, y + 9, 2, 3, "#E0A23C"); px(ctx, x + 8, y + 9, 2, 3, "#E0A23C"); // chân
+  }
+}
+function evDrone(ctx, W, k, t, f) {           // drone giao hàng
+  const x = (W + 16 - k * (W + 50)) | 0;
+  const y = (9 + Math.sin(t / 400) * 2) | 0;
+  px(ctx, x, y, 12, 3, "#3A4152");
+  px(ctx, x - 2, y - 1 + (f % 2), 5, 1, "#C9C4D4");          // cánh quạt
+  px(ctx, x + 9, y - 1 + ((f + 1) % 2), 5, 1, "#C9C4D4");
+  if (f % 2) px(ctx, x + 5, y + 1, 2, 1, "#4EC9A8");         // đèn
+  px(ctx, x + 5, y + 3, 1, 3, "#565C6B");                    // dây treo
+  px(ctx, x + 2, y + 6, 8, 7, "#C98B52");                    // thùng hàng
+  px(ctx, x + 2, y + 8, 8, 1, "#8F5E31"); px(ctx, x + 5, y + 6, 2, 7, "#E0A23C");
+}
+function evBanner(ctx, W, k, f) {             // máy bay kéo băng rôn
+  const x = (W + 20 - k * (W + 150)) | 0, y = 7;
+  px(ctx, x, y + 2, 14, 3, "#E8EDF2");
+  px(ctx, x - 2, y + 2, 2, 2, "#C9C4D4"); px(ctx, x + 11, y - 1, 3, 3, "#C9C4D4");
+  px(ctx, x + 4, y + 4, 5, 2, "#C9C4D4");
+  px(ctx, x + 14, y + 3, 6, 1, "#565C6B");                   // dây kéo
+  px(ctx, x + 20, y - 1, 86, 10, "#FFFFFF");                 // băng rôn
+  px(ctx, x + 20, y - 1, 86, 1, "#C9C4D4"); px(ctx, x + 20, y + 8, 86, 1, "#C9C4D4");
+  ctx.fillStyle = "#B5382F"; ctx.font = "bold 7px monospace";
+  ctx.fillText("TĂNG LƯƠNG ĐI SẾP ƠI!", x + 23, y + 6);
+}
+function evRain(ctx, W, k, t) {               // mưa trên kính + chớp + cầu vồng cuối mưa
+  if (k < 0.82) {
+    ctx.fillStyle = "rgba(70,80,105,0.45)";                  // trời xám
+    ctx.fillRect(0, 3, W, 35);
+    for (let i = 0; i < Math.ceil(W / 14); i++) {            // giọt mưa chảy dọc kính
+      const rx = (i * 15 + 6) % W;
+      const ry = 4 + ((t / 6 + i * 29) % 31);
+      px(ctx, rx, ry, 1, 4, "#C9E8F5");
+      px(ctx, rx, ry + 5, 1, 1, "#9ED4E8");
+    }
+    const cycle = t % 6500;                                  // chớp loé
+    if (cycle < 140) {
+      ctx.fillStyle = cycle < 70 ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.3)";
+      ctx.fillRect(0, 3, W, 35);
+      const lx = (W * 0.3) | 0;
+      px(ctx, lx, 4, 2, 8, "#FFF3D6"); px(ctx, lx - 3, 11, 3, 2, "#FFF3D6");
+      px(ctx, lx - 4, 13, 2, 9, "#FFF3D6");
+    }
+  } else {                                                   // cầu vồng VÒM LỚN sau mưa
+    const colors = ["#C8584E", "#E0A23C", "#F2C14E", "#3E8E7E", "#4F6BD8", "#7D5BC4"];
+    const cx = (W * 0.45) | 0;
+    colors.forEach((c, i) => {
+      const rr = 33 - i * 2;
+      for (let a = 0; a <= 60; a++) {
+        const ang = (a / 60) * Math.PI;                      // vòm trọn từ chân trời tới chân trời
+        const yy = (37 - Math.sin(ang) * rr) | 0;
+        if (yy < 4) continue;
+        px(ctx, (cx + Math.cos(ang) * rr * 1.6) | 0, yy, 3, 2, c);
+      }
+    });
+  }
+}
+function evFireworks(ctx, W, k, t) {          // pháo hoa đêm
+  [[0.3, 900], [0.58, 1500], [0.78, 300]].forEach(([p, off], bi) => {
+    const cyc = (t + off) % 2400, bx = (W * p) | 0, by = 10 + (bi % 2) * 6;
+    if (cyc < 700) {                                         // pháo bay lên
+      px(ctx, bx, (34 - (cyc / 700) * (34 - by)) | 0, 1, 3, "#FBE79B");
+    } else {                                                 // nổ toả tròn
+      const pr = ((cyc - 700) / 1700) * 11;
+      const col = ["#E0588A", "#F2C14E", "#4EC9A8", "#7290DD"][bi % 4];
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2;
+        px(ctx, (bx + Math.cos(ang) * pr) | 0, (by + Math.sin(ang) * pr * 0.7) | 0, 2, 2, col);
+      }
+      if (pr > 5) px(ctx, bx, by, 2, 2, "#FFF3D6");
     }
   });
 }
-function spSeatChair(ctx, x, fy) {            // ghế xoay nhìn nghiêng (x = toạ độ sprite)
-  px(ctx, x - 2, fy - 34, 5, 23, "#2E2A3C");  // lưng tựa cao sau lưng
-  px(ctx, x - 2, fy - 34, 5, 1, "#3E3A52");
-  px(ctx, x + 2, fy - 12, 23, 3, "#2E2A3C");  // nệm
-  px(ctx, x + 11, fy - 9, 4, 6, "#232035");   // trụ
-  px(ctx, x + 3, fy - 4, 21, 2, "#232035");   // chân sao
-  px(ctx, x + 2, fy - 3, 4, 3, "#1E1826"); px(ctx, x + 21, fy - 3, 4, 3, "#1E1826");
+function evUFO(ctx, W, k, t, f) {             // UFO — easter egg hiếm (to, rõ)
+  const x = (W + 30 - k * (W + 90)) | 0;
+  const y = (9 + Math.sin(t / 250) * 3) | 0;
+  px(ctx, x + 8, y - 7, 12, 3, "#C9E8F5");                   // vòm kính
+  px(ctx, x + 6, y - 5, 16, 5, "#9ED4E8");
+  px(ctx, x + 11, y - 4, 6, 4, "#4EC9A8");                   // alien xanh lá
+  px(ctx, x + 12, y - 3, 1, 1, "#1E1826"); px(ctx, x + 15, y - 3, 1, 1, "#1E1826"); // mắt
+  px(ctx, x + 12, y - 6, 1, 2, "#4EC9A8"); px(ctx, x + 15, y - 6, 1, 2, "#4EC9A8"); // râu
+  px(ctx, x + 3, y, 22, 2, "#B5BAC8");                       // đĩa bạc
+  px(ctx, x, y + 2, 28, 3, "#8A8FA0");
+  px(ctx, x + 3, y + 5, 22, 2, "#565C6B");
+  [4, 9, 14, 19, 23].forEach((d, i) =>                       // dàn đèn chạy vòng
+    px(ctx, x + d, y + 3, 2, 2, (f + i) % 3 === 0 ? "#FFF3D6" : (f + i) % 3 === 1 ? "#E0588A" : "#F2C14E"));
+  if (f % 4 < 2) {                                           // tia hút sáng
+    px(ctx, x + 9, y + 7, 1, 14, "#4EC9A8"); px(ctx, x + 18, y + 7, 1, 14, "#4EC9A8");
+    dither(ctx, x + 10, y + 7, 8, 14, "#AFF0D4", 2);
+  }
+}
+function spSeatChair(ctx, x, fy) {            // ghế xoay đen có tựa đầu (kiểu asset pack)
+  px(ctx, x - 2, fy - 38, 5, 3, "#22262F");   // tựa đầu
+  px(ctx, x - 2, fy - 34, 5, 23, "#22262F");
+  px(ctx, x - 2, fy - 34, 5, 1, "#3A3E50");
+  px(ctx, x + 2, fy - 12, 23, 3, "#22262F");  // nệm
+  px(ctx, x + 11, fy - 9, 4, 6, "#1A1D26");   // trụ
+  px(ctx, x + 3, fy - 4, 21, 2, "#1A1D26");   // chân sao
+  px(ctx, x + 2, fy - 3, 4, 3, "#14161E"); px(ctx, x + 21, fy - 3, 4, 3, "#14161E");
 }
 function spDeskLamp(ctx, x, deskTop, on) {
   px(ctx, x + 3, deskTop - 10, 2, 10, "#8A6510");
@@ -95,69 +367,373 @@ function spDeskLamp(ctx, x, deskTop, on) {
   px(ctx, x + 1, deskTop - 9, 6, 1, on ? "#FFE9A8" : "#B87E24");
   if (on) dither(ctx, x - 6, deskTop - 11, 20, 14, "#FFE9A8", 2);
 }
-function spWarmDesk(ctx, x, fy, P, on, f, lampOn) {
-  px(ctx, x, fy - 26, 42, 4, P.wood);
-  px(ctx, x, fy - 26, 42, 1, P.woodLit);
-  px(ctx, x + 2, fy - 22, 4, 22, P.woodDk); px(ctx, x + 36, fy - 22, 4, 22, P.woodDk);
-  px(ctx, x + 6, fy - 44, 22, 17, P.crt);
-  px(ctx, x + 7, fy - 45, 20, 1, P.crt);
-  px(ctx, x + 8, fy - 42, 18, 12, on ? "#142015" : "#10141A");
+// Bàn xám hiện đại + màn hình phẳng + hộc tủ. deco: 1 = sách đỏ, 2 = giấy tờ, 3 = đèn bàn
+function spModernDesk(ctx, x, fy, P, on, f, deco, lampOn) {
+  px(ctx, x, fy - 26, 42, 3, P.desk);
+  px(ctx, x, fy - 26, 42, 1, P.deskLit);
+  px(ctx, x + 2, fy - 23, 3, 23, P.deskDk);
+  px(ctx, x + 30, fy - 23, 10, 23, P.deskDk);           // hộc tủ 3 ngăn
+  [0, 7, 14].forEach((d) => px(ctx, x + 33, fy - 20 + d, 4, 1, P.deskLit));
+  px(ctx, x + 6, fy - 43, 20, 13, "#1E2230");           // màn hình phẳng
+  px(ctx, x + 8, fy - 41, 16, 9, on ? "#10141E" : "#0C0F18");
   if (on) {
-    px(ctx, x + 10, fy - 40, 7 + (f % 2) * 5, 1, "#4EC96A");
-    px(ctx, x + 10, fy - 37, 12 - (f % 2) * 4, 1, "#4EC96A");
-    px(ctx, x + 10, fy - 34, 8, 1, "#2E7A42");
-    px(ctx, x + 10 + (f % 2) * 8, fy - 32, 3, 1, "#4EC96A");
+    px(ctx, x + 9, fy - 40, 6 + (f % 2) * 4, 1, "#6FA8DC");
+    px(ctx, x + 9, fy - 38, 10 - (f % 2) * 3, 1, "#6FA8DC");
+    px(ctx, x + 9, fy - 36, 7, 1, "#3E6E9E");
+    px(ctx, x + 9 + (f % 2) * 7, fy - 34, 2, 1, "#E8F6FB");
   }
-  px(ctx, x + 12, fy - 27, 10, 1, P.crtDk);
-  px(ctx, x + 2, fy - 28, 10, 2, P.crtDk);              // bàn phím
-  spDeskLamp(ctx, x + 32, fy - 26, lampOn);
+  px(ctx, x + 14, fy - 30, 4, 4, "#1E2230");            // chân màn
+  px(ctx, x + 2, fy - 28, 9, 2, "#2A2E3E");             // bàn phím
+  px(ctx, x + 13, fy - 28, 3, 2, "#2A2E3E");            // chuột
+  if (deco === 1) { px(ctx, x + 33, fy - 30, 4, 4, "#B5382F"); px(ctx, x + 34, fy - 29, 2, 1, "#E8EDF2"); }
+  if (deco === 2) { px(ctx, x + 31, fy - 28, 7, 2, "#E8EDF2"); px(ctx, x + 32, fy - 29, 6, 1, "#FFFFFF"); }
+  if (deco === 3) spDeskLamp(ctx, x + 32, fy - 26, lampOn);
 }
-function officeWarm(ctx, av, f, W, H, night) {
-  const P = night ? WORK_NIGHT : WORK_DAY;
-  const fy = H - 10, cy = fy - 48;
-  px(ctx, 0, 0, W, H, P.wall);
-  px(ctx, 0, 17, W, 1, P.wallLn);
-  const w1 = (W * 0.085) | 0, w2 = (W * 0.50) | 0;
-  spBlindWin(ctx, w1, 4, P, !night);
-  spBlindWin(ctx, w2, 4, P, !night);
-  spClock(ctx, (W * 0.70) | 0, 5, f);
-  const wb = (W * 0.73) | 0;                            // bảng trắng biểu đồ
-  px(ctx, wb - 1, 4, 42, 24, "#9AA2B5");
-  px(ctx, wb, 5, 40, 22, night ? "#C9C4D4" : "#F5F7FA");
-  [6, 11, 9, 14].forEach((h, i) => px(ctx, wb + 4 + i * 5, 25 - h, 3, h, "#3E8E7E"));
-  px(ctx, wb + 26, 9, 6, 6, "#E0A23C"); px(ctx, wb + 28, 11, 4, 4, night ? "#C9C4D4" : "#F5F7FA");
-  px(ctx, wb + 25, 21, 13, 1, "#B5382F"); px(ctx, wb + 29, 17, 5, 1, "#B5382F");
-  groundBand(ctx, W, H, P.floorA, P.floorB, P.floorLn, P.accent);
-  if (!night) {
-    dither(ctx, w1 - 2, 27, 40, fy - 27, "#F2D49B", 3);
-    dither(ctx, w2 - 2, 27, 40, fy - 27, "#F2D49B", 3);
+function spCabinetM(ctx, x, fy, P) {          // tủ hồ sơ be 3 ngăn
+  px(ctx, x, fy - 32, 20, 32, P.cab);
+  px(ctx, x, fy - 32, 20, 1, "#D8D4C8");
+  for (let i = 0; i < 3; i++) {
+    px(ctx, x + 2, fy - 28 + i * 10, 16, 8, P.cabDk);
+    px(ctx, x + 7, fy - 25 + i * 10, 6, 1, "#565C6B");
   }
-  spBookshelfW(ctx, 4, fy, P, night);
-  spBookshelfW(ctx, (W * 0.845) | 0, fy, P, night);
-  if (W > 520) spFicus(ctx, (W * 0.945) | 0, fy);
+  px(ctx, x + 3, fy - 36, 4, 4, "#B5382F");   // sách đỏ trên nóc
+  px(ctx, x + 10, fy - 36, 7, 4, "#4E9B6F"); px(ctx, x + 12, fy - 33, 3, 1, "#8F5E31");
+}
+function spCoolerM(ctx, x, fy, f) {           // cây nước hiện đại
+  px(ctx, x + 1, fy - 22, 14, 22, "#2A2E3E");
+  px(ctx, x + 2, fy - 21, 12, 2, "#3A3E50");
+  px(ctx, x + 2, fy - 33, 12, 11, "#9ED4E8");
+  px(ctx, x + 3, fy - 32, 3, 8, "#C9E8F5");
+  if (f % 4 === 0) px(ctx, x + 7, fy - 30, 2, 2, "#E8F6FB");
+  px(ctx, x + 4, fy - 17, 3, 2, "#9ED4E8"); px(ctx, x + 9, fy - 17, 3, 2, "#B5382F");
+}
+function officeHigh(ctx, av, f, W, H, night, t) {
+  const P = night ? HI_NIGHT : HI_DAY;
+  const fy = H - 10, cy = fy - 48;
+  const evt = officeEvent(t, night);
+  // trần + đèn tuýp
+  px(ctx, 0, 0, W, 3, P.ceil);
+  [0.18, 0.46, 0.72].forEach((p) => {
+    const lx = (W * p) | 0;
+    px(ctx, lx, 2, 22, 2, night ? "#3A3E50" : "#F5F7FA");
+    if (!night) dither(ctx, lx - 2, 4, 26, 8, "#F5F7FA", 3);
+  });
+  // TƯỜNG KÍNH nhìn ra trời THEO GIỜ THẬT (+ sự kiện ngoài trời)
+  skyReal(ctx, W, 3, 38, f);
+  if (evt) {
+    if (evt.type === 0) evSpidey(ctx, W, evt.k);
+    else if (evt.type === 1) evPlane(ctx, W, evt.k, night, f);
+    else if (evt.type === 2) evWasher(ctx, W, evt.k, t);
+    else if (evt.type === 8) evPigeon(ctx, W, evt.k, t);
+    else if (evt.type === 9) evDrone(ctx, W, evt.k, t, f);
+    else if (evt.type === 10) evBanner(ctx, W, evt.k, f);
+    else if (evt.type === 11) evRain(ctx, W, evt.k, t);
+    else if (evt.type === 12) evFireworks(ctx, W, evt.k, t);
+    else if (evt.type === 13) evUFO(ctx, W, evt.k, t, f);
+  }
+  for (let x = 0; x <= W; x += 52) px(ctx, x, 3, 2, 35, P.frame);  // đố kính
+  px(ctx, 0, 3, W, 1, P.frame);
+  px(ctx, 0, 38, W, 3, P.sill);                                    // bệ kính
+  px(ctx, 0, 41, W, fy - 41, P.skirt);                             // vách thấp dưới kính
+  px(ctx, 0, 41, W, 1, P.wallLn);
+  // mảng tường đặc bên phải (hẹp): đồng hồ nhỏ + cửa ra thang máy
+  const wr = W - 48;
+  px(ctx, wr, 0, 48, fy, P.wallR);
+  px(ctx, wr, 0, 1, fy, P.wallLn); px(ctx, wr, 14, 48, 1, P.wallLn);
+  spClock(ctx, wr + 4, 2, f);
+  px(ctx, W - 30, fy - 40, 24, 40, "#565C6B");
+  px(ctx, W - 28, fy - 38, 20, 38, P.door);
+  px(ctx, W - 25, fy - 34, 14, 10, night ? "#2A2E3E" : "#9ED4E8");
+  px(ctx, W - 12, fy - 20, 3, 4, "#565C6B");
+  groundBand(ctx, W, H, P.floorA, P.floorB, P.floorLn, P.accent);
+  spPlant(ctx, 2, fy);                                              // cây xanh góc trái
 
-  // --- 3 trạm làm việc: NPC — MÌNH — NPC (đêm: chỉ còn mình) ---
-  const s1 = (W * 0.14) | 0, s2 = (W * 0.35) | 0, s3 = (W * 0.57) | 0;
-  spSeatChair(ctx, s1, fy);
-  if (!night) drawChar(ctx, NPC1, (f + 1) % 2 ? BODY_SIT1 : BODY_SIT2, "focus", s1, cy, 2.0);
-  spWarmDesk(ctx, s1 + 30, fy, P, !night, f + 1, !night);
-  spSeatChair(ctx, s3, fy);
-  if (!night) drawChar(ctx, NPC2, f % 2 ? BODY_SIT2 : BODY_SIT1, "focus", s3, cy, 2.0);
-  spWarmDesk(ctx, s3 + 30, fy, P, !night, f, !night);
-  spSeatChair(ctx, s2, fy);
-  drawChar(ctx, av, f % 2 ? BODY_SIT1 : BODY_SIT2, night ? "tired" : "focus", s2, cy, 2.0);
-  spWarmDesk(ctx, s2 + 30, fy, P, true, f, true);
+  // --- 5 chỗ ngồi: 4 đồng nghiệp + MÌNH ở giữa. Mỗi NPC có hành vi riêng:
+  //     gõ phím / ngủ gật / làm việc riêng / vươn vai / rời bàn ---
+  const SLOTS = [0.045, 0.235, 0.425, 0.615, 0.785], PLAYER = 2;
+  const staffOf = (idx) => STAFF[(idx > PLAYER ? idx - 1 : idx) % STAFF.length];
+  // sự kiện trong văn phòng nhắm vào một chỗ ngồi NPC (3-6 + IT 19); còn lại không cần slot
+  const evIn = evt && evt.type >= 3 ? evt : null;
+  const SLOT_EVENTS = [3, 4, 5, 6, 19];
+  const evSlot = evIn && SLOT_EVENTS.indexOf(evIn.type) >= 0
+    ? (((W * SLOTS[3]) | 0) + 66 < wr ? 3 : 1) : -1;
+  const doorX = W - 46;
 
-  if (night) {
-    [0, 9].forEach((dx, i) => px(ctx, s2 - 16 + dx, fy - 8 + (i % 2), 6, 8, "#B5AE9C"));
-    if (f % 4 >= 2) {
-      ctx.fillStyle = "#8B93AD"; ctx.font = "8px monospace";
-      ctx.fillText("z", s2 + 34, 12); ctx.fillText("Z", s2 + 40, 6);
+  // --- thống kê làm việc THẬT của người chơi (bar.js bơm vào) ---
+  const stats = (typeof globalThis !== "undefined" && globalThis.WORK_STATS) || {};
+  const needBreak = !night && (stats.continuous || 0) >= 50;        // ngồi 50' liên tục → nhắc nghỉ
+  const crunch = (stats.workMin || 0) > 360;                        // deadline mode: gõ gấp đôi
+  const typeF = crunch ? Math.floor(t / 140) : f;
+
+  // --- NGƯỜI ĐI LẠI: vẽ TRƯỚC dãy bàn → đi lần lượt phía sau từng bàn ---
+  const lerp = (a, b, p) => (a + (b - a) * Math.max(0, Math.min(1, p))) | 0;
+  let walker = null;
+  if (evIn && !night) {
+    const k = evIn.k;
+    const sxT = evSlot >= 0 ? (W * SLOTS[evSlot]) | 0 : 0;
+    const leftX = 6;
+    if (evIn.type === 4 && k < 0.92) {                              // rời văn phòng
+      walker = { who: staffOf(evSlot), x: lerp(sxT, doorX, k) };
+    } else if (evIn.type === 6) {                                   // đi WC rồi quay lại
+      if (k < 0.35) walker = { who: staffOf(evSlot), x: lerp(sxT, doorX, k / 0.35) };
+      else if (k > 0.65) walker = { who: staffOf(evSlot), x: lerp(doorX, sxT, (k - 0.65) / 0.35) };
+    } else if (evIn.type === 7) {                                   // văn thư ôm giấy đi qua từng bàn
+      if (k < 0.45) walker = { who: COURIER, x: lerp(doorX, leftX, k / 0.45), papers: true };
+      else if (k < 0.55) walker = { who: COURIER, x: leftX, papers: true, stand: true };
+      else walker = { who: COURIER, x: lerp(leftX, doorX, (k - 0.55) / 0.45), papers: true };
+    } else if (evIn.type === 14) {                                  // sếp đi tuần
+      if (k < 0.45) walker = { who: BOSS, x: lerp(doorX, leftX, k / 0.45) };
+      else if (k < 0.55) walker = { who: BOSS, x: leftX, stand: true };
+      else walker = { who: BOSS, x: lerp(leftX, doorX, (k - 0.55) / 0.45) };
+    } else if (evIn.type === 15) {                                  // lao công đẩy xe
+      if (k < 0.45) walker = { who: CLEANER, x: lerp(doorX, leftX, k / 0.45), cart: true };
+      else if (k < 0.55) walker = { who: CLEANER, x: leftX, cart: true, stand: true };
+      else walker = { who: CLEANER, x: lerp(leftX, doorX, (k - 0.55) / 0.45), cart: true };
+    } else if (evIn.type === 17) {                                  // shipper trà sữa
+      const midX = (W * 0.44) | 0;
+      if (k < 0.3) walker = { who: SHIPPER, x: lerp(doorX, midX, k / 0.3), box: true };
+      else if (k < 0.4) walker = { who: SHIPPER, x: midX, stand: true, box: true };
+      else if (k < 0.6) walker = { who: SHIPPER, x: lerp(midX, doorX, (k - 0.4) / 0.2) };
+    } else if (evIn.type === 19) {                                  // IT tới sửa máy THẬT SỰ
+      // IT đi LỐI TRƯỚC (front: true) và đứng ngay trước máy → thấy rõ toàn bộ cảnh sửa
+      const itX = sxT + 18;
+      if (k < 0.25) walker = null;                                  // pha 1: máy hỏng, chưa ai đến
+      else if (k < 0.45) walker = { who: ITGUY, x: lerp(doorX, itX, (k - 0.25) / 0.2), tool: true, front: true };
+      else if (k < 0.78) walker = { who: ITGUY, x: itX, fix: true, tool: true, front: true };  // pha 3: hì hục sửa
+      else if (k < 0.86) walker = { who: ITGUY, x: itX, cheer: true, front: true };            // pha 4: xong! ăn mừng
+      else walker = { who: ITGUY, x: lerp(itX, doorX, (k - 0.86) / 0.14), front: true };
     }
   }
+  const drawWalkerNow = () => {
+    if (!walker || Math.abs(walker.x - doorX) <= 8) return;
+    let wPose, wMood = "focus";
+    if (walker.fix) wPose = Math.floor(t / 200) % 2 ? BODY_TYPE1 : BODY_TYPE2;        // tay sửa liên tục
+    else if (walker.cheer) { wPose = Math.floor(t / 250) % 2 ? BODY_DANCE1 : BODY_DANCE2; wMood = "happy"; }
+    else if (walker.stand) wPose = BODY_STAND;
+    else wPose = Math.floor(t / 250) % 2 ? BODY_WALK1 : BODY_WALK2;
+    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy, 2.0);
+    if (walker.papers) {                                            // chồng tài liệu
+      px(ctx, walker.x + 9, cy + 26, 13, 7, "#E8EDF2");
+      px(ctx, walker.x + 9, cy + 26, 13, 1, "#C9C4D4");
+      px(ctx, walker.x + 10, cy + 28, 11, 1, "#FFFFFF");
+      px(ctx, walker.x + 10, cy + 30, 8, 1, "#9AA2B5");
+    }
+    if (walker.box) {                                               // thùng trà sữa
+      px(ctx, walker.x + 8, cy + 24, 14, 10, "#C98B52");
+      px(ctx, walker.x + 8, cy + 28, 14, 1, "#8F5E31");
+      px(ctx, walker.x + 13, cy + 24, 3, 10, "#E0A23C");
+    }
+    if (walker.tool) px(ctx, walker.x + 22, cy + 28, 3, 8, "#3A4152"); // tuốc-nơ-vít
+    if (walker.cart) {                                              // xe lau nhà
+      px(ctx, walker.x + 24, fy - 16, 16, 10, "#9AA2B5");
+      px(ctx, walker.x + 26, fy - 14, 6, 6, "#4F6BD8");             // xô
+      px(ctx, walker.x + 36, fy - 30, 2, 16, "#8F5E31");            // cán chổi
+      px(ctx, walker.x + 34, fy - 32, 6, 3, "#C9C4D4");
+      px(ctx, walker.x + 25, fy - 6, 4, 3, "#1E1826"); px(ctx, walker.x + 35, fy - 6, 4, 3, "#1E1826");
+    }
+  };
+  if (walker && !walker.front) drawWalkerNow();                     // đi sau dãy bàn
+
+  const blackout = evIn && evIn.type === 16 && evIn.k > 0.15 && evIn.k < 0.72;
+  const birthday = evIn && evIn.type === 18;
+  const milktea = evIn && evIn.type === 17 && evIn.k >= 0.4;
+  const occupied = [];                                              // chỗ có người (cho "!?" lúc mất điện)
+  SLOTS.forEach((p, idx) => {
+    const sx = (W * p) | 0;
+    if (sx + 66 > wr) return;                                       // màn hẹp → bớt bàn
+    const deskX = sx + 28;
+    spSeatChair(ctx, sx, fy);
+    let screenOn = !night, lampOn = false;
+    const zzz = () => {
+      if (f % 4 >= 2) {
+        ctx.fillStyle = "#8B93AD"; ctx.font = "8px monospace";
+        ctx.fillText("z", sx + 36, 12); ctx.fillText("Z", sx + 42, 6);
+      }
+    };
+    const cupTraSua = (x0) => {                                     // ly trà sữa trân châu
+      px(ctx, x0, cy + 20, 8, 9, "#F5D4A8");
+      px(ctx, x0 + 1, cy + 26, 6, 3, "#5C4332");                    // trân châu
+      px(ctx, x0 + 3, cy + 14, 2, 7, "#E0588A");                    // ống hút
+    };
+    if (idx === PLAYER) {
+      occupied.push(sx);
+      if (needBreak) {                                              // nhắc nghỉ: tự đứng dậy vươn vai
+        drawChar(ctx, av, f % 2 ? BODY_DANCE1 : BODY_DANCE2, "tired", sx - 4, cy, 2.0);
+        ctx.fillStyle = "#F2C14E"; ctx.font = "bold 9px monospace";
+        ctx.fillText("☕!", sx + 30, 10);
+      } else if (birthday) {
+        drawChar(ctx, av, f % 2 ? BODY_DANCE1 : BODY_DANCE2, "happy", sx - 4, cy, 2.0);
+      } else {
+        drawChar(ctx, av, typeF % 2 ? BODY_SIT1 : BODY_SIT2, night ? "tired" : "focus", sx, cy, 2.0);
+      }
+      screenOn = true; lampOn = night;
+      if (night) {
+        [0, 9].forEach((dx, i) => px(ctx, sx - 16 + dx, fy - 8 + (i % 2), 6, 8, "#B5AE9C"));
+        zzz();
+      }
+    } else if (!night) {
+      const who = staffOf(idx);
+      if (birthday) {                                               // sinh nhật: tất cả đứng dậy quẩy
+        occupied.push(sx);
+        drawChar(ctx, who, (f + idx) % 2 ? BODY_DANCE1 : BODY_DANCE2, "happy", sx - 4, cy, 2.0);
+      } else if (milktea) {                                         // cả phòng uống trà sữa
+        occupied.push(sx);
+        drawChar(ctx, who, BODY_COFFEE, "happy", sx - 6, cy, 2.0);
+        cupTraSua(sx + 18);
+      } else if (evIn && evIn.type === 14 && walker) {              // sếp đi tuần: gần sếp là cày gấp
+        occupied.push(sx);
+        if (Math.abs(walker.x - sx) < 80) {
+          drawChar(ctx, who, Math.floor(t / 120) % 2 ? BODY_SIT1 : BODY_SIT2, "focus", sx, cy, 2.0);
+        } else {
+          drawChar(ctx, who, BODY_SIT1, "sneaky", sx, cy, 2.0);     // sếp đi xa lại lười
+        }
+      } else if (idx === evSlot) {
+        const k = evIn.k;
+        if (evIn.type === 3) {                                      // bị sếp bắt gặp ngủ gật
+          occupied.push(sx);
+          if (k < 0.6) { drawChar(ctx, who, BODY_SIT2, "tired", sx, cy, 2.0); zzz(); }
+          else drawChar(ctx, who, typeF % 2 ? BODY_SIT1 : BODY_SIT2, "focus", sx, cy, 2.0);
+        } else if (evIn.type === 4) {                               // rời văn phòng (walker sau bàn)
+          screenOn = false;
+        } else if (evIn.type === 5) {                               // đứng uống nước
+          occupied.push(sx);
+          drawChar(ctx, who, BODY_COFFEE, "happy", sx - 6, cy, 2.0);
+          px(ctx, sx + 18, cy + 20, 8, 8, "#9ED4E8");
+          px(ctx, sx + 19, cy + 21, 3, 3, "#C9E8F5");
+        } else if (evIn.type === 19) {                              // IT sửa máy: chủ bàn LÙI HẲN sang bên xem
+          occupied.push(sx);
+          drawChar(ctx, who, BODY_STAND, k > 0.8 ? "happy" : "tired", sx - 34, cy, 2.0);
+          if (k < 0.25 && f % 2) {                                  // hoảng loạn lúc máy bốc khói
+            ctx.fillStyle = "#E0588A"; ctx.font = "bold 10px monospace";
+            ctx.fillText("!!", sx - 24, 10);
+          }
+          screenOn = k >= 0.78;                                     // sửa xong mới sáng lại
+        }
+        // type 6 (đi WC): ghế trống, walker đã vẽ phía sau dãy bàn
+      } else {
+        const mood = staffMood(idx, f);
+        if (mood !== "away") occupied.push(sx);
+        if (mood === "type") {
+          drawChar(ctx, who, (typeF + idx) % 2 ? BODY_SIT1 : BODY_SIT2, "focus", sx, cy, 2.0);
+        } else if (mood === "sleep") {
+          drawChar(ctx, who, BODY_SIT2, "tired", sx, cy, 2.0);
+          zzz();
+        } else if (mood === "slack") {
+          drawChar(ctx, who, BODY_SIT1, "sneaky", sx, cy, 2.0);
+        } else if (mood === "stretch") {
+          drawChar(ctx, who, f % 2 ? BODY_DANCE1 : BODY_DANCE2, "happy", sx - 4, cy, 2.0);
+        } else {
+          screenOn = false;                                         // rời bàn
+        }
+      }
+    } else {
+      screenOn = false;                                             // đêm: về hết
+    }
+    if (blackout) screenOn = false;                                 // mất điện: màn hình tắt hết
+    // máy bàn IT đang hỏng: cảnh báo đỏ + KHÓI, lúc sửa thì màn chớp khởi động + tia lửa
+    if (evIn && evIn.type === 19 && idx === evSlot && evIn.k < 0.78 && !blackout) {
+      spModernDesk(ctx, deskX, fy, P, false, f + idx, 0, false);
+      const scrX = deskX + 8, scrY = fy - 41;
+      if (evIn.k < 0.45) {                                          // màn hình cảnh báo đỏ nhấp nháy
+        px(ctx, scrX, scrY, 16, 9, f % 2 ? "#3A0E0E" : "#1A0505");
+        if (f % 2) {
+          px(ctx, scrX, scrY, 16, 1, "#C8322B"); px(ctx, scrX, scrY + 8, 16, 1, "#C8322B");
+          px(ctx, scrX + 7, scrY + 2, 2, 4, "#E0588A");             // dấu chấm than
+          px(ctx, scrX + 7, scrY + 7, 2, 1, "#E0588A");
+        }
+      } else {                                                      // đang sửa: màn chớp dòng khởi động
+        px(ctx, scrX, scrY, 16, 9, "#10141E");
+        if (f % 3 === 0) px(ctx, scrX + 1, scrY + 1, 7, 1, "#6FA8DC");
+        if (f % 3 === 1) px(ctx, scrX + 1, scrY + 3, 10, 1, "#3E6E9E");
+        if (Math.floor(t / 180) % 4 === 0) px(ctx, scrX + 13, scrY + 7, 3, 2, "#F2C14E"); // tia lửa
+      }
+      // KHÓI bốc từ máy lên trời, loãng dần khi IT sửa
+      const puffs = evIn.k < 0.25 ? 3 : evIn.k < 0.6 ? 2 : 1;
+      for (let i = 0; i < puffs; i++) {
+        const rise = (t / 140 + i * 8) % 23;
+        const sy = (fy - 28 - rise) | 0;                            // từ mặt bàn bốc lên
+        if (sy < 5) continue;
+        const sx2 = (deskX + 15 + Math.sin(t / 300 + i * 2) * 2) | 0;
+        const sizeP = rise < 8 ? 2 : rise < 16 ? 3 : 4;
+        px(ctx, sx2, sy, sizeP, 2, rise < 12 ? "#8A8FA0" : "#B5BAC8");
+      }
+    } else {
+      spModernDesk(ctx, deskX, fy, P, screenOn, f + idx, idx === PLAYER ? 3 : (idx % 2 ? 1 : 2), lampOn);
+    }
+    // bánh sinh nhật trên bàn đầu tiên
+    if (birthday && idx === 0) {
+      px(ctx, deskX + 6, fy - 36, 12, 8, "#F8E3E8");
+      px(ctx, deskX + 6, fy - 33, 12, 2, "#E0588A");
+      px(ctx, deskX + 11, fy - 40, 2, 4, "#F2C14E");
+      if (f % 2) px(ctx, deskX + 11, fy - 42, 2, 2, "#FBE79B");     // lửa nến
+    }
+  });
+
+  // --- lớp sự kiện phủ trong văn phòng ---
+  if (walker && walker.front) drawWalkerNow();                      // IT đi lối trước, thấy rõ cảnh sửa
+  if (birthday) {                                                   // confetti + HPBD
+    const flags = ["#E0588A", "#F2C14E", "#4EC9A8", "#7290DD"];
+    for (let i = 0; i < Math.ceil(W / 30); i++) {
+      const mx = (i * 37 + 11) % W;
+      const my = ((t / 10 + i * 53) % (fy - 8)) + 4;
+      px(ctx, mx, my, 2, 2, flags[i % 4]);
+    }
+    ctx.fillStyle = "#F2C14E"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+    ctx.fillText("♪ HAPPY BIRTHDAY! ♪", W / 2, 14); ctx.textAlign = "left";
+  }
+  if (evIn && evIn.type === 20) {                                   // mèo văn phòng
+    const k = evIn.k;
+    const deskTopY = fy - 26, targetX = ((W * SLOTS[3]) | 0) + 34;
+    if (k < 0.55) {                                                 // đi bộ phía trước các bàn
+      const mx = lerp(-14, targetX, k / 0.55), my = fy - 7;
+      px(ctx, mx, my, 11, 5, "#E0A23C");
+      px(ctx, mx + 9, my - 3, 4, 4, "#E0A23C");                     // đầu
+      px(ctx, mx + 9, my - 4, 1, 2, "#E0A23C"); px(ctx, mx + 12, my - 4, 1, 2, "#E0A23C"); // tai
+      px(ctx, mx - 2 + (f % 2), my - 2, 3, 1, "#E0A23C");           // đuôi ve vẩy
+      px(ctx, mx + 1 + (f % 2) * 2, my + 5, 2, 2, "#B87E24"); px(ctx, mx + 7 - (f % 2) * 2, my + 5, 2, 2, "#B87E24");
+    } else {                                                        // nhảy lên bàn nằm ườn
+      const jump = Math.min((k - 0.55) / 0.08, 1);
+      const my = lerp(fy - 7, deskTopY - 7, jump);
+      px(ctx, targetX, my, 12, 5, "#E0A23C");
+      px(ctx, targetX + 10, my - 3, 4, 4, "#E0A23C");
+      px(ctx, targetX + 10, my - 4, 1, 2, "#E0A23C"); px(ctx, targetX + 13, my - 4, 1, 2, "#E0A23C");
+      px(ctx, targetX - 2 + (Math.floor(t / 400) % 2), my - 2, 3, 1, "#E0A23C");
+      if (k > 0.75 && f % 4 >= 2) {                                 // mèo ngủ trên bàn
+        ctx.fillStyle = "#8B93AD"; ctx.font = "7px monospace";
+        ctx.fillText("z", targetX + 14, my - 6);
+      }
+    }
+  }
+  if (blackout) {                                                   // MẤT ĐIỆN: tối sầm + "!?"
+    ctx.fillStyle = "rgba(8,6,20,0.55)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#F5F7FA"; ctx.font = "bold 9px monospace";
+    occupied.forEach((sx, i) => { if (f % 2 === i % 2) ctx.fillText("!?", sx + 10, 12); });
+  }
+
+  // --- lớp trước: cửa mở + sếp ---
+  if (walker && Math.abs(walker.x - doorX) < 30) {                  // cửa hé mở
+    px(ctx, W - 27, fy - 37, 18, 37, "#23262F");
+  }
+  if (evIn && evIn.type === 3) {                                    // sếp đi tới la
+    const sx = (W * SLOTS[evSlot]) | 0, k = evIn.k;
+    const standX = sx + 40;
+    let bx = standX;
+    if (k < 0.35) bx = (doorX + (standX - doorX) * (k / 0.35)) | 0;
+    else if (k > 0.85) bx = (standX + (doorX - standX) * ((k - 0.85) / 0.15)) | 0;
+    const walking = k < 0.35 || k > 0.85;
+    drawChar(ctx, BOSS, walking ? (Math.floor(t / 250) % 2 ? BODY_WALK1 : BODY_WALK2) : BODY_STAND,
+             k >= 0.35 && k < 0.85 ? "sneaky" : "focus", bx, cy, 2.0);
+    if (k >= 0.35 && k < 0.85) {                                    // quát!!
+      ctx.fillStyle = "#E0588A"; ctx.font = "bold 11px monospace";
+      if (f % 2) ctx.fillText("!!", bx + 20, 10);
+      px(ctx, bx + 6, 5, 2, 2, "#E0588A"); px(ctx, bx + 10, 3, 2, 2, "#E0588A"); // dấu giận
+    }
+    if (k < 0.1 || k > 0.92) px(ctx, W - 27, fy - 37, 18, 37, "#23262F");        // cửa mở
+  }
 }
-function sceneWork(ctx, av, f, W, H) { officeWarm(ctx, av, f, W, H, false); }
-function sceneOT(ctx, av, f, W, H) { officeWarm(ctx, av, f, W, H, true); }
+function sceneWork(ctx, av, f, t, W, H) { officeHigh(ctx, av, f, W, H, false, t); }
+function sceneOT(ctx, av, f, t, W, H) { officeHigh(ctx, av, f, W, H, true, t); }
 
 /* ================= HỌP — phòng họp bàn dài ================= */
 function sceneMeet(ctx, av, f, W, H) {
@@ -369,8 +945,8 @@ function renderStrip(ctx, av, state, t, W, H) {
   const f = Math.floor(t / 280);
   ctx.clearRect(0, 0, W, H);
   switch (state) {
-    case "working":  sceneWork(ctx, av, f, W, H); break;
-    case "overtime": sceneOT(ctx, av, f, W, H); break;
+    case "working":  sceneWork(ctx, av, f, t, W, H); break;
+    case "overtime": sceneOT(ctx, av, f, t, W, H); break;
     case "meeting":  sceneMeet(ctx, av, f, W, H); break;
     case "break":    sceneBreakRoom(ctx, av, f, W, H); break;
     case "slacking": sceneChill(ctx, av, f, W, H); break;

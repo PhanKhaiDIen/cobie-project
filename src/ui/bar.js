@@ -84,7 +84,10 @@ function setSpeech(state) {
   const info = STATE_LABELS[state] || STATE_LABELS.off;
   const sp = $("#speech");
   sp.hidden = false;
-  sp.textContent = info.lines[Math.floor(Math.random() * info.lines.length)];
+  // ngồi làm 50 phút liên tục → câu thoại chuyển sang nhắc nghỉ
+  const needBreak = cfg && (cfg.continuousWork || 0) >= 50 && (state === "working" || state === "overtime");
+  const lines = needBreak ? BREAK_LINES : info.lines;
+  sp.textContent = lines[Math.floor(Math.random() * lines.length)];
   sp.classList.remove("pop");
   void sp.offsetWidth;
   sp.classList.add("pop");
@@ -100,11 +103,18 @@ function setState(state) {
 }
 
 /* ---------------- vòng lặp ---------------- */
+const BREAK_LINES = ["Ngồi 50' rồi, nghỉ chút đi!", "Đi rót nước đi sếp ơi ☕", "Duỗi lưng cái đã~", "Mắt mỏi rồi, nhìn xa 20 giây!"];
+
 function loop(t) {
   fitCanvas();
   const state = demoState || (cfg && cfg.state) || "off";
   if (state !== currentState) setState(state);
   if (t - speechTimer > 6000) { speechTimer = t; setSpeech(state); }
+  // bơm thống kê làm việc THẬT cho cảnh (nhắc nghỉ + deadline mode)
+  globalThis.WORK_STATS = {
+    workMin: (cfg && cfg.workMinutesToday) || 0,
+    continuous: (cfg && cfg.continuousWork) || 0,
+  };
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
   requestAnimationFrame(loop);
 }
@@ -135,6 +145,14 @@ chrome.storage.onChanged.addListener((changes) => {
 $("#editBtn").addEventListener("click", async () => {
   await chrome.storage.local.set({ configured: false });
   chrome.runtime.sendMessage("open-creator");
+});
+
+$("#devBtn").addEventListener("click", async () => {
+  // mở trực tiếp, không đi qua background (tránh trường hợp context cũ bị vô hiệu)
+  await chrome.windows.create({
+    url: chrome.runtime.getURL("src/dev/dashboard.html"),
+    type: "popup", width: 1240, height: 480, focused: true,
+  });
 });
 
 document.querySelectorAll(".demo-btns button").forEach((b) => {
