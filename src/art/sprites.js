@@ -1,0 +1,199 @@
+// Ký tự sprite:  . trống | H tóc | S da | T áo | P quần | G giày
+//                K viền/mắt | W trắng | A tay(da)
+const CHAR_W = 12, CHAR_H = 18;
+
+const BODY_STAND = [
+  "..TTTTTTTT..",
+  ".TTTTTTTTTT.",
+  ".ATTTTTTTTA.",
+  ".ATTTTTTTTA.",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "...PP..PP...",
+  "...PP..PP...",
+  "...GG..GG...",
+];
+const BODY_WALK1 = [
+  "..TTTTTTTT..",
+  ".TTTTTTTTTT.",
+  ".ATTTTTTTTA.",
+  "..TTTTTTTTA.",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "..PP...PP...",
+  ".PP.....PP..",
+  ".GG.....GG..",
+];
+const BODY_WALK2 = [
+  "..TTTTTTTT..",
+  ".TTTTTTTTTT.",
+  "ATTTTTTTTTA.",
+  "ATTTTTTTTT..",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "...PP.PP....",
+  "..PP...PP...",
+  "..GG...GG...",
+];
+const BODY_TYPE1 = [ // ngồi gõ: tay đưa ra trước (phải)
+  "..TTTTTTTT..",
+  ".TTTTTTTTTT.",
+  ".TTTTTTTTAA.",
+  ".TTTTTTTTAA.",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "...PPPPPP...",
+  "...PP..PP...",
+  "...GG..GG...",
+];
+const BODY_TYPE2 = [
+  "..TTTTTTTT..",
+  ".TTTTTTTTTT.",
+  ".TTTTTTTTT..",
+  ".TTTTTTTTAA.",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "...PPPPPP...",
+  "...PP..PP...",
+  "...GG..GG...",
+];
+const BODY_PHONE = [ // cầm điện thoại trước ngực
+  "..TTTTTTTT..",
+  ".TTTTTTTTTT.",
+  ".TTTAAATTTT.",
+  ".TTTAAATTTT.",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "...PP..PP...",
+  "...PP..PP...",
+  "...GG..GG...",
+];
+const BODY_COFFEE = [ // nâng ly
+  "..TTTTTTTT..",
+  ".TTTTTTTAA..",
+  ".ATTTTTTAA..",
+  ".ATTTTTTTT..",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "...PP..PP...",
+  "...PP..PP...",
+  "...GG..GG...",
+];
+const BODY_DANCE1 = [ // hai tay giơ cao
+  "A.........A.",
+  "A.TTTTTTTTA.",
+  ".TTTTTTTTT..",
+  ".TTTTTTTTT..",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "..PP....PP..",
+  ".PP......PP.",
+  ".GG......GG.",
+];
+const BODY_DANCE2 = [
+  ".A.........A",
+  ".ATTTTTTTT.A",
+  "..TTTTTTTTT.",
+  "..TTTTTTTTT.",
+  "..TTTTTTTT..",
+  "...PPPPPP...",
+  "...PP..PP...",
+  "..PP....PP..",
+  "..GG....GG..",
+];
+
+// Đầu: ghép theo kiểu tóc + mặt theo tâm trạng. Cao 9 hàng, mặt luôn chiếm cột 2–9.
+function headRows(av, mood) {
+  // lõi 8 cột (cột 2..9): mắt ở cột 4 và 7
+  const eyeCore =
+    mood === "tired" ? "SS~SS~SS" :
+    mood === "happy" ? "SS^SS^SS" :
+    mood === "sneaky" ? "SS-SS-SS" :
+    "SSKSSKSS";
+  const mouthCore =
+    mood === "happy" ? "SSKKKKSS" :   // cười toe
+    mood === "tired" ? "SSSK.KSS".replace(".", "S") :
+    "SSSKKSSS";
+
+  const mid = [
+    "..HSSSSSSH..",
+    ".." + eyeCore + "..",
+    "..SSSSSSSS..",
+    ".." + mouthCore + "..",
+    "...SSSSSS...",
+    "....SSSS....",
+  ];
+
+  if (av.hair === 0) { // ngắn
+    return ["...HHHHHH...", "..HHHHHHHH..", "..HHHHHHHH..", ...mid];
+  }
+  if (av.hair === 1) { // dài: tóc ôm hai bên
+    return [
+      "...HHHHHH...",
+      "..HHHHHHHH..",
+      ".HHHHHHHHHH.",
+      ".HHSSSSSSHH.",
+      ".H" + eyeCore + "H.",
+      ".HSSSSSSSSH.",
+      ".H" + mouthCore + "H.",
+      ".HHSSSSSSHH.",
+      ".HHSSSSSSHH.",
+    ];
+  }
+  // búi củ hành
+  return ["....HHHH....", "....HHHH....", "..HHHHHHHH..", ...mid];
+}
+
+// Vẽ 1 pixel-grid lên ctx
+function drawGrid(ctx, rows, x, y, px, colors) {
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      if (ch === "." || ch === " ") continue;
+      let col = null;
+      switch (ch) {
+        case "H": col = colors.H; break;
+        case "S": case "A": col = colors.S; break;
+        case "T": col = colors.T; break;
+        case "P": col = PANTS; break;
+        case "G": col = SHOE; break;
+        case "K": col = OUTLINE; break;
+        case "W": col = "#FFFFFF"; break;
+        case "~": col = OUTLINE; break;   // mắt mệt (gạch)
+        case "^": col = OUTLINE; break;   // mắt cười
+        case "-": col = OUTLINE; break;   // mắt lim dim
+        default: col = ch; // không dùng
+      }
+      ctx.fillStyle = col;
+      if (ch === "~" || ch === "-") {
+        ctx.fillRect(x + c * px, y + r * px + px * 0.4, px, px * 0.45);
+      } else if (ch === "^") {
+        ctx.fillRect(x + c * px, y + r * px, px, px * 0.5);
+      } else {
+        ctx.fillRect(x + c * px, y + r * px, px, px);
+      }
+    }
+  }
+}
+
+// Vẽ nhân vật đầy đủ (đầu + thân) tại x,y (góc trái-trên), px = cỡ pixel
+function drawChar(ctx, av, body, mood, x, y, px) {
+  const colors = {
+    H: HAIR_COLORS[av.hairColor],
+    S: SKINS[av.skin],
+    T: SHIRTS[av.shirt],
+  };
+  drawGrid(ctx, headRows(av, mood), x, y, px, colors);
+  drawGrid(ctx, body, x, y + 9 * px, px, colors);
+  if (av.glasses) {
+    const gy = y + 4 * px;
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(x + 3.4 * px, gy - px * 0.15, 1.8 * px, 1.5 * px); // tròng trái (mắt cột 4)
+    ctx.fillRect(x + 6.4 * px, gy - px * 0.15, 1.8 * px, 1.5 * px); // tròng phải (mắt cột 7)
+    ctx.fillRect(x + 5.2 * px, gy + px * 0.15, 1.2 * px, px * 0.4); // cầu
+    ctx.fillStyle = "#9ED4E8";
+    ctx.fillRect(x + 3.8 * px, gy + px * 0.15, px * 0.55, px * 0.55); // glint
+    ctx.fillRect(x + 6.8 * px, gy + px * 0.15, px * 0.55, px * 0.55);
+  }
+}
