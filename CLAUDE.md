@@ -55,7 +55,24 @@ docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC
                               mở chậm hơn đóng, mỗi màn một "moment")
 ```
 
-## Hệ sprite v8 — ĐANG DÙNG (nhân vật vẽ bằng Codex qua agent-sprite-forge)
+## Hệ sprite v9 — ĐANG DÙNG (2 lớp THÂN + ĐẦU, tủ đồ Codex)
+
+- `body-v9.png` 5120×144: 8 bộ đồ (`wear`) × 10 tư thế × khung 64×72, hàng 0 nam / 1 nữ; vùng đầu đã xoá.
+  `head-v9.png` 1280×144: 10 kiểu tóc (`hair`) × [chính diện, nghiêng]; tư thế 8-9 dùng nghiêng.
+  Đầu cùng chỗ ở mọi tư thế (headDy = 0). Runtime: tóc DƯỚI cằm vẽ trước thân (rủ sau vai,
+  không che tay nhảy), phần trên cằm vẽ sau — `HEAD_SPLIT` [[30,30],[29,29]] trong charsheet.js.
+- Ô chưa sinh → runtime tự lùi về đồ 0 / tóc 0 (`cellsPresent`). Tên ở palette.js
+  `HAIR9_NAMES` / `WEAR_NAMES` [nam, nữ] — PHẢI cùng thứ tự HAIR/OUTFIT trong gen-wardrobe.py.
+- Pipeline: `gen-wardrobe.py hair|outfit <giới> [id…]` (Codex edit từ poses/; áo chính vẽ
+  XANH LÁ để tự nhận vùng nhuộm; chạy lại tự bỏ qua ô đã có, làm lại ô lỗi) →
+  `build-wardrobe.py` → `test-compose.py` soát ghép. Quota Codex có hạn: hết thì RATE_LIMIT.
+- Bẫy đã gặp: căn biến thể theo phép đặt của TƯ THẾ GỐC (tóc búi/dựng làm lệch tâm đầu);
+  tóc dưới cằm chỉ lấy mảng NỐI LIỀN tóc trên đầu (không ăn cà vạt/viền tay); da phải "ấm"
+  (giày trắng từng bị nhuộm da); tông áo = trung vị độ sáng (màu phổ biến nhất làm áo bạc);
+  vùng xoá đầu theo hình đầu gốc, riêng tư thế nhảy chỉ xoá mặt+tóc (tay giơ sát đầu).
+- av: `{gender, skin, hairColor, shirt, hair 0-9, wear 0-7}`; field cũ giữ nhưng bỏ qua.
+
+## Hệ sprite v8 — CŨ (1 sheet, không tách lớp) (nhân vật vẽ bằng Codex qua agent-sprite-forge)
 
 - 1 sheet `src/art/assets/char-sheet.png` 640×144: 10 tư thế (cùng thứ tự v7) × khung
   **64×72** (thân danh nghĩa 48×72, dư 8px mỗi bên cho tay dang) × 2 hàng (0 nam / 1 nữ).

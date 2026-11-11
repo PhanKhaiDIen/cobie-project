@@ -1,13 +1,19 @@
-// ===== HỆ SPRITE v8 — nhân vật vẽ bằng Codex, khung 64×72 (thân 48×72), nhuộm theo ĐỘ SÁNG =====
-// Một sheet duy nhất char-sheet.png 640×144: 10 tư thế × 2 hàng (0 nam / 1 nữ).
-// Nguồn: design/forge (master Codex → build-sheet.py → encode-sheet.py) — đừng sửa tay.
-// Vật liệu nhuộm được lưu thành màu cờ mang độ sáng v, runtime: màu = tông chọn × v/160
-//   da (v,0,v) · tóc (0,v,v) · áo (0,v,0). Còn lại (viền, cà vạt, quần, váy, giày) giữ nguyên.
+// ===== HỆ SPRITE v9 — nhân vật Codex 2 LỚP: THÂN (bộ đồ) + ĐẦU (kiểu tóc), nhuộm theo ĐỘ SÁNG =====
+// body-v9.png 5120×144: 8 bộ đồ × 10 tư thế × khung 64×72, 2 hàng (0 nam / 1 nữ). Vùng đầu đã xoá.
+// head-v9.png 1280×144: 10 kiểu tóc × [chính diện, nghiêng] × khung 64×72 — vẽ chồng lên thân,
+//   tư thế 8-9 (ngồi) dùng bản nghiêng. Đầu nằm cùng chỗ ở mọi tư thế (headDy = 0).
+// Nguồn: design/forge (Codex → gen-wardrobe.py → build-wardrobe.py) — đừng sửa tay.
+// Vật liệu nhuộm được = màu cờ mang độ sáng v, runtime: màu = tông chọn × v/160
+//   da (v,0,v) · tóc (0,v,v) · áo (0,v,0). Còn lại (viền, quần, váy, giày, cà vạt) giữ nguyên.
 // File này phải được nạp TRƯỚC sprites.js trong HTML.
 
 const SHEET_W = 64, SHEET_H = 72;   // khung sheet
 const BODY_W = 48;                  // bề rộng thân danh nghĩa — khung dư 8px mỗi bên cho tay dang
+const POSE_COUNT = 10, WEAR_COUNT = 8, HAIR_COUNT = 10;
 const DYE_BASE = 160;
+// hàng cổ (đỉnh đầu + NECK trong build-wardrobe.py) theo [giới][chính diện, nghiêng]:
+// head-v9 phía trên vẽ đè thân, phía dưới (tóc dài) vẽ sau thân
+const HEAD_SPLIT = [[30, 30], [29, 29]];
 
 // Mỗi lựa chọn màu = tông gốc (cùng thứ tự với ô màu ở palette.js)
 const SKIN_TONES = ["#F8CBA6", "#EFBE93", "#D29B6E", "#B97B4F", "#8E5B38", "#6B4226"];
@@ -59,9 +65,31 @@ function loadImg(file) {
   });
 }
 
+// Ô nào trên sheet có hình (biến thể nào đã sinh) → thiếu thì lùi về đồ 0 / tóc 0
+function cellsPresent(img, cols) {
+  const c = document.createElement("canvas");
+  c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d");
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data;
+  const has = [[], []];
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < cols; col++) {
+      let any = false;
+      for (let y = row * SHEET_H; y < (row + 1) * SHEET_H && !any; y += 2)
+        for (let xx = col * SHEET_W; xx < (col + 1) * SHEET_W; xx += 2)
+          if (d[(y * c.width + xx) * 4 + 3]) { any = true; break; }
+      has[row].push(any);
+    }
+  }
+  return has;
+}
+
 async function initCharSheets() {
   try {
-    Sheets.char = await loadImg("char-sheet.png");
+    [Sheets.body, Sheets.head] = await Promise.all([loadImg("body-v9.png"), loadImg("head-v9.png")]);
+    Sheets.bodyHas = cellsPresent(Sheets.body, WEAR_COUNT * POSE_COUNT);
+    Sheets.headHas = cellsPresent(Sheets.head, HAIR_COUNT * 2);
     Sheets.ready = true;
   } catch (e) {
     console.warn("Không nạp được sprite sheet, dùng sprite cũ:", e);
@@ -69,10 +97,13 @@ async function initCharSheets() {
 }
 initCharSheets();
 
-// av giữ nguyên các field cũ (hair/top/bottom/jacket/acc) cho tương thích storage,
-// nhưng v8 chỉ còn dùng gender + skin + hairColor + shirt.
+// av: {gender, skin, hairColor, shirt, hair 0-9, wear 0-7}. Field cũ (top/bottom/jacket/acc,
+// outfit 0-5 thời v5) giữ nguyên cho tương thích nhưng bị bỏ qua; hair cũ 0-29 → quy về 0-9.
 function normalizeAv(av) {
-  return Object.assign({ gender: 0, skin: 0, hairColor: 0, shirt: 0 }, av);
+  const out = Object.assign({ gender: 0, skin: 0, hairColor: 0, shirt: 0, hair: 0, wear: 0 }, av);
+  out.hair = ((out.hair | 0) % HAIR_COUNT + HAIR_COUNT) % HAIR_COUNT;
+  out.wear = Math.min(Math.max(out.wear | 0, 0), WEAR_COUNT - 1);
+  return out;
 }
 
 // Cache bản đã nhuộm theo bộ màu — player + NPC cùng cảnh không nhuộm lại mỗi frame
@@ -81,25 +112,35 @@ function buildFor(av) {
   const key = [av.skin, av.hairColor, av.shirt].join("|");
   const cached = builtCache.get(key);
   if (cached) return cached;
-  const built = recolorSheet(Sheets.char,
-    SKIN_TONES[av.skin] || SKIN_TONES[0],
-    HAIR_TONES[av.hairColor] || HAIR_TONES[0],
-    SHIRT_TONES[av.shirt] || SHIRT_TONES[0]);
-  if (builtCache.size > 16) builtCache.clear();
+  const tones = [SKIN_TONES[av.skin] || SKIN_TONES[0], HAIR_TONES[av.hairColor] || HAIR_TONES[0],
+                 SHIRT_TONES[av.shirt] || SHIRT_TONES[0]];
+  const built = { body: recolorSheet(Sheets.body, ...tones), head: recolorSheet(Sheets.head, ...tones) };
+  if (builtCache.size > 12) builtCache.clear();
   builtCache.set(key, built);
   return built;
 }
 
 // Vẽ nhân vật. frame 0-9 · (x, y) = góc trên-trái THÂN 48×72 · scale = hệ số phóng.
-// moodIdx giữ chữ ký cũ (v8 chưa có mặt theo tâm trạng).
+// moodIdx giữ chữ ký cũ (mặt đi theo kiểu tóc, chưa đổi theo tâm trạng).
 // Trả về false nếu sheet chưa nạp xong (nơi gọi sẽ fallback sprite cũ).
 function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale) {
   if (!Sheets.ready) return false;
   const av = normalizeAv(avRaw);
-  const img = buildFor(av);
+  const b = buildFor(av);
+  const g = av.gender ? 1 : 0;
   const pad = (SHEET_W - BODY_W) / 2;
+  const dx = x - pad * scale, dw = SHEET_W * scale, dh = SHEET_H * scale;
+  let wear = av.wear;
+  if (!Sheets.bodyHas[g][wear * POSE_COUNT + frame]) wear = 0;
+  let hair = av.hair;
+  const view = frame >= 8 ? 1 : 0;
+  if (!Sheets.headHas[g][hair * 2 + view]) hair = 0;
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, frame * SHEET_W, av.gender ? SHEET_H : 0, SHEET_W, SHEET_H,
-    x - pad * scale, y, SHEET_W * scale, SHEET_H * scale);
+  // tóc dài dưới cằm vẽ SAU thân (rủ sau vai) → tay giơ lên khi nhảy không bị tóc che;
+  // phần đầu trên cằm vẽ đè lên thân
+  const hx = (hair * 2 + view) * SHEET_W, hy = g * SHEET_H, split = HEAD_SPLIT[g][view];
+  ctx.drawImage(b.head, hx, hy + split, SHEET_W, SHEET_H - split, dx, y + split * scale, dw, (SHEET_H - split) * scale);
+  ctx.drawImage(b.body, (wear * POSE_COUNT + frame) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
+  ctx.drawImage(b.head, hx, hy, SHEET_W, split, dx, y, dw, split * scale);
   return true;
 }

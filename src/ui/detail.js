@@ -1,4 +1,4 @@
-// Màn TẠO NHÂN VẬT — v8: giới tính + màu da/tóc/áo (nhân vật vẽ sẵn) và tab thông tin.
+// Màn TẠO NHÂN VẬT — v9: giới tính + màu da/tóc/áo, 10 kiểu tóc, 8 bộ đồ, tab thông tin.
 // Panel trạng thái + dải cảnh nằm chung trong bar.html.
 const $ = (s) => document.querySelector(s);
 
@@ -52,7 +52,7 @@ function showCreator() {
       const b = document.createElement("button");
       b.className = "sw" + (av[key] === i ? " on" : "");
       b.style.background = c;
-      b.onclick = () => { av[key] = i; makeSwatches(el, colors, key); };
+      b.onclick = () => { av[key] = i; syncSwatches(); };
       el.appendChild(b);
     });
   };
@@ -79,10 +79,25 @@ function showCreator() {
   };
 
   const GENDERS = ["Nam", "Nữ"];
+  // tên kiểu tóc / bộ đồ khác nhau theo giới → đổi giới thì dựng lại 2 nhóm chip này
+  const renderWardrobe = () => {
+    const g = av.gender ? 1 : 0;
+    chipGroups.hair = []; chipGroups.wear = [];
+    makeChips($("#hairSt"), HAIR9_NAMES[g].map((n, i) => [i, n]), "hair");
+    makeChips($("#wearSt"), WEAR_NAMES[g].map((n, i) => [i, n]), "wear");
+  };
   makeChips($("#genderSt"), GENDERS.map((n, i) => [i, n]), "gender");
-  makeSwatches($("#skinSw"), SKINS, "skin");
-  makeSwatches($("#hairSw"), HAIR_COLORS, "hairColor");
-  makeSwatches($("#shirtSw"), SHIRTS, "shirt");
+  chipGroups.gender.push(renderWardrobe);
+  renderWardrobe();
+  // màu tóc / màu áo có ở cả tab NGOẠI HÌNH lẫn tab TÓC / ĐỒ cho tiện
+  const syncSwatches = () => {
+    makeSwatches($("#skinSw"), SKINS, "skin");
+    makeSwatches($("#hairSw"), HAIR_COLORS, "hairColor");
+    makeSwatches($("#hairSw2"), HAIR_COLORS, "hairColor");
+    makeSwatches($("#shirtSw"), SHIRTS, "shirt");
+    makeSwatches($("#shirtSw2"), SHIRTS, "shirt");
+  };
+  syncSwatches();
 
   if (cfg.name) $("#nameInput").value = cfg.name;
   if (cfg.workStart) $("#startInput").value = cfg.workStart;

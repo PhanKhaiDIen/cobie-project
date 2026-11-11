@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T04:48:05.264Z",
+  "name": "male-08-sit1",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "53cd860ccd70a1fec7085b17a5cb2e906f6c8e9a2aef1a4c381bc66381912b66",
+    "bytes": 2274
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "587a0922845cf79c5c2cc2cf5cd5d72f7a81cdfe5a316d90e4bfdfd6a2f26e1c",
+    "bytes": 1773
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/male-08-sit1/takes/take-01/generated.png",
+      "sha256": "d705e41074ef29db8d19bdd4aa8f870d89ff418e379c93c78082fa516030120f",
+      "bytes": 1238640
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../male-h03-front/takes/take-01/generated.png",
+      "sha256": "905b28f009c5f9aa4cb0eb3980c6a5aeec5fcd0762c9b56656a15611f89b25a7",
+      "bytes": 1234291
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 38.375,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "a6f79f0198abc4524459a6bf0454bf87d64c30dbb1fe7935529695fb9d8612a9",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "a6f79f0198abc4524459a6bf0454bf87d64c30dbb1fe7935529695fb9d8612a9",
+        "bytes": 1246583,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/male-08-sit1/takes/take-01/generated.png",
+      "sha256": "d705e41074ef29db8d19bdd4aa8f870d89ff418e379c93c78082fa516030120f",
+      "bytes": 1238640
+    },
+    "change": "REPLACE his hair completely with the hairstyle of the SECOND image (short tight curly hair), seen from the side in profile; remove the old hair; keep the same dark brown hair colour; the face, head size, body, outfit, pose, size and position stay identical",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character with the new hairstyle in front view: copy the hairstyle and hair colour, not the pose",
+        "path": "../male-h03-front/takes/take-01/generated.png",
+        "sha256": "905b28f009c5f9aa4cb0eb3980c6a5aeec5fcd0762c9b56656a15611f89b25a7",
+        "bytes": 1234291
+      }
+    ],
+    "framing": "the top of the figure about 14 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 31 percent from the left edge and its right-most point about 34 percent from the right edge"
+  },
+  "warnings": []
+}

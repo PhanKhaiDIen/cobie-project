@@ -7,10 +7,10 @@ let CUR_H = 64; // chiều cao canvas hiện tại — renderStrip cập nhật,
 
 /* ---------- đội ngũ đồng nghiệp NPC ---------- */
 const STAFF = [
-  { gender: 0, skin: 2, hair: 4, hairColor: 1, shirt: 0, top: 8, bottom: 1, jacket: -1, jacketColor: 0, acc: -1 },  // nam spiky + hoodie + jeans
-  { gender: 1, skin: 0, hair: 12, hairColor: 5, shirt: 3, top: 6, bottom: 6, jacket: -1, jacketColor: 0, acc: 1 },  // nữ bob hồng + sơ mi nơ + váy bút chì + kính
-  { gender: 0, skin: 1, hair: 1, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 0, jacketColor: 0, acc: 0 },    // nam vuốt ngược + sơ mi + blazer + kính
-  { gender: 1, skin: 3, hair: 16, hairColor: 3, shirt: 4, top: 7, bottom: 7, jacket: -1, jacketColor: 0, acc: 16 }, // nữ đuôi ngựa + len cổ lọ + váy chữ A + ngọc trai
+  { gender: 0, skin: 2, hair: 4, wear: 3, hairColor: 1, shirt: 0, top: 8, bottom: 1, jacket: -1, jacketColor: 0, acc: -1 },  // nam spiky + hoodie (v9)
+  { gender: 1, skin: 0, hair: 8, wear: 0, hairColor: 5, shirt: 3, top: 6, bottom: 6, jacket: -1, jacketColor: 0, acc: 1 },  // nữ hime hồng + sơ mi váy bút chì (v9)
+  { gender: 0, skin: 1, hair: 2, wear: 4, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 0, jacketColor: 0, acc: 0 },    // nam undercut + vest công sở (v9)
+  { gender: 1, skin: 3, hair: 2, wear: 2, hairColor: 3, shirt: 4, top: 7, bottom: 7, jacket: -1, jacketColor: 0, acc: 16 }, // nữ đuôi ngựa + len váy xếp ly (v9)
 ];
 const NPC1 = STAFF[0], NPC2 = STAFF[1];
 // Hành vi của mỗi nhân viên — đổi ngẫu nhiên (deterministic) mỗi ~9 giây, lệch pha nhau.
@@ -164,11 +164,11 @@ function skyReal(ctx, W, y0, y1, f) {
    0 Người Nhện đu qua · 1 máy bay bay ngang · 2 người lau kính (ngoài cửa kính)
    3 sếp la nhân viên ngủ gật · 4 người rời văn phòng · 5 đứng uống nước
    6 đi vệ sinh (ra cửa rồi quay lại) — ban đêm chỉ còn sự kiện ngoài trời. */
-const BOSS = { gender: 0, skin: 1, hair: 6, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 1, jacketColor: 0, acc: 18 };    // sếp sơ mi + gile vest + ria mép
-const COURIER = { gender: 1, skin: 1, hair: 10, hairColor: 2, shirt: 7, top: 2, bottom: 2, jacket: -1, jacketColor: 0, acc: 9 }; // chị văn thư sơ mi ngắn + kaki + thẻ
-const CLEANER = { gender: 1, skin: 2, hair: 3, hairColor: 7, shirt: 0, top: 0, bottom: 3, jacket: -1, jacketColor: 0, acc: 12 }; // cô lao công thun + jogger + băng đô
-const SHIPPER = { gender: 0, skin: 1, hair: 2, hairColor: 4, shirt: 3, top: 8, bottom: 5, jacket: -1, jacketColor: 0, acc: 20 }; // shipper hoodie vàng + short + mũ lưỡi trai
-const ITGUY   = { gender: 0, skin: 0, hair: 5, hairColor: 1, shirt: 1, top: 1, bottom: 1, jacket: -1, jacketColor: 0, acc: 0 };  // anh IT polo + jeans + kính vuông
+const BOSS = { gender: 0, skin: 1, hair: 9, wear: 7, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 1, jacketColor: 0, acc: 18 };    // sếp quiff + gile sơ mi (v9)
+const COURIER = { gender: 1, skin: 1, hair: 4, wear: 7, hairColor: 2, shirt: 7, top: 2, bottom: 2, jacket: -1, jacketColor: 0, acc: 9 }; // chị văn thư búi cao + cardigan (v9)
+const CLEANER = { gender: 1, skin: 2, hair: 5, wear: 3, hairColor: 7, shirt: 0, top: 0, bottom: 3, jacket: -1, jacketColor: 0, acc: 12 }; // cô lao công pixie + hoodie (v9)
+const SHIPPER = { gender: 0, skin: 1, hair: 1, wear: 3, hairColor: 4, shirt: 3, top: 8, bottom: 5, jacket: -1, jacketColor: 0, acc: 20 }; // shipper đầu đinh + hoodie vàng (v9)
+const ITGUY   = { gender: 0, skin: 0, hair: 3, wear: 2, hairColor: 1, shirt: 1, top: 1, bottom: 1, jacket: -1, jacketColor: 0, acc: 0 };  // anh IT xoăn ngắn + polo (v9)
 
 /* 21 sự kiện:
    NGOÀI KÍNH: 0 Người Nhện · 1 máy bay · 2 lau kính · 8 bồ câu đậu bệ · 9 drone giao hàng
@@ -762,6 +762,8 @@ function sceneMeet(ctx, av, f, W, H) {
   px(ctx, t0, fy - 22, t1 - t0, 4, "#9C6239");              // mặt bàn
   px(ctx, t0, fy - 22, t1 - t0, 1, "#C98B52");
   px(ctx, t0 + 2, fy - 18, t1 - t0 - 4, 18, "#7A4C2B");     // tấm chắn trước
+  // NPC hạ 8px cho giống đang ngồi → chân lòi dưới mép sàn; vẽ lại sàn che đi
+  groundBand(ctx, W, H, "#24323B", "#1F2B33", "#31424E", "#3E8E7E");
   for (let x = t0 + 16; x < t1 - 28; x += 84) {             // laptop + ly
     px(ctx, x, fy - 29, 12, 7, "#3A4152"); px(ctx, x + 1, fy - 28, 10, 5, "#9ED4E8");
     px(ctx, x + 19, fy - 27, 5, 5, "#F5EFDD");

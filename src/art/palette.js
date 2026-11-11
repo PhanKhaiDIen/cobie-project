@@ -39,6 +39,17 @@ const ACC_NAMES = [
   "Bờm tai thỏ", "Kẹp sao", "Dây chuyền", "Túi đeo chéo",
 ];
 
+// ===== TỦ ĐỒ v9 (nhân vật Codex) — index = ô trên head-v9 / body-v9, [nam, nữ] =====
+// PHẢI cùng thứ tự HAIR / OUTFIT trong design/forge/gen-wardrobe.py
+const HAIR9_NAMES = [
+  ["Rẽ ngôi", "Đầu đinh", "Undercut", "Xoăn ngắn", "Spiky", "Búi nam", "Dài gợn sóng", "Curtain", "Afro", "Quiff"],
+  ["Bob", "Dài thẳng mái", "Đuôi ngựa cao", "Hai bím thấp", "Búi cao", "Pixie", "Dài gợn sóng", "Tết lệch vai", "Hime cut", "Xoăn bồng"],
+];
+const WEAR_NAMES = [
+  ["Sơ mi cà vạt", "Áo thun + jeans", "Polo + kaki", "Hoodie", "Vest công sở", "Len cổ sơ mi", "Bomber", "Gile + sơ mi"],
+  ["Sơ mi + váy bút chì", "Áo thun + jeans", "Len + váy xếp ly", "Hoodie", "Vest quần âu", "Đầm công sở", "Áo dài", "Cardigan + váy chữ A"],
+];
+
 const PANTS = "#3A4466";
 const SHOE = "#20233B";
 const OUTLINE = "#191528";
