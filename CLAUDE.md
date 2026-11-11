@@ -184,6 +184,10 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   `skyB = H - 26`, sự kiện ngoài trời đọc biến module `CUR_H`.
 - 8 cảnh: working/overtime (văn phòng lầu cao tường kính — officeHigh), meeting,
   break (pantry), slacking (góc chill), salary (sân khấu), home (phố đêm), off (phòng ngủ).
+- **Phòng họp** (`sceneMeet`, làm lại 11/2026 theo ảnh mẫu người dùng): tông xanh, cửa sổ hắt nắng xiên, màn hình
+  phát sáng `spMeetScreen` (3 slide: biểu đồ / ảnh + gạch đầu dòng / KPI), SẾP (`BOSS`) thuyết trình: que chỉ
+  vào màn hình, mỗi ~3s quay sang khua tay (BODY_SCOLD1 lật), bong bóng câu `MEET_LINES` xen với đồng hồ
+  "HỌP 5' → thực tế". Player ngồi ghế gần sếp nhất (mệt khi họp > 45'), 1 NPC ngủ gật; W ≤ 560 chỉ 2 ghế.
 - **Văn phòng lầu cao**: 5 chỗ ngồi (player giữa, slot 2), 4 NPC (STAFF) với hành vi
   random mỗi ~9s (`staffMood`): gõ phím/ngủ gật/làm việc riêng/vươn vai/rời bàn.
   Nhân vật ngồi NGHIÊNG PHẢI nhìn vào màn hình.
