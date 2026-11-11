@@ -26,41 +26,73 @@ src/core/windows.js           quản lý cửa sổ: icon → creator (chưa con
 src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: panel trạng thái (tên, pill, tâm trạng/năng lượng,
                               phút làm/họp, đếm ngày lương, nút XEM THỬ demo, ✎ sửa, 🧪 dashboard)
                               + dải cảnh canvas. Bố cục KHOÁ: tự nảy về kích thước khi bị resize.
-                              bar.js bơm globalThis.WORK_STATS={workMin,continuous} cho scene.
-src/ui/detail.html/.js        màn TẠO NHÂN VẬT (cửa sổ riêng 400×700, 5 tab: Cơ thể/Tóc/Đồ/
-                              Phụ kiện/Thông tin). Tab ĐỒ chia 6 nhóm: ÁO NGẮN · ÁO DÀI & ĐẦM ·
-                              QUẦN DÀI · QUẦN NGẮN & VÁY · ÁO KHOÁC (+Không) · MÀU KHOÁC.
-                              makeChips cho phép NHIỀU nhóm cùng key (chipGroups registry —
-                              bấm nhóm này tự bỏ chọn nhóm kia). Lưu xong tự window.close()
+                              bar.js bơm globalThis.WORK_STATS={workMin,continuous,tabs,meetMin,
+                              workEnd} cho scene; nút 🏆 mở thẻ tổng kết; trackEvent ghi seenEvents.
+src/ui/detail.html/.js        màn TẠO NHÂN VẬT (cửa sổ riêng 400×700, 4 tab v9: NGOẠI HÌNH ·
+                              TÓC · ĐỒ · THÔNG TIN — tên, ngành, giờ làm, ngày lương, MÃ NHÂN VẬT
+                              DNA1, bạn bè, ⬇ XUẤT / ⬆ NHẬP dữ liệu). Lưu xong tự window.close()
+src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày) + sổ sưu tầm 22 mục
 src/ui/dock.js                định vị cửa sổ creator giữa màn hình
 src/ui/bar.css                theme chung (biến --bg/--gold/--teal...), style creator + panel
-src/shared/state.js           STATE_LABELS: pill + câu thoại từng trạng thái
-src/art/charsheet.js          nạp 7 sheet PNG, nhuộm màu cờ (body = da+áo, jacket = khoác+áo),
-                              normalizeAv() migrate av cũ (outfit 0-5 → top/bottom/jacket),
-                              drawCharSprite() ghép 7 lớp, bottom frame = món×4+LEGPOSE[frame]
-src/art/sprites.js            drawChar() chữ ký cũ (px toàn cục ×0.5 = scale) → cầu nối
-                              drawCharSprite; BODY_* token; fallback legacy nếu sheet chưa nạp
-src/art/scenes-strip.js       8 CẢNH + 21 SỰ KIỆN + NPC + thời gian thật (file lớn nhất)
+src/shared/state.js           STATE_LABELS (pill + câu thoại + slang GenZ) + JOB_LINES theo ngành
+src/art/charsheet.js          v9: nạp body-v9/head-v9 + NPC_MODELS (boss, cleaner), nhuộm theo độ
+                              sáng (da/tóc/áo), cellsPresent() lùi về ô 0 khi thiếu,
+                              normalizeAv(), drawCharSprite() ghép thân + đầu (HEAD_SPLIT)
+src/art/sprites.js            drawChar() chữ ký cũ → cầu nối drawCharSprite; BODY_* token →
+                              FRAME_OF (khung 0-13, 14-15 = sếp la); fallback legacy
+src/art/scenes-strip.js       8 CẢNH + 21 SỰ KIỆN + NPC + thời gian thật (~1400 dòng — KHÔNG
+                              đọc cả file, dùng tools/ctx.js)
 src/art/scenes-iso.js         KHÔNG dùng nữa (cảnh isometric cũ, giữ tham khảo)
-src/art/palette.js            px()/dither() + mảng swatch/tên creator (SKINS/HAIR_COLORS/SHIRTS/
-                              HAIR_STYLES/TOP_NAMES/BOTTOM_NAMES/JACKET_NAMES/JACKET_COLORS/
-                              ACC_NAMES) — PHẢI cùng thứ tự với *_TONES trong charsheet.js
+src/art/palette.js            px()/dither() + swatch/tên creator (SKINS/HAIR_COLORS/SHIRTS,
+                              HAIR9_NAMES/WEAR_NAMES v9) — PHẢI cùng thứ tự *_TONES (charsheet.js)
+                              và HAIR/OUTFIT (gen-wardrobe.py)
 src/art/assets/*.png          body-v9 / head-v9 / boss-v9 / cleaner-v9 (SINH TỪ design/forge) — đừng sửa tay;
-                              7 sheet v7 + char-sheet.png cũ còn đó nhưng runtime không dùng
+                              7 sheet v7 + char-sheet.png (v8) còn đó nhưng runtime không dùng
 src/dev/dashboard.html/.js    dashboard test: ép 21 sự kiện (FORCE_EVENT), tua k, tốc độ,
                               ngày/đêm, kéo giờ (FORCE_HOUR), lịch sự kiện sắp tới
-design/gen-sheets.js          GENERATOR sprite — nguồn sự thật của toàn bộ art nhân vật
+design/forge/                 PIPELINE ART v8/v9 (Python): gen-wardrobe.py → build-wardrobe.py →
+                              test-compose.py; build-npc.py (NPC model riêng); gemini-*/ = ảnh +
+                              prompt + HUONG-DAN.txt để user tự sinh bằng ChatGPT/Gemini
+design/gen-sheets.js          generator v7 CŨ (vẫn dùng được cho harness Node cũ)
 design/*.piskel               LỖI THỜI (thiết kế v2)
+tools/ctx.js, tools/peek.js   ngữ cảnh gọn + render PNG cảnh/sự kiện (skill sprite-lean)
+tools/setup-may-moi.*         cài máy mới (kiểm tra node/python, cài pip, chép skill cho Codex)
+docs/scene-card.md            thẻ API vẽ cảnh (đọc một lần trước khi sửa scenes)
 docs/DOC-SPRITE-V2.md         hợp đồng art↔code chi tiết (v7)
+docs/HUONG-DAN.md             hướng dẫn cài cho người dùng cuối
 docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC trước khi thêm
                               animation/hiệu ứng UI (duration/easing chuẩn, reduced-motion,
                               mở chậm hơn đóng, mỗi màn một "moment")
+AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ/sửa art
+.claude/skills/               skill đi kèm repo (xem mục "Skill")
 ```
+
+## Skill (`.claude/skills/`, tự nạp khi mở dự án)
+
+| Skill | Khi nào dùng ở dự án này |
+|---|---|
+| `sprite-lean` | MẶC ĐỊNH khi vẽ/sửa cảnh, đạo cụ, sự kiện: `node tools/ctx.js anchors` / `<key>` thay vì mở scenes-strip.js, soát bằng `node tools/peek.js <cảnh\|ev:N> --quiet` → xem `preview/peek.png` |
+| `generate2dsprite` | nhân vật / NPC / đạo cụ dạng sheet (master still → tư thế). Ở đây thực tế dùng pipeline riêng `design/forge` |
+| `generate2dmedia` | lớp gọi ảnh: `route_media.py` (API key nếu có, không thì Codex/Grok CLI); kiểm tra route, chi phí |
+| `video2dsprite` | hoạt ảnh từ video (master → clip → khung) — chưa dùng |
+| `generate2dmap` | map/nền/prop pack — chưa dùng (nội thất vẽ bằng code) |
+| `codeart2d` | CHỈ khi user yêu cầu vẽ bằng code hoặc không có route ảnh |
+| `game-development` | tham khảo kiến thức game 2D |
+
+- Nguồn/giấy phép: `.claude/skills/README.md` (agent-sprite-forge MIT, commit 6b3da5c). Đừng sửa tay skill.
+- Mọi skill sinh ảnh tốn quota Codex → tuân quy tắc "hạn chế Codex" ở trên; ưu tiên user tự sinh
+  bằng ChatGPT/Gemini theo `design/forge/gemini-*/HUONG-DAN.txt`.
+- Không vẽ NGƯỜI bằng code (codeart2d) — nhân vật luôn là sheet PNG.
 
 ## Hệ sprite v9 — ĐANG DÙNG (2 lớp THÂN + ĐẦU, tủ đồ Codex)
 
-- `body-v9.png` 5120×144: 8 bộ đồ (`wear`) × 10 tư thế × khung 64×72, hàng 0 nam / 1 nữ; vùng đầu đã xoá.
-  `head-v9.png` 1280×144: 10 kiểu tóc (`hair`) × [chính diện, nghiêng]; tư thế 8-9 dùng nghiêng.
+- `body-v9.png` 6656×144: 8 bộ đồ (`wear`) × 13 tư thế (`POSE_COUNT`) × khung 64×72, hàng 0 nam / 1 nữ;
+  vùng đầu đã xoá. Tư thế 0-9 như v7; 10-11 = sải bước đi ngang (nhìn phải), 12 = chuyển chân
+  (dùng cho cả nhịp 12 và 13 của chu kỳ đi 4 khung). Thiếu ô 12 → giữ khung sải 10-11; thiếu 10-11 → đi chính diện.
+- NPC model riêng `<model>-v9.png` 448×72 (`NPC_MODELS` = boss, cleaner): 7 cột đứng · sải A · chuyển ·
+  sải B · chuyển · hành động 1 · hành động 2 (sếp la / lao công lau). Khung sprites.js 14-15 = hành động.
+  Dựng bằng `build-npc.py` (bảng `MODELS`) từ ảnh trong `design/forge/gemini-<tên>/`.
+  `head-v9.png` 1280×144: 10 kiểu tóc (`hair`) × [chính diện, nghiêng]; tư thế ≥ 8 dùng nghiêng.
   Đầu cùng chỗ ở mọi tư thế (headDy = 0). Runtime: tóc DƯỚI cằm vẽ trước thân (rủ sau vai,
   không che tay nhảy), phần trên cằm vẽ sau — `HEAD_SPLIT` [[30,30],[29,29]] trong charsheet.js.
 - Ô chưa sinh → runtime tự lùi về đồ 0 / tóc 0 (`cellsPresent`). Tên ở palette.js
@@ -216,12 +248,17 @@ docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC
 
 ## Git
 
-- main = nhánh chính; làm việc trên nhánh feature rồi merge.
+- **KHÔNG dùng git worktree.** Làm việc thẳng trong thư mục repo gốc (`E:\Work Space\cobie-project`).
+- Quy trình mỗi tính năng: từ `main` mới nhất (`git switch main && git pull`) → tạo nhánh riêng
+  (`feat/<ten>`, sửa lỗi `fix/<ten>`, tài liệu `docs/<ten>`) → commit → push → mở **Pull Request
+  vào main** → merge trên GitHub → về `main`, `git pull`, xoá nhánh đã merge.
+- KHÔNG commit thẳng lên `main`, KHÔNG merge local rồi push main.
+- Mô tả PR tiếng Việt, KHÔNG có dòng "Generated with Claude Code".
 - Lịch sử đã được filter-branch để gỡ attribution — KHÔNG thêm lại.
 
 ## Cài máy mới (để làm tiếp ở máy khác) — clone về là chạy
 
-1. `git clone https://github.com/PhanKhaiDIen/cobie-project.git` → `git switch feat/tu-do-v9` (= main).
+1. `git clone https://github.com/PhanKhaiDIen/cobie-project.git` (ở sẵn nhánh `main`).
 2. **Skill đã nằm trong repo**: `.claude/skills/` (generate2dsprite, generate2dmap, generate2dmedia,
    video2dsprite, codeart2d, game-development, sprite-lean) — Claude Code TỰ NẠP khi mở dự án, không cần cài.
    Xem `.claude/skills/README.md` (nguồn + giấy phép).
@@ -237,9 +274,10 @@ docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC
    `design/forge/build/`, `.forge/`, thư mục lượt Codex lỗi, `.claude/settings.local.json`, bộ nhớ Claude
    (`~/.claude/projects/…/memory` — 2 quy tắc trong đó đã chép vào mục "Quy tắc bắt buộc").
 
-## Tình trạng hiện tại (cập nhật 11/11/2026, cuối ngày)
+## Tình trạng hiện tại (cập nhật 11/11/2026, đã soát lại với code)
 
-**ĐÃ XONG, ĐÃ MERGE VÀO main + push** (nhánh làm việc `feat/tu-do-v9` = main):
+**ĐÃ XONG, ĐÃ MERGE VÀO main + push** (main tại e9866ef; nhánh cũ `feat/tu-do-v9` đã gộp hết vào main):
+- Skill vào repo (`.claude/skills/`), script cài máy mới, ⬇ XUẤT / ⬆ NHẬP dữ liệu extension.
 - Sprite v9 2 lớp (thân + đầu): 8 bộ đồ × 10 kiểu tóc mỗi giới, 13 tư thế (đi ngang 4 nhịp).
 - NPC model riêng: sếp (`boss`), cô lao công (`cleaner`) — ảnh Gemini/ChatGPT → `build-npc.py`.
 - Cảnh sếp la um sùm, lao công lau nhà, nội thất mọi phòng (vẽ bằng code).
@@ -250,7 +288,9 @@ docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC
 - Công cụ: `tools/ctx.js`, `tools/peek.js`, `docs/scene-card.md`, `AGENTS.md`.
 
 **CÒN LẠI (không gấp):**
-- Cardigan nữ (female-o07) chưa có dáng đi ngang: cần 2 ảnh sải bước + 1 ảnh khép chân (ChatGPT).
+- Cardigan nữ (female-o07, ô wear 7 tư thế 10-12 trống trong body-v9) chưa có dáng đi ngang:
+  cần 2 ảnh sải bước + 1 ảnh khép chân (ChatGPT, theo `design/forge/gemini-walkp/HUONG-DAN.txt`).
+- Comment đầu `src/art/charsheet.js` còn ghi "6144×144, 12 tư thế" — thực tế 6656×144, 13 tư thế.
 - NPC khác (shipper, IT, văn thư) có thể làm model riêng như sếp: thêm vào `MODELS` (build-npc.py)
   + `NPC_MODELS` (charsheet.js) + `model: "<tên>"` trong scenes.
 - Dashboard 🧪 chưa có nút ép ngày (FORCE_DATE) và capybara — hiện thử bằng `tools/peek.js`.
