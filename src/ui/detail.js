@@ -152,6 +152,34 @@ function showCreator() {
   if (cfg.salaryDay) $("#salaryInput").value = cfg.salaryDay;
 
   refreshCode();
+
+  /* ---- SAO LƯU: xuất / nhập toàn bộ chrome.storage.local ra file .json (mang sang máy khác) ---- */
+  $("#exportData").onclick = async () => {
+    const all = await chrome.storage.local.get(null);
+    const blob = new Blob([JSON.stringify({ app: "dong-nghiep-ao", v: 1, exportedAt: new Date().toISOString(), data: all }, null, 1)],
+                          { type: "application/json" });
+    const a = document.createElement("a"), d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = `dong-nghiep-ao-sao-luu-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    $("#backupMsg").textContent = "Đã xuất file sao lưu vào thư mục Tải xuống.";
+  };
+  $("#importData").onclick = () => $("#importFile").click();
+  $("#importFile").onchange = async (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    try {
+      const o = JSON.parse(await file.text());
+      if (!o || o.app !== "dong-nghiep-ao" || typeof o.data !== "object") throw new Error("không phải file sao lưu của Đồng Nghiệp Ảo");
+      await chrome.storage.local.set(o.data);          // ghi đè các key có trong file, giữ nguyên key khác
+      $("#backupMsg").textContent = "Đã nhập xong — đang nạp lại…";
+      chrome.runtime.sendMessage("detect-now");
+      setTimeout(() => location.reload(), 600);
+    } catch (e) { $("#backupMsg").textContent = "Không nhập được: " + e.message; }
+    ev.target.value = "";
+  };
+
   $("#startBtn").onclick = async () => {
     await chrome.storage.local.set({
       configured: true,

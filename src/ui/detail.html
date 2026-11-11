@@ -52,6 +52,11 @@
     <div class="row"><span class="lbl">THÊM BẠN</span>
       <input id="friendCode" placeholder="dán mã nhân vật của bạn bè" style="flex:1;min-width:0;font-size:9px" /><button id="addFriend" class="chip" type="button">THÊM</button></div>
     <div class="chips" id="friendList"></div>
+    <div class="row"><span class="lbl">SAO LƯU</span>
+      <button id="exportData" class="chip" type="button">⬇ XUẤT DỮ LIỆU</button>
+      <button id="importData" class="chip" type="button">⬆ NHẬP</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden /></div>
+    <p class="privacy" id="backupMsg">Xuất 1 file .json (nhân vật, số liệu, sổ sưu tầm, bạn bè) để mang sang máy khác rồi NHẬP lại.</p>
     <p class="privacy">Bạn bè thêm bằng mã sẽ ngồi cạnh bạn trong văn phòng (tối đa 4). Mã chỉ chứa tên + ngoại hình.<br>Mọi dữ liệu lưu ngay trên máy bạn, không gửi đi đâu cả.</p>
   </div>
 
