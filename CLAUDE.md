@@ -199,6 +199,14 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   Sự kiện nhắm slot: SLOT_EVENTS=[3,4,5,6,19] → slot 3 (fallback 1), không bao giờ player.
   Walker đi SAU dãy bàn (bị bàn che chân = chiều sâu); riêng sếp la + IT đi lối TRƯỚC
   (walker.front). Hook test: `globalThis.FORCE_EVENT={type,k}`, `globalThis.FORCE_HOUR`.
+- **Vẽ sự kiện (11/2026)**: hình mới dùng `spSil(ctx, x, y, [[dx,dy,w,h,màu]…], viền)` = khối ghép có VIỀN NGOÀI 1px
+  (`spFlip` lật ngang). Đã vẽ lại: Người Nhện (đu cung + "thwip!"), máy bay chở khách (vệt khói, đêm sáng cửa sổ),
+  giàn lau kính (lau tròn, bọt, vệt sạch), ĐÔI bồ câu, drone 4 cánh + thùng đung đưa, băng rôn gợn sóng đổi câu
+  (`BANNER_LINES`), pháo hoa 2 lớp + kim tuyến, UFO dừng ở khe kính HÚT BÒ, mèo vằn nằm đè bàn phím bàn 3 (màn hình
+  chạy chữ loạn), capybara có viền. Sự kiện 0/9/10/13: đồng nghiệp đang ngồi hiện "!" lệch nhịp.
+  Hình ngoài kính nên đặt ở KHE KÍNH giữa hai bàn (~0.54-0.61W, ~0.73-0.78W) — chỗ khác bị người/màn hình che.
+  Chưa làm lại: mưa (11) và các sự kiện dùng sprite người (3-7, 14-19).
+  Soát trước/sau: chép bản cũ ra preview/, render cả hai bằng peek (DATE=2026-11-20 để tránh băng rôn SALE che trời).
 
 ## Tính năng "viral" (11/2026)
 

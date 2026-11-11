@@ -255,95 +255,170 @@ function officeEvent(t, night) {
   if (local < 0 || local > dur) return null;
   return { type, k: local / dur, ms: local };
 }
-function evSpidey(ctx, W, k) {                // Người Nhện đu dây qua toà nhà (to, rõ)
-  const x = (-20 + k * (W + 40)) | 0;
-  const y = (5 + Math.abs(Math.sin(k * Math.PI * 2)) * 10) | 0;
-  px(ctx, x + 9, 3, 1, y - 2, "#E8EDF2");     // dây tơ 2 sợi
-  px(ctx, x + 10, 3, 1, y - 2, "#C9C4D4");
-  px(ctx, x + 8, y - 2, 3, 4, "#C8322B");     // tay phải bám dây
-  px(ctx, x + 1, y + 2, 11, 6, "#C8322B");    // đầu to
-  px(ctx, x + 2, y + 1, 9, 8, "#C8322B");
-  px(ctx, x + 3, y + 3, 3, 3, "#E8EDF2");     // mắt trắng to
-  px(ctx, x + 8, y + 3, 3, 3, "#E8EDF2");
-  px(ctx, x + 3, y + 3, 3, 1, "#C9C4D4"); px(ctx, x + 8, y + 3, 3, 1, "#C9C4D4");
-  px(ctx, x + 2, y + 9, 9, 4, "#C8322B");     // thân
-  px(ctx, x + 6, y + 9, 1, 4, "#8C2A24");     // vân lưới
-  px(ctx, x + 2, y + 13, 9, 3, "#2E4A9E");    // hông xanh
-  px(ctx, x - 3, y + 7, 5, 2, "#C8322B");     // tay trái duỗi ra sau
-  px(ctx, x, y + 16, 3, 4, "#2E4A9E"); px(ctx, x + 8, y + 16, 3, 4, "#2E4A9E"); // chân co
-  px(ctx, x, y + 19, 3, 2, "#C8322B"); px(ctx, x + 8, y + 19, 3, 2, "#C8322B"); // giày đỏ
+// Hình ghép nhiều khối có VIỀN NGOÀI 1px (chuẩn pixel art): parts = [[dx, dy, w, h, màu], …].
+// Lượt 1 vẽ viền (mỗi khối nở 1px), lượt 2 tô màu → viền chỉ còn ở mép ngoài cả hình.
+function spSil(ctx, x, y, parts, oc = "#1E1826") {
+  for (const p of parts) px(ctx, x + p[0] - 1, y + p[1] - 1, p[2] + 2, p[3] + 2, oc);
+  for (const p of parts) px(ctx, x + p[0], y + p[1], p[2], p[3], p[4]);
 }
-function evPlane(ctx, W, k, night, f) {       // máy bay bay ngang
-  const x = (W + 20 - k * (W + 70)) | 0, y = 6;
-  for (let i = 1; i <= 3; i++) px(ctx, x + 16 + i * 7, y + 3, 4, 1, night ? "#3A3E50" : "#DDEAF2"); // vệt khói
-  px(ctx, x, y + 2, 16, 3, "#E8EDF2");
-  px(ctx, x - 2, y + 2, 2, 2, "#C9C4D4");     // mũi
-  px(ctx, x + 12, y - 1, 3, 3, "#C9C4D4");    // đuôi đứng
-  px(ctx, x + 5, y + 4, 6, 2, "#C9C4D4");     // cánh
-  [3, 6, 9].forEach((d) => px(ctx, x + d, y + 3, 1, 1, "#4F6BD8"));
-  if (night && f % 2) px(ctx, x + 13, y, 1, 1, "#E0588A");
-}
-function evWasher(ctx, W, k, t) {             // người lau kính thả giàn
-  const gx = (W * 0.30) | 0, gy = (3 + k * (CUR_H - 48)) | 0;  // tụt theo chiều cao kính
-  px(ctx, gx + 3, 3, 1, gy + 9, "#565C6B");   // dây treo
-  px(ctx, gx + 27, 3, 1, gy + 9, "#565C6B");
-  const wob = Math.floor(t / 450) % 2;        // nhịp lau
-  if (wob) dither(ctx, gx + 16, gy - 2, 12, 10, "#E8F6FB", 2); // vệt kính sạch
-  px(ctx, gx + 6, gy - 4, 6, 4, "#E0A23C");   // mũ bảo hộ
-  px(ctx, gx + 6, gy, 6, 4, "#D9A077");       // mặt
-  px(ctx, gx + 7, gy + 1, 1, 1, "#241F1C"); px(ctx, gx + 10, gy + 1, 1, 1, "#241F1C");
-  px(ctx, gx + 5, gy + 4, 8, 7, "#4F6BD8");   // áo liền quần
-  px(ctx, gx + 12, gy + 2 + wob * 3, 5, 2, "#D9A077");       // tay lau
-  px(ctx, gx + 17, gy + 1 + wob * 3, 2, 4, "#3A4152");       // cây gạt
-  px(ctx, gx, gy + 11, 31, 3, "#8A8FA0");     // sàn giàn
-  px(ctx, gx, gy + 11, 31, 1, "#B5BAC8");
-  px(ctx, gx + 23, gy + 7, 6, 4, "#B5382F");  // xô nước
-}
-function evPigeon(ctx, W, k, t) {             // bồ câu đậu bệ cửa kính (to, rõ)
-  const sx = (W * 0.565) | 0;                 // khoảng kính trống giữa hai bàn — không bị che
-  const sill = CUR_H - 38;                    // đậu đúng mép bệ kính
-  let x, y, fly = false;
-  if (k < 0.15) { const p = k / 0.15; x = (sx - 80 + 80 * p) | 0; y = (10 + (sill - 10) * p) | 0; fly = true; }
-  else if (k > 0.85) { const p = (k - 0.85) / 0.15; x = (sx + 90 * p) | 0; y = (sill - 20 * p) | 0; fly = true; }
-  else { x = sx; y = sill; }
-  px(ctx, x, y + 2, 12, 7, "#9AA2B5");        // thân
-  px(ctx, x + 1, y + 4, 8, 5, "#E8EDF2");     // bụng trắng
-  px(ctx, x - 3, y + 2, 4, 4, "#8A8FA0");     // đuôi
-  const peck = !fly && Math.floor(t / 500) % 2;
-  px(ctx, x + 10, y - 2 + (peck ? 3 : 0), 6, 5, "#9AA2B5");  // đầu (mổ gật gù)
-  px(ctx, x + 15, y + (peck ? 3 : 0), 3, 2, "#E0A23C");      // mỏ
-  px(ctx, x + 12, y - 1 + (peck ? 3 : 0), 2, 2, "#1E1826");  // mắt
-  px(ctx, x + 11, y + 2, 3, 1, "#4E9B6F");    // cổ ánh xanh
-  if (fly) {                                  // vỗ cánh
-    const flap = Math.floor(t / 120) % 2;
-    px(ctx, x + 2, y - 4 + flap * 4, 8, 3, "#B5BAC8");
-    px(ctx, x + 3, y - 6 + flap * 5, 6, 2, "#C9CEDB");
-  } else {
-    px(ctx, x + 2, y + 3, 7, 3, "#8A8FA0");   // cánh xếp
-    px(ctx, x + 3, y + 9, 2, 3, "#E0A23C"); px(ctx, x + 8, y + 9, 2, 3, "#E0A23C"); // chân
+// lật ngang danh sách khối trong hộp rộng bw (dùng khi hình đi sang trái)
+const spFlip = (parts, bw) => parts.map(([dx, dy, w, h, c]) => [bw - dx - w, dy, w, h, c]);
+
+function evSpidey(ctx, W, k, t, f) {           // Người Nhện đu tơ qua toà nhà: lượn theo vòng cung, bắn tơ "thwip!"
+  const R = "#D0342C", Rd = "#8C2A24", B = "#2E4A9E", E = "#F5F7FA";
+  const x = (-26 + k * (W + 52)) | 0;
+  const sw = Math.sin(k * Math.PI * 6);                      // 3 nhịp đu
+  const y = (9 + (1 - Math.abs(sw)) * 9) | 0;                // đáy cung thấp, hai đầu cao
+  const lean = sw > 0 ? 1 : 0;
+  px(ctx, x + 11, 3, 1, Math.max(1, y - 7), E);               // sợi tơ lên mái
+  px(ctx, x + 12, 3, 1, Math.max(1, y - 7), "#C9CEDB");
+  spSil(ctx, x, y, [
+    [10, -5, 3, 9, R],                                       // tay phải giơ nắm tơ
+    [2, 0, 9, 8, R],                                         // đầu
+    [3, 8, 8, 6, R],                                         // thân
+    [-3 + lean, 8, 6, 2, B], [-4 + lean, 7, 2, 2, R],        // tay trái duỗi sau (găng đỏ)
+    [3, 14, 8, 3, B],                                        // hông
+    [3, 17, 3, 5, B], [8, 17, 3, 3, B], [10, 19, 3, 2, B],   // chân co lượn
+    [3, 22, 3, 2, R], [12, 19, 2, 3, R],                     // giày
+  ]);
+  px(ctx, x + 3, y + 2, 3, 2, E); px(ctx, x + 4, y + 4, 2, 1, E);   // mắt trắng hình giọt
+  px(ctx, x + 8, y + 2, 3, 2, E); px(ctx, x + 8, y + 4, 2, 1, E);
+  px(ctx, x + 6, y + 1, 1, 7, Rd); px(ctx, x + 3, y + 6, 7, 1, Rd); // vân lưới đầu
+  px(ctx, x + 6, y + 9, 2, 3, "#1E1826"); px(ctx, x + 5, y + 10, 4, 1, "#1E1826"); // nhện trên ngực
+  px(ctx, x + 3, y + 12, 8, 1, Rd);
+  if (k > 0.35 && k < 0.65 && f % 6 < 3) {                   // bắn tơ ra phía trước
+    px(ctx, x + 14, y + 4, 10, 1, E); px(ctx, x + 24, y + 2, 1, 5, E); px(ctx, x + 22, y + 3, 5, 1, E);
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 6px monospace"; ctx.fillText("thwip!", x + 18, y - 2);
   }
 }
-function evDrone(ctx, W, k, t, f) {           // drone giao hàng
-  const x = (W + 16 - k * (W + 50)) | 0;
-  const y = (9 + Math.sin(t / 400) * 2) | 0;
-  px(ctx, x, y, 12, 3, "#3A4152");
-  px(ctx, x - 2, y - 1 + (f % 2), 5, 1, "#C9C4D4");          // cánh quạt
-  px(ctx, x + 9, y - 1 + ((f + 1) % 2), 5, 1, "#C9C4D4");
-  if (f % 2) px(ctx, x + 5, y + 1, 2, 1, "#4EC9A8");         // đèn
-  px(ctx, x + 5, y + 3, 1, 3, "#565C6B");                    // dây treo
-  px(ctx, x + 2, y + 6, 8, 7, "#C98B52");                    // thùng hàng
-  px(ctx, x + 2, y + 8, 8, 1, "#8F5E31"); px(ctx, x + 5, y + 6, 2, 7, "#E0A23C");
+function evPlane(ctx, W, k, night, f) {       // máy bay chở khách bay ngang (phải → trái), vệt khói dài tan dần
+  const x = (W + 30 - k * (W + 110)) | 0, y = 7;
+  const body = night ? "#3A3E50" : "#F5F7FA", fin = night ? "#232736" : "#2E8A8A";
+  for (let i = 0; i < 12; i++) {                             // vệt khói: đậm gần đuôi, thưa dần
+    if (night) break;
+    const cx = x + 40 + i * 6;
+    if (i < 5 || i % 2 === 0) px(ctx, cx, y + 4 + (i > 6 ? 1 : 0), 5, 1, i < 4 ? "#FFFFFF" : "#E8F2F8");
+  }
+  spSil(ctx, x, y, [
+    [0, 3, 3, 4, body],                                      // mũi
+    [2, 2, 34, 6, body],                                     // thân
+    [31, -4, 5, 7, fin], [34, -6, 3, 3, fin],                // đuôi đứng
+    [33, 5, 7, 2, fin],                                      // cánh đuôi ngang
+    [13, 7, 12, 3, night ? "#2E3242" : "#C9CEDB"],           // cánh chính
+    [15, 9, 5, 3, night ? "#232736" : "#8A8FA0"],            // động cơ
+  ], night ? "#14121F" : "#3A4152");
+  px(ctx, x + 1, y + 4, 2, 1, night ? "#565C6B" : "#1E2230");          // kính buồng lái
+  px(ctx, x + 4, y + 6, 30, 1, night ? "#2E3242" : "#2E8A8A");         // sọc thân
+  for (let d = 6; d < 30; d += 3) px(ctx, x + d, y + 4, 1, 1, night ? "#FBE79B" : "#4F6BD8");  // cửa sổ (đêm sáng đèn)
+  if (night) {                                               // đèn hàng không nhấp nháy
+    if (f % 2) px(ctx, x + 18, y + 10, 1, 1, "#E0303A");
+    if (!(f % 2)) px(ctx, x + 35, y - 6, 1, 1, "#FFFFFF");
+  } else px(ctx, x + 33, y - 3, 2, 2, "#F2C14E");             // logo vàng trên đuôi
 }
-function evBanner(ctx, W, k, f) {             // máy bay kéo băng rôn
-  const x = (W + 20 - k * (W + 150)) | 0, y = 7;
-  px(ctx, x, y + 2, 14, 3, "#E8EDF2");
-  px(ctx, x - 2, y + 2, 2, 2, "#C9C4D4"); px(ctx, x + 11, y - 1, 3, 3, "#C9C4D4");
-  px(ctx, x + 4, y + 4, 5, 2, "#C9C4D4");
-  px(ctx, x + 14, y + 3, 6, 1, "#565C6B");                   // dây kéo
-  px(ctx, x + 20, y - 1, 86, 10, "#FFFFFF");                 // băng rôn
-  px(ctx, x + 20, y - 1, 86, 1, "#C9C4D4"); px(ctx, x + 20, y + 8, 86, 1, "#C9C4D4");
+function evWasher(ctx, W, k, t) {             // người lau kính trên giàn treo: lau vòng tròn, bọt xà phòng, vệt kính sạch bóng
+  const gx = (W * 0.30) | 0, gy = (5 + k * (CUR_H - 50)) | 0;  // tụt dần theo chiều cao kính
+  for (let yy = 6; yy < gy - 8; yy += 7) {                   // phần kính đã lau: vệt sáng chéo
+    px(ctx, gx + 6 + ((yy * 3) % 18), yy, 6, 1, "rgba(255,255,255,0.55)");
+    px(ctx, gx + 8 + ((yy * 3) % 18), yy + 1, 3, 1, "rgba(255,255,255,0.35)");
+  }
+  px(ctx, gx + 2, 3, 1, gy + 8, "#565C6B"); px(ctx, gx + 33, 3, 1, gy + 8, "#565C6B");   // cáp treo
+  const a = (t / 260) % (Math.PI * 2);                       // tay lau xoay tròn
+  const hx = (gx + 20 + Math.cos(a) * 3) | 0, hy = (gy - 2 + Math.sin(a) * 3) | 0;
+  dither(ctx, gx + 15, gy - 7, 12, 10, "#F5FBFF", 2);         // vùng đang lau loáng nước
+  spSil(ctx, gx, gy, [
+    [7, -6, 7, 3, "#E0A23C"],                                // mũ bảo hộ
+    [7, -3, 7, 5, "#D9A077"],                                // mặt
+    [6, 2, 9, 8, "#2F6FB5"],                                 // áo liền quần
+    [hx - gx, hy - gy, 4, 2, "#D9A077"],                     // tay
+    [0, 10, 36, 3, "#8A8FA0"],                               // sàn giàn
+    [0, 4, 2, 6, "#8A8FA0"], [34, 4, 2, 6, "#8A8FA0"],       // lan can
+    [25, 5, 7, 5, "#C8322B"],                                // xô nước
+  ]);
+  px(ctx, hx + 3, hy - 3, 2, 7, "#3A4152");                   // cây gạt kính
+  px(ctx, gx + 8, gy - 1, 1, 1, "#241F1C"); px(ctx, gx + 12, gy - 1, 1, 1, "#241F1C");
+  px(ctx, gx + 7, gy - 6, 7, 1, "#F5D27A");                   // viền sáng mũ
+  px(ctx, gx + 9, gy + 3, 3, 3, "#F2C14E");                   // logo áo
+  px(ctx, gx + 0, gy + 10, 36, 1, "#B5BAC8");
+  px(ctx, gx + 26, gy + 5, 5, 1, "#9ED4E8");                  // nước trong xô
+  for (let i = 0; i < 4; i++) {                              // bọt xà phòng bay lên
+    const by = gy - 4 - ((t / 70 + i * 9) % 22), bx = gx + 22 + i * 3 + Math.sin(t / 300 + i) * 2;
+    if (by > 4) px(ctx, bx | 0, by | 0, i % 2 ? 2 : 1, i % 2 ? 2 : 1, "#FFFFFF");
+  }
+}
+function evPigeon(ctx, W, k, t) {             // đôi bồ câu đậu bệ kính: bay tới, gật gù mổ, rỉa lông rồi bay đi
+  const sx = (W * 0.565) | 0, sill = CUR_H - 39;
+  const bird = (bx, by, fly, peck, flap, face) => {
+    const G = "#9AA2B5", Gd = "#7A8296", Wt = "#E8EDF2";
+    let parts = [[0, 3, 4, 3, Gd], [3, 2, 11, 7, G], [12, -2, 6, 6, G], [17, 0, 3, 2, "#E0A23C"]];
+    if (!fly) parts.push([5, 9, 2, 3, "#E0A23C"], [10, 9, 2, 3, "#E0A23C"]);
+    if (peck) parts = parts.map((p) => (p[0] >= 12 ? [p[0], p[1] + 3, p[2], p[3], p[4]] : p));
+    if (!face) parts = spFlip(parts, 20);
+    spSil(ctx, bx, by, parts, "#3A3E50");
+    const hx = face ? 14 : 4, hy = peck ? 2 : -1;
+    px(ctx, bx + hx, by + hy, 2, 2, "#1E1826");                       // mắt
+    px(ctx, bx + (face ? 12 : 6), by + 3, 3, 2, "#5FA88A");           // cổ óng ánh xanh
+    px(ctx, bx + (face ? 13 : 5), by + 5, 2, 1, "#A275B8");
+    px(ctx, bx + (face ? 5 : 6), by + 6, 7, 2, Wt);                   // bụng
+    if (fly) {                                                        // cánh vỗ
+      const up = flap ? -6 : 1;
+      spSil(ctx, bx + 5, by + up, [[0, 0, 9, 3, "#B5BAC8"], [2, flap ? -2 : 3, 6, 2, "#C9CEDB"]], "#3A3E50");
+    } else px(ctx, bx + (face ? 5 : 6), by + 3, 7, 3, Gd);            // cánh xếp
+  };
+  const pose = (k0, k1, x0) => {                             // bay vào [k0] → đậu → bay đi [k1]
+    if (k < k0 || k > k1) return null;
+    const a = (k - k0) / (k1 - k0);
+    if (a < 0.18) { const p = a / 0.18; return { x: (x0 - 70 + 70 * p) | 0, y: (8 + (sill - 8) * p) | 0, fly: true, face: true }; }
+    if (a > 0.86) { const p = (a - 0.86) / 0.14; return { x: (x0 + 80 * p) | 0, y: (sill - 22 * p) | 0, fly: true, face: true }; }
+    return { x: x0, y: sill, fly: false, face: a < 0.5 };
+  };
+  const flap = Math.floor(t / 110) % 2;
+  const p1 = pose(0, 1, sx), p2 = pose(0.22, 0.96, sx + 24);
+  if (p1) bird(p1.x, p1.y, p1.fly, !p1.fly && Math.floor(t / 480) % 2, flap, p1.face);
+  if (p2) bird(p2.x, p2.y, p2.fly, !p2.fly && Math.floor(t / 520 + 1) % 2, 1 - flap, p2.face);
+  if (p1 && p2 && !p1.fly && !p2.fly && Math.floor(t / 900) % 3 === 0)   // tim nhỏ giữa đôi chim
+    px(ctx, sx + 21, sill - 8, 3, 2, "#E0588A"), px(ctx, sx + 22, sill - 6, 1, 1, "#E0588A");
+}
+function evDrone(ctx, W, k, t, f) {           // drone 4 cánh giao hàng: cánh quạt quay, đèn chớp, thùng hàng đung đưa
+  const x = (W + 20 - k * (W + 60)) | 0;
+  const y = (8 + Math.sin(t / 380) * 2) | 0;
+  const sway = Math.sin(t / 260) * 2;
+  px(ctx, x + 12, y + 5, 1, 5, "#565C6B");                    // dây treo
+  spSil(ctx, (x + 7 + sway) | 0, y + 10, [[0, 0, 12, 8, "#C98B52"], [-1, -1, 14, 2, "#B5793F"]]);   // thùng hàng
+  px(ctx, (x + 12 + sway) | 0, y + 9, 2, 9, "#E0C080");         // băng keo
+  px(ctx, (x + 9 + sway) | 0, y + 13, 2, 2, "#C8322B");          // tem đỏ
+  spSil(ctx, x, y, [
+    [0, 1, 24, 2, "#3A4152"],                                // khung tay
+    [7, -1, 11, 5, "#565C6B"],                               // thân
+    [10, 4, 5, 2, "#3A4152"],                                // camera dưới bụng
+    [1, -1, 2, 2, "#3A4152"], [21, -1, 2, 2, "#3A4152"],     // trục motor
+  ]);
+  const blur = f % 2 ? 7 : 5;                                 // cánh quạt quay = vệt mờ đổi dài
+  px(ctx, x + 2 - (blur >> 1), y - 2, blur, 1, "rgba(220,226,236,0.9)");
+  px(ctx, x + 22 - (blur >> 1), y - 2, blur, 1, "rgba(220,226,236,0.9)");
+  px(ctx, x + 9, y, 7, 1, "#8A8FA0");
+  px(ctx, x + 16, y + 1, 1, 1, f % 2 ? "#4EC9A8" : "#E0303A");  // đèn chớp
+}
+// băng rôn đổi câu theo chu kỳ — kéo bằng máy bay cánh kép, vải gợn sóng
+const BANNER_LINES = ["TĂNG LƯƠNG ĐI SẾP ƠI!", "THỨ 6 RỒI, VỀ SỚM THÔI!", "DEADLINE? KHÔNG QUEN!", "AI CHƯA ĂN TRƯA GIƠ TAY", "KPI LÀ GÌ, ĂN ĐƯỢC KHÔNG?"];
+function evBanner(ctx, W, k, f, t) {
+  const msg = BANNER_LINES[Math.floor((t || 0) / 330000) % BANNER_LINES.length];
+  const bw = msg.length * 5 + 10;
+  const x = (W + 20 - k * (W + bw + 60)) | 0, y = 7;
+  for (let c = 0; c < bw; c += 2) {                          // vải băng rôn gợn sóng
+    const wv = Math.round(Math.sin((c + (t || 0) / 40) / 6) * 1.5);
+    px(ctx, x + 28 + c, y - 2 + wv, 2, 12, (c / 2) % 2 ? "#FFFFFF" : "#F4F1EA");
+    px(ctx, x + 28 + c, y - 3 + wv, 2, 1, "#3A3E50"); px(ctx, x + 28 + c, y + 10 + wv, 2, 1, "#3A3E50");
+  }
+  px(ctx, x + 18, y + 3, 10, 1, "#565C6B");                   // dây kéo
+  spSil(ctx, x, y, [
+    [0, 2, 16, 4, "#E0A23C"],                                // thân máy bay nhỏ
+    [3, -1, 9, 2, "#C8322B"], [3, 6, 9, 2, "#C8322B"],       // 2 tầng cánh
+    [14, -2, 3, 5, "#E0A23C"],                               // đuôi
+    [6, 1, 2, 2, "#9ED4E8"],                                 // buồng lái
+  ]);
+  px(ctx, x - 2, y + (f % 2 ? 0 : 3), 1, 6, "#C9CEDB");        // cánh quạt quay
   ctx.fillStyle = "#B5382F"; ctx.font = "bold 7px monospace";
-  ctx.fillText("TĂNG LƯƠNG ĐI SẾP ƠI!", x + 23, y + 6);
+  ctx.fillText(msg, x + 33, y + 6);
 }
 function evRain(ctx, W, k, t) {               // mưa trên kính + chớp + cầu vồng cuối mưa
   const glassH = CUR_H - 29;                  // chiều cao vùng kính
@@ -378,40 +453,79 @@ function evRain(ctx, W, k, t) {               // mưa trên kính + chớp + c�
     });
   }
 }
-function evFireworks(ctx, W, k, t) {          // pháo hoa đêm
-  [[0.3, 900], [0.58, 1500], [0.78, 300]].forEach(([p, off], bi) => {
-    const cyc = (t + off) % 2400, bx = (W * p) | 0, by = 10 + (bi % 2) * 6;
-    const base = CUR_H - 30;                                 // pháo phóng từ chân trời
-    if (cyc < 700) {                                         // pháo bay lên
-      px(ctx, bx, (base - (cyc / 700) * (base - by)) | 0, 1, 3, "#FBE79B");
-    } else {                                                 // nổ toả tròn
-      const pr = ((cyc - 700) / 1700) * 11;
-      const col = ["#E0588A", "#F2C14E", "#4EC9A8", "#7290DD"][bi % 4];
-      for (let a = 0; a < 8; a++) {
-        const ang = (a / 8) * Math.PI * 2;
-        px(ctx, (bx + Math.cos(ang) * pr) | 0, (by + Math.sin(ang) * pr * 0.7) | 0, 2, 2, col);
+function evFireworks(ctx, W, k, t) {          // pháo hoa đêm: đuôi lửa bay lên → nổ 2 lớp toả tròn → kim tuyến rơi lấp lánh
+  const PAL = [["#E0588A", "#FFB3C8"], ["#F2C14E", "#FFF3D6"], ["#4EC9A8", "#C8F7E6"], ["#7290DD", "#D0DCFF"], ["#F0622B", "#FFD0B0"]];
+  [[0.22, 0], [0.42, 1100], [0.63, 500], [0.82, 1700]].forEach(([p, off], bi) => {
+    const cyc = (t + off) % 2600, bx = (W * p) | 0, by = 9 + (bi % 2) * 7;
+    const base = CUR_H - 30;
+    const [c1, c2] = PAL[(bi + Math.floor((t + off) / 2600)) % PAL.length];
+    if (cyc < 650) {                                         // pháo bay lên, đuôi lửa lắc nhẹ
+      const yy = (base - (cyc / 650) * (base - by)) | 0, sx = bx + (Math.floor(cyc / 90) % 2);
+      px(ctx, sx, yy, 1, 2, "#FFF3D6"); px(ctx, sx, yy + 2, 1, 3, "#F2C14E"); px(ctx, bx, yy + 6, 1, 2, "#8A5A2E");
+      return;
+    }
+    const q = (cyc - 650) / 1950;                            // 0 → 1: nổ, nở, rơi, tắt
+    const pr = Math.min(1, q * 1.7) * 13, drop = q * q * 6;
+    if (q < 0.12) { px(ctx, bx - 2, by - 2, 5, 5, "#FFFFFF"); dither(ctx, bx - 6, by - 6, 13, 13, c2, 2); }   // chớp nổ
+    const n = 16;
+    for (let a = 0; a < n; a++) {
+      if (q > 0.7 && (a + Math.floor(t / 120)) % 3 === 0) continue;  // cuối: tia lấp lánh tắt dần
+      const ang = (a / n) * Math.PI * 2;
+      const ex = bx + Math.cos(ang) * pr, ey = by + Math.sin(ang) * pr * 0.75 + drop;
+      px(ctx, ex | 0, ey | 0, 2, 2, q < 0.55 ? c2 : c1);       // đầu tia
+      const tx = bx + Math.cos(ang) * pr * 0.7, ty = by + Math.sin(ang) * pr * 0.52 + drop * 0.8;
+      if (q < 0.75) px(ctx, tx | 0, ty | 0, 1, 1, c1);          // vệt đuôi
+      if (a % 2 === 0 && q > 0.25) {                          // lớp trong nhỏ hơn
+        const ix = bx + Math.cos(ang + 0.2) * pr * 0.45, iy = by + Math.sin(ang + 0.2) * pr * 0.34 + drop;
+        px(ctx, ix | 0, iy | 0, 1, 1, "#FFFFFF");
       }
-      if (pr > 5) px(ctx, bx, by, 2, 2, "#FFF3D6");
+    }
+    if (q > 0.45) for (let i = 0; i < 5; i++) {               // kim tuyến rơi
+      const gy = by + 4 + (q - 0.45) * 30 + i * 3, gx = bx - 8 + i * 4 + Math.sin(t / 200 + i) * 1.5;
+      if ((Math.floor(t / 100) + i) % 2) px(ctx, gx | 0, gy | 0, 1, 1, "#FBE79B");
     }
   });
 }
-function evUFO(ctx, W, k, t, f) {             // UFO — easter egg hiếm (to, rõ)
-  const x = (W + 30 - k * (W + 90)) | 0;
-  const y = (9 + Math.sin(t / 250) * 3) | 0;
-  px(ctx, x + 8, y - 7, 12, 3, "#C9E8F5");                   // vòm kính
-  px(ctx, x + 6, y - 5, 16, 5, "#9ED4E8");
-  px(ctx, x + 11, y - 4, 6, 4, "#4EC9A8");                   // alien xanh lá
-  px(ctx, x + 12, y - 3, 1, 1, "#1E1826"); px(ctx, x + 15, y - 3, 1, 1, "#1E1826"); // mắt
-  px(ctx, x + 12, y - 6, 1, 2, "#4EC9A8"); px(ctx, x + 15, y - 6, 1, 2, "#4EC9A8"); // râu
-  px(ctx, x + 3, y, 22, 2, "#B5BAC8");                       // đĩa bạc
-  px(ctx, x, y + 2, 28, 3, "#8A8FA0");
-  px(ctx, x + 3, y + 5, 22, 2, "#565C6B");
-  [4, 9, 14, 19, 23].forEach((d, i) =>                       // dàn đèn chạy vòng
-    px(ctx, x + d, y + 3, 2, 2, (f + i) % 3 === 0 ? "#FFF3D6" : (f + i) % 3 === 1 ? "#E0588A" : "#F2C14E"));
-  if (f % 4 < 2) {                                           // tia hút sáng
-    px(ctx, x + 9, y + 7, 1, 14, "#4EC9A8"); px(ctx, x + 18, y + 7, 1, 14, "#4EC9A8");
-    dither(ctx, x + 10, y + 7, 8, 14, "#AFF0D4", 2);
+function evUFO(ctx, W, k, t, f) {             // UFO — easter egg hiếm: đĩa bay dừng giữa trời, tia sáng HÚT BÒ lên rồi vụt đi
+  // đi vào 0-0.3 · dừng hút bò 0.3-0.75 · tăng tốc biến mất 0.75-1
+  const stopX = (W * 0.545) | 0;                         // tia rơi vào khoảng kính trống giữa 2 bàn
+  let x;
+  if (k < 0.3) x = (W + 30 - (k / 0.3) * (W + 30 - stopX)) | 0;
+  else if (k < 0.75) x = stopX;
+  else x = (stopX - ((k - 0.75) / 0.25) ** 2 * (stopX + 60)) | 0;
+  const y = (8 + Math.sin(t / 250) * 2) | 0;
+  const beamOn = k >= 0.33 && k < 0.73;
+  if (beamOn) {                                              // tia hút: hình thang toả xuống, dither nhấp nháy
+    const bot = CUR_H - 30;
+    for (let yy = y + 8; yy < bot; yy += 2) {
+      const half = 4 + ((yy - y - 8) / (bot - y - 8)) * 9;
+      px(ctx, (x + 15 - half) | 0, yy, 1, 2, "#7CF0C0");
+      px(ctx, (x + 15 + half) | 0, yy, 1, 2, "#7CF0C0");
+      if ((yy / 2 + f) % 2 === 0) dither(ctx, (x + 16 - half) | 0, yy, (half * 2 - 1) | 0, 2, "#C8FFE6", 3);
+    }
+    const lift = (k - 0.33) / 0.4;                           // bò bay lên dần, xoay chân
+    const cx = x + 10, cyw = (bot - 7 - lift * (bot - 7 - y - 9)) | 0;
+    if (lift < 0.97) {
+      spSil(ctx, cx, cyw, [[0, 1, 9, 5, "#F5F7FA"], [8, 0, 4, 4, "#F5F7FA"], [1, 6, 2, 2, "#F5F7FA"], [6, 6, 2, 2, "#F5F7FA"]], "#3A3E50");
+      px(ctx, cx + 2, cyw + 2, 3, 2, "#1E1826"); px(ctx, cx + 6, cyw + 4, 2, 1, "#1E1826");   // đốm bò
+      px(ctx, cx + 10, cyw + 2, 2, 2, "#F2A7B5");                                           // mõm hồng
+      if (f % 4 < 2) { ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 6px monospace"; ctx.fillText("ò ó?!", cx - 4, cyw - 2); }
+    }
   }
+  spSil(ctx, x, y, [
+    [9, -8, 12, 4, "#C9E8F5"], [7, -5, 16, 5, "#9ED4E8"],   // vòm kính
+    [3, 0, 24, 2, "#C9CEDB"], [0, 2, 30, 3, "#9AA2B5"], [3, 5, 24, 2, "#5E6478"],   // đĩa bạc 3 tầng
+    [12, 7, 6, 2, "#3A3E50"],                                // ống phát tia
+  ], "#14121F");
+  px(ctx, x + 12, y - 4, 6, 4, "#5FD18A");                    // người ngoài hành tinh
+  px(ctx, x + 13, y - 3, 1, 2, "#1E1826"); px(ctx, x + 16, y - 3, 1, 2, "#1E1826");
+  px(ctx, x + 13, y - 7, 1, 3, "#5FD18A"); px(ctx, x + 16, y - 7, 1, 3, "#5FD18A");
+  px(ctx, x + 18 + (f % 2), y - 4, 1, 2, "#5FD18A");          // vẫy tay
+  px(ctx, x + 10, y - 7, 3, 1, "#FFFFFF");                    // ánh kính
+  [3, 8, 13, 18, 23, 27].forEach((d, i) =>                    // dàn đèn chạy vòng
+    px(ctx, x + d, y + 3, 2, 1, ["#FFF3D6", "#E0588A", "#F2C14E"][(f + i) % 3]));
+  if (k >= 0.75) for (let i = 1; i <= 3; i++)                 // vệt tốc độ khi vụt đi
+    px(ctx, x + 30 + i * 5, y + 2 + (i % 2), 4, 1, "rgba(200,255,230,0.7)");
 }
 // ghế xoay có tựa đầu (kiểu asset pack); col = [màu bọc, viền sáng] — ghế player đổi theo cấp bậc
 function spSeatChair(ctx, x, fy, col) {
@@ -762,12 +876,12 @@ function officeHigh(ctx, av, f, W, H, night, t) {
   const skyB = H - 26;
   skyReal(ctx, W, 3, skyB, f);
   if (evt) {
-    if (evt.type === 0) evSpidey(ctx, W, evt.k);
+    if (evt.type === 0) evSpidey(ctx, W, evt.k, t, f);
     else if (evt.type === 1) evPlane(ctx, W, evt.k, night, f);
     else if (evt.type === 2) evWasher(ctx, W, evt.k, t);
     else if (evt.type === 8) evPigeon(ctx, W, evt.k, t);
     else if (evt.type === 9) evDrone(ctx, W, evt.k, t, f);
-    else if (evt.type === 10) evBanner(ctx, W, evt.k, f);
+    else if (evt.type === 10) evBanner(ctx, W, evt.k, f, t);
     else if (evt.type === 11) evRain(ctx, W, evt.k, t);
     else if (evt.type === 12) evFireworks(ctx, W, evt.k, t);
     else if (evt.type === 13) evUFO(ctx, W, evt.k, t, f);
@@ -1086,39 +1200,78 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     ctx.fillStyle = "#F2C14E"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
     ctx.fillText("♪ HAPPY BIRTHDAY! ♪", W / 2, 14); ctx.textAlign = "left";
   }
-  if (evIn && evIn.type === 20) {                                   // mèo văn phòng
+  if (evIn && evIn.type === 20) {                                   // mèo văn phòng / capybara
     const k = evIn.k;
-    const deskTopY = fy - 26, targetX = ((W * SLOTS[3]) | 0) + 34;
+    const s3 = (W * SLOTS[3]) | 0, deskX3 = s3 + 28;
+    const deskTopY = fy - 26, targetX = deskX3 + 1;                // nằm đúng lên BÀN PHÍM bàn số 3
     // chu kỳ lẻ = CAPYBARA (đội quả quýt, thong thả ra giữa phòng ngồi thiền) — dashboard: FORCE_EVENT.capy
     const FE = globalThis.FORCE_EVENT;
     const capy = FE ? !!FE.capy : Math.floor(t / 330000) % 2 === 1;
+    const O = "#E8A040", Od = "#B8732A", Ol = "#F5C988", INK = "#3A2410";
     if (capy) {
-      const stopX = (W * 0.5) | 0, mx = lerp(-20, stopX, k / 0.5), my = fy - 10, st = k < 0.5 ? f % 2 : 0;
-      px(ctx, mx, my, 17, 8, "#9C7A54"); px(ctx, mx + 1, my - 1, 15, 1, "#9C7A54");            // thân tròn
-      px(ctx, mx + 13, my - 4, 8, 7, "#A8865E"); px(ctx, mx + 19, my - 1, 3, 3, "#7A5C3E");    // đầu vuông + mõm
-      px(ctx, mx + 17, my - 2, 1, 1, "#1E1826"); px(ctx, mx + 14, my - 5, 2, 2, "#7A5C3E");    // mắt lim dim + tai
-      px(ctx, mx + 15, my - 8, 4, 4, "#F0902B"); px(ctx, mx + 16, my - 9, 2, 1, "#3E7A4E");    // quả quýt trên đầu
-      px(ctx, mx + 2 + st, my + 8, 3, 2, "#7A5C3E"); px(ctx, mx + 11 - st, my + 8, 3, 2, "#7A5C3E");
-      if (k >= 0.5 && f % 6 < 4) { ctx.fillStyle = "#4EC9A8"; ctx.font = "bold 8px monospace"; ctx.fillText("~ chill ~", mx - 4, my - 14); }
-    } else if (k < 0.55) {                                          // đi bộ phía trước các bàn
-      const mx = lerp(-14, targetX, k / 0.55), my = fy - 7;
-      px(ctx, mx, my, 11, 5, "#E0A23C");
-      px(ctx, mx + 9, my - 3, 4, 4, "#E0A23C");                     // đầu
-      px(ctx, mx + 9, my - 4, 1, 2, "#E0A23C"); px(ctx, mx + 12, my - 4, 1, 2, "#E0A23C"); // tai
-      px(ctx, mx - 2 + (f % 2), my - 2, 3, 1, "#E0A23C");           // đuôi ve vẩy
-      px(ctx, mx + 1 + (f % 2) * 2, my + 5, 2, 2, "#B87E24"); px(ctx, mx + 7 - (f % 2) * 2, my + 5, 2, 2, "#B87E24");
-    } else {                                                        // nhảy lên bàn nằm ườn
-      const jump = Math.min((k - 0.55) / 0.08, 1);
-      const my = lerp(fy - 7, deskTopY - 7, jump);
-      px(ctx, targetX, my, 12, 5, "#E0A23C");
-      px(ctx, targetX + 10, my - 3, 4, 4, "#E0A23C");
-      px(ctx, targetX + 10, my - 4, 1, 2, "#E0A23C"); px(ctx, targetX + 13, my - 4, 1, 2, "#E0A23C");
-      px(ctx, targetX - 2 + (Math.floor(t / 400) % 2), my - 2, 3, 1, "#E0A23C");
-      if (k > 0.75 && f % 4 >= 2) {                                 // mèo ngủ trên bàn
+      const C = "#9C7A54", Cl = "#B08C62", Cd = "#7A5C3E";
+      const stopX = (W * 0.5) | 0, mx = lerp(-26, stopX, Math.min(1, k / 0.5)) | 0, my = fy - 11, st = k < 0.5 ? f % 2 : 0;
+      spSil(ctx, mx, my, [
+        [0, 0, 19, 9, C], [1, -1, 16, 1, C],                       // thân tròn
+        [15, -4, 9, 8, Cl], [22, -1, 3, 5, Cd],                    // đầu vuông + mõm
+        [16, -6, 2, 2, Cd],                                        // tai
+        [2 + st, 9, 3, 2, Cd], [13 - st, 9, 3, 2, Cd],             // chân
+      ], INK);
+      px(ctx, mx + 18, my - 2, 2, 1, INK);                          // mắt lim dim
+      px(ctx, mx + 23, my, 1, 1, INK);                              // mũi
+      px(ctx, mx + 2, my + 6, 15, 2, Cd);                           // bóng bụng
+      spSil(ctx, mx + 17, my - 10, [[0, 0, 5, 5, "#F0902B"]], INK); // quả quýt trên đầu
+      px(ctx, mx + 19, my - 11, 2, 1, "#3E7A4E"); px(ctx, mx + 18, my - 9, 1, 1, "#FFC07A");
+      if (k >= 0.5) {                                              // ngồi thiền: bong bóng ~ chill ~ + nốt nhạc bay
+        if (f % 6 < 4) { ctx.fillStyle = "#4EC9A8"; ctx.font = "bold 8px monospace"; ctx.fillText("~ chill ~", mx - 2, my - 14); }
+        const n = Math.floor(t / 600) % 3;
+        px(ctx, mx + 26 + n * 2, my - 6 - n * 3, 2, 2, "#7290DD"); px(ctx, mx + 27 + n * 2, my - 10 - n * 3, 1, 4, "#7290DD");
+      }
+    } else if (k < 0.5) {                                          // đi bộ phía trước các bàn, đuôi dựng ve vẩy
+      const mx = lerp(-18, targetX - 8, k / 0.5) | 0, my = fy - 10, st = f % 2;
+      spSil(ctx, mx, my, [
+        [0, 2, 13, 6, O],                                          // thân
+        [11, -2, 7, 7, O], [11, -4, 2, 2, O], [16, -4, 2, 2, O],  // đầu + tai
+        [-2, -4 + st, 2, 7, O], [-3, -5 + st, 2, 2, O],            // đuôi dựng
+        [1 + st, 8, 2, 2, Od], [4 - st, 8, 2, 2, O], [8 + st, 8, 2, 2, Od], [11 - st, 8, 2, 2, O],   // 4 chân bước
+      ], INK);
+      px(ctx, mx + 3, my + 2, 1, 3, Od); px(ctx, mx + 6, my + 2, 1, 3, Od); px(ctx, mx + 9, my + 2, 1, 3, Od);  // vằn
+      px(ctx, mx + 2, my + 6, 9, 2, Ol);                            // bụng sáng
+      px(ctx, mx + 15, my + 1, 1, 1, INK); px(ctx, mx + 17, my + 3, 1, 1, "#E0588A");   // mắt + mũi hồng
+      px(ctx, mx + 12, my + 3, 2, 1, Ol);                           // má
+    } else {                                                        // nhảy lên bàn → nằm ườn trên bàn phím → ngủ
+      const jump = Math.min((k - 0.5) / 0.08, 1);
+      const arc = Math.sin(jump * Math.PI) * 8;
+      const mx = lerp(targetX - 8, targetX, jump) | 0, my = (lerp(fy - 10, deskTopY - 7, jump) - arc) | 0;
+      const br = f % 4 < 2 ? 1 : 0;                                 // thở phập phồng
+      spSil(ctx, mx, my, [
+        [0, 1 - br, 14, 6 + br, O],                                // ổ bánh mì cuộn tròn
+        [11, -2, 7, 7, O], [11, -4, 2, 2, O], [16, -4, 2, 2, O],
+        [-3, 4, 5, 3, O],                                          // đuôi quấn quanh người
+      ], INK);
+      px(ctx, mx + 3, my + 1 - br, 1, 3, Od); px(ctx, mx + 6, my + 1 - br, 1, 3, Od);
+      px(ctx, mx + 13, my + 1, 2, 1, INK); px(ctx, mx + 16, my + 1, 2, 1, INK);   // mắt nhắm
+      px(ctx, mx + 17, my + 3, 1, 1, "#E0588A");
+      if (k > 0.6 && !blackout) {                                   // mèo đè bàn phím: màn hình bàn 3 chạy chữ loạn
+        const scrX = deskX3 + 8, scrY = fy - 41;
+        px(ctx, scrX, scrY, 16, 9, "#10141E");
+        for (let r = 0; r < 4; r++) px(ctx, scrX + 1, scrY + 1 + r * 2, ((t / 60 + r * 5) % 14 + 1) | 0, 1, r % 2 ? "#6FA8DC" : "#E8F6FB");
+      }
+      if (k > 0.7 && f % 4 >= 2) {                                  // ngủ say
         ctx.fillStyle = "#8B93AD"; ctx.font = "7px monospace";
-        ctx.fillText("z", targetX + 14, my - 6);
+        ctx.fillText("z", mx + 19, my - 5); if (f % 8 >= 6) ctx.fillText("Z", mx + 23, my - 10);
       }
     }
+  }
+  // CHUYỆN LẠ NGOÀI KÍNH (Người Nhện, drone, băng rôn, UFO): đồng nghiệp đang ngồi giật mình "!"
+  if (evt && [0, 9, 10, 13].includes(evt.type) && evt.k > 0.2 && evt.k < 0.8 && !blackout) {
+    const me = (W * SLOTS[PLAYER]) | 0;
+    occupied.forEach((ox, i) => {
+      if (ox === me || (i + Math.floor(t / 700)) % 3 === 0) return;  // lệch nhịp, không ai cùng lúc
+      const bx = ox + 13, by = cy - 12 - (f % 2);
+      spSil(ctx, bx, by, [[0, 0, 5, 8, "#FFFFFF"], [1, 8, 2, 1, "#FFFFFF"]]);
+      px(ctx, bx + 2, by + 1, 1, 4, "#C8322B"); px(ctx, bx + 2, by + 6, 1, 1, "#C8322B");
+    });
   }
   seasonDecor(ctx, W, fy, f);
   const sale = !night && saleDay();
