@@ -856,7 +856,7 @@ function officeDecor(ctx, W, fy, P, night, f, SLOTS) {
   }
 }
 
-function officeHigh(ctx, av, f, W, H, night, t) {
+function officeHigh(ctx, av, f, W, H, night, t, mode) {
   const P = night ? HI_NIGHT : HI_DAY;
   const fy = H - 10, cy = fy - 48;
   const evt = officeEvent(t, night);
@@ -912,6 +912,12 @@ function officeHigh(ctx, av, f, W, H, night, t) {
   const staffOf = (idx) => (friendOf(idx) && friendOf(idx).av) || STAFF[(idx > PLAYER ? idx - 1 : idx) % STAFF.length];
   // sự kiện trong văn phòng nhắm vào một chỗ ngồi NPC (3-6 + IT 19); còn lại không cần slot
   const evIn = evt && evt.type >= 3 ? evt : null;
+  // LƯỚT MẠNG ngay tại bàn (mode "slack"): màn hình player hiện trang đang xem; ~22s một lần sếp đi từ cửa
+  // vào đứng sau lưng ~3s (mình alt-tab sang Excel) rồi đi ra. Không chồng lên sự kiện có sếp (3, 14).
+  const slack = mode === "slack";
+  const vk = f % 80, bossVisit = slack && !(evIn && (evIn.type === 3 || evIn.type === 14)) && vk < 36;
+  const caught = bossVisit && vk >= 12 && vk < 26;
+  const slackSkin = !slack ? "" : caught ? "excel" : siteSkin(globalThis.SLACK_SITE || (globalThis.SLACK_DEMO ? SITE_DEMO[Math.floor(f / 22) % SITE_DEMO.length] : ""));
   const SLOT_EVENTS = [3, 4, 5, 6, 19];
   const evSlot = evIn && SLOT_EVENTS.indexOf(evIn.type) >= 0
     ? (((W * SLOTS[3]) | 0) + 66 < wr ? 3 : 1) : -1;
@@ -1025,6 +1031,17 @@ function officeHigh(ctx, av, f, W, H, night, t) {
   const birthday = evIn && evIn.type === 18;
   const milktea = evIn && evIn.type === 17 && evIn.k >= 0.4;
   const occupied = [];                                              // chỗ có người (cho "!?" lúc mất điện)
+  if (bossVisit) {                                                  // SẾP đi từ cửa (sau dãy bàn) tới đứng sau lưng mình
+    const standX = ((W * SLOTS[PLAYER]) | 0) - 34;
+    let bxv = standX, pose = BODY_STAND, flip = false;
+    if (vk < 12) { bxv = lerp(doorX, standX, vk / 12); pose = walkSide(t); flip = true; }
+    else if (vk >= 26) { bxv = lerp(standX, doorX, (vk - 26) / 10); pose = walkSide(t); }
+    drawChar(ctx, BOSS, pose, caught ? "sneaky" : "focus", bxv, cy, 2.0, flip);
+    if (caught) {
+      ctx.fillStyle = "#E0303A"; ctx.font = "bold 10px monospace"; ctx.fillText("?!", bxv + 10, cy - 4);
+      ctx.fillStyle = "#F2C14E"; ctx.font = "bold 9px monospace"; ctx.fillText("!", standX + 48, cy - 4);
+    }
+  }
   SLOTS.forEach((p, idx) => {
     const sx = (W * p) | 0;
     if (sx + 66 > wr) return;                                       // màn hẹp → bớt bàn
@@ -1051,6 +1068,8 @@ function officeHigh(ctx, av, f, W, H, night, t) {
         ctx.fillText("☕!", sx + 30, 10);
       } else if (birthday) {
         drawChar(ctx, av, f % 2 ? BODY_DANCE1 : BODY_DANCE2, "happy", sx - 4, cy, 2.0);
+      } else if (slack) {                                           // lướt mạng: mặt lén lút, cuộn chậm; bị bắt thì gõ lia lịa
+        drawChar(ctx, av, caught ? (Math.floor(t / 120) % 2 ? BODY_SIT1 : BODY_SIT2) : (f % 4 < 2 ? BODY_SIT1 : BODY_SIT2), caught ? "focus" : "sneaky", sx, cy, 2.0);
       } else {
         drawChar(ctx, av, typeF % 2 ? BODY_SIT1 : BODY_SIT2, night ? "tired" : "focus", sx, cy, 2.0);
       }
@@ -1166,6 +1185,7 @@ function officeHigh(ctx, av, f, W, H, night, t) {
         spDecorRight(ctx, myDecor.right, deskX, fy, f, lampOn);
         spDecorFloor(ctx, myDecor.floor, deskX, fy, f);
         if (myRank && myRank.plate) spNamePlate(ctx, deskX, fy, myRank.plate);
+        if (slack) spSitePage(ctx, slackSkin, deskX + 8, fy - 41, 16, 9, f);   // màn hình bàn mình = trang đang lướt
       }
       if (idx !== PLAYER && friendOf(idx) && occupied.includes(sx)) {   // tên bạn bè trên đầu
         const nm = String(friendOf(idx).name || "").slice(0, 9);
@@ -1309,6 +1329,17 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     occupied.forEach((sx, i) => { if (f % 2 === i % 2) ctx.fillText("!?", sx + 10, 12); });
   }
 
+  if (slack) {                                                      // khung PHÓNG TO màn hình mình, ngay trên bàn
+    const pdx = ((W * SLOTS[PLAYER]) | 0) + 28;
+    const py0 = 3, ph = Math.max(18, Math.min(40, fy - 47 - py0)), pw = Math.round(ph * 1.8);
+    const px0 = Math.max(2, Math.min(W - pw - 2, pdx - 6));
+    for (let d = py0 + ph + 2; d < fy - 44; d += 2) if (((d >> 1) + f) % 2 === 0) px(ctx, pdx + 16, d, 1, 1, "#C9A0E8");
+    spBrowser(ctx, px0, py0, pw, ph, slackSkin, caught ? "bao-cao-Q4.xlsx" : (globalThis.SLACK_SITE || slackSkin + ".com"), f);
+    if (!caught && ["tiktok", "youtube", "insta"].includes(slackSkin) && f % 12 < 4) {   // thả tim
+      const hx = ((W * SLOTS[PLAYER]) | 0) + 2, hy = cy - 6 - (f % 4) * 2;
+      px(ctx, hx, hy, 2, 2, "#E0588A"); px(ctx, hx + 3, hy, 2, 2, "#E0588A"); px(ctx, hx, hy + 2, 5, 2, "#E0588A"); px(ctx, hx + 1, hy + 4, 3, 1, "#E0588A");
+    }
+  }
   // --- lớp trước: cửa mở + sếp ---
   if (walker && Math.abs(walker.x - doorX) < 30) {                  // cửa hé mở
     px(ctx, W - 27, fy - 37, 18, 37, "#23262F");
@@ -1355,6 +1386,8 @@ function officeHigh(ctx, av, f, W, H, night, t) {
 }
 function sceneWork(ctx, av, f, t, W, H) { officeHigh(ctx, av, f, W, H, false, t); }
 function sceneOT(ctx, av, f, t, W, H) { officeHigh(ctx, av, f, W, H, true, t); }
+// lướt mạng trong giờ = vẫn ngồi ở văn phòng, chỉ là màn hình đang mở trang giải trí
+function sceneSlack(ctx, av, f, t, W, H) { officeHigh(ctx, av, f, W, H, false, t, "slack"); }
 
 /* ================= HỌP — phòng họp bàn dài ================= */
 // PHÒNG HỌP tông xanh (vibe ảnh mẫu người dùng gửi 11/2026): cửa sổ lớn hắt nắng xiên, màn hình to phát sáng
@@ -1702,71 +1735,15 @@ function spSitePage(ctx, skin, x, y, w, h, f) {
     for (let i = 0; i < 4; i++) { const ly = 24 + i * 4 - off; if (ly > 6 && ly < h - 1) R(3, ly, w - 10 - (i % 2) * 8, 1, i % 2 ? "#B0B0B0" : "#404040"); }
   }
 }
-function sceneChill(ctx, av, f, W, H) {
-  const fy = H - 10, cy = fy - 48, wide = W > 560;
-  px(ctx, 0, 0, W, H, "#2E2540");
-  px(ctx, 0, 6, W, 1, "#1E1826");                           // dây đèn
-  const bulbs = ["#E0588A", "#F2C14E", "#4EC9A8", "#4F6BD8"];
-  for (let x = 8, k = 0; x < W; x += 15, k++)
-    px(ctx, x, 7, 3, 4, (k + f) % 4 === 0 ? "#FFF3D6" : bulbs[k % 4]);
-  px(ctx, (W * 0.28) | 0, 15, 42, 15, "#1E1826");           // biển neon CHILL
-  px(ctx, (W * 0.28 + 4) | 0, 19, 34, 7, f % 2 ? "#E0588A" : "#B04468");
-  groundBand(ctx, W, H, "#35284A", "#2D2240", "#453358", "#E0588A");
-  // sofa trái
-  const sx = (W * 0.10) | 0;
-  px(ctx, sx, fy - 26, 8, 21, "#2C6A5E"); px(ctx, sx + 50, fy - 26, 8, 21, "#2C6A5E");
-  px(ctx, sx + 5, fy - 29, 48, 13, "#3E8E7E"); px(ctx, sx + 5, fy - 16, 48, 11, "#2C6A5E");
-  px(ctx, sx + 10, fy - 25, 13, 8, "#F2C14E");              // gối
-  const vx = (W * 0.76) | 0;                                 // máy bán nước
-  spVending(ctx, vx, fy, "#4F6BD8");
-  dither(ctx, vx - 5, fy - 38, 36, 30, "#AFC6FF", 2);
-  if (wide) {
-    spArcade(ctx, (W * 0.865) | 0, fy, f);
-    drawChar(ctx, STAFF[0], BODY_TYPE1, "happy", ((W * 0.865) | 0) - 26, cy, 2.0);
-    spBeanbag(ctx, (W * 0.27) | 0, fy, "#E0A23C", "#B87E24");
-    spFloorLamp(ctx, (W * 0.035) | 0, fy, true);
-    spFrame(ctx, (W * 0.2) | 0, 16, "#4F6BD8", "#3E8E7E"); spFrame(ctx, (W * 0.66) | 0, 16, "#F2C14E", "#C8584E");
-    spPalm(ctx, (W * 0.95) | 0, fy);
-  }
-  if ((W * 0.64) | 0 > sx + 70) spFicus(ctx, (W * 0.64) | 0, fy);
-
-  // MÌNH: ngồi ghế gaming bên bàn café, gõ laptop. Màn hình phóng to phía trên = trang đang lướt
-  const cx = (W * (wide ? 0.4 : 0.36)) | 0, tx = cx + 28;
-  const pk = f % 64, boss = pk < 14;                        // ~18s một lần: sếp thò vào 4 giây
-  const slide = boss ? (pk < 3 ? pk / 3 : pk > 10 ? (14 - pk) / 4 : 1) : 0;
-  const caught = boss && slide === 1;
-  spSeatChair(ctx, cx, fy, ["#4A2E5E", "#E0588A"]);
-  drawChar(ctx, av, caught ? BODY_SIT1 : (f % 4 < 2 ? BODY_SIT1 : BODY_SIT2), caught ? "focus" : "sneaky", cx, cy, 2.0);
-  px(ctx, tx, fy - 26, 30, 3, "#C98B52"); px(ctx, tx, fy - 26, 30, 1, "#E0B070");   // bàn café tròn
-  px(ctx, tx + 13, fy - 23, 4, 20, "#8F5E31"); px(ctx, tx + 7, fy - 3, 16, 3, "#8F5E31");
-  const skin = caught ? "excel" : siteSkin(globalThis.SLACK_SITE || (globalThis.SLACK_DEMO ? SITE_DEMO[Math.floor(f / 22) % SITE_DEMO.length] : ""));
-  spSil(ctx, tx + 4, fy - 38, [[0, 0, 15, 10, "#2A2F44"], [-2, 10, 19, 2, "#8A8FA0"]], "#14121F");   // laptop
-  spSitePage(ctx, skin, tx + 5, fy - 37, 13, 8, f);                                                // màn nhỏ cùng màu trang
-  spSil(ctx, tx + 22, fy - 33, [[0, 0, 5, 7, "#F5D4A8"]], "#5C4332");                               // ly trà sữa
-  px(ctx, tx + 23, fy - 29, 3, 2, "#5C4332"); px(ctx, tx + 24, fy - 37, 1, 4, "#E0588A");
-  // khung PHÓNG TO màn hình: cửa sổ trình duyệt pixel + thanh địa chỉ, đặt BÊN PHẢI bàn (không che đầu nhân vật)
-  const py0 = 4, ph = Math.max(22, Math.min(46, fy - 14 - py0)), pw = Math.round(ph * 1.8);
-  const px0 = Math.max(2, Math.min(W - pw - 2, tx + 36));
-  for (let d = tx + 20; d < px0 - 1; d += 2) if (((d >> 1) + f) % 2 === 0) px(ctx, d, fy - 33, 1, 1, "#C9A0E8");   // đường chấm nối sang laptop
-  spSil(ctx, px0, py0, [[0, 0, pw, ph, "#D8D4E8"]], "#14121F");
-  px(ctx, px0, py0, pw, 5, "#B8B2CC");
-  px(ctx, px0 + 2, py0 + 2, 1, 1, "#E0303A"); px(ctx, px0 + 4, py0 + 2, 1, 1, "#F2C14E"); px(ctx, px0 + 6, py0 + 2, 1, 1, "#3E8E5E");
-  px(ctx, px0 + 9, py0 + 1, pw - 11, 3, "#F5F3FA");
+// khung PHÓNG TO màn hình: cửa sổ trình duyệt pixel (3 nút, thanh địa chỉ ghi tên miền) + nội dung trang
+function spBrowser(ctx, x, y, w, h, skin, title, f) {
+  spSil(ctx, x, y, [[0, 0, w, h, "#D8D4E8"]], "#14121F");
+  px(ctx, x, y, w, 5, "#B8B2CC");
+  px(ctx, x + 2, y + 2, 1, 1, "#E0303A"); px(ctx, x + 4, y + 2, 1, 1, "#F2C14E"); px(ctx, x + 6, y + 2, 1, 1, "#3E8E5E");
+  px(ctx, x + 9, y + 1, w - 11, 3, "#F5F3FA");
   ctx.fillStyle = "#3A3458"; ctx.font = "5px monospace";
-  ctx.fillText(caught ? "bao-cao-Q4.xlsx" : (globalThis.SLACK_SITE || skin + ".com").slice(0, 22), px0 + 10, py0 + 4);
-  spSitePage(ctx, skin, px0 + 1, py0 + 5, pw - 2, ph - 6, f);
-  if (!caught && (skin === "tiktok" || skin === "youtube" || skin === "insta") && f % 12 < 4) {   // thả tim / cười
-    const hy = cy - 4 - (f % 4) * 2;
-    px(ctx, cx + 24, hy, 2, 2, "#E0588A"); px(ctx, cx + 27, hy, 2, 2, "#E0588A"); px(ctx, cx + 24, hy + 2, 5, 2, "#E0588A"); px(ctx, cx + 25, hy + 4, 3, 1, "#E0588A");
-  }
-  if (boss) {                                                // SẾP thò vào từ trái — mình alt-tab sang Excel
-    const bxp = Math.round(-40 + 46 * slide);
-    drawChar(ctx, BOSS, BODY_STAND, "sneaky", bxp, cy, 2.0);
-    if (caught) {
-      ctx.fillStyle = "#E0303A"; ctx.font = "bold 10px monospace"; ctx.fillText("?!", bxp + 30, cy + 4);
-      ctx.fillStyle = "#F2C14E"; ctx.font = "bold 9px monospace"; ctx.fillText("!", cx + 14, cy - 2);
-    }
-  }
+  ctx.fillText(String(title).slice(0, Math.max(6, ((w - 12) / 3) | 0)), x + 10, y + 4);
+  spSitePage(ctx, skin, x + 1, y + 5, w - 2, h - 6, f);
 }
 
 /* ================= NGÀY LƯƠNG — sân khấu ăn mừng ================= */
@@ -1920,7 +1897,7 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
     case "overtime": sceneOT(ctx, av, f, t, W, H); break;
     case "meeting":  sceneMeet(ctx, av, f, W, H); break;
     case "break":    sceneBreakRoom(ctx, av, f, W, H); break;
-    case "slacking": sceneChill(ctx, av, f, W, H); break;
+    case "slacking": sceneSlack(ctx, av, f, t, W, H); break;
     case "salary":   sceneSalaryDay(ctx, av, f, t, W, H); break;
     case "home":     sceneStreet(ctx, av, t, f, W, H); break;
     case "off":

@@ -218,7 +218,7 @@ function placeSpeech(t) {
 // SỔ SƯU TẦM: mỗi lần một sự kiện văn phòng BẮT ĐẦU thì ghi nhận (chỉ ở trạng thái thật, không tính XEM THỬ)
 let lastEvKey = "";
 function trackEvent(state, t) {
-  if (demoState || !cfg || (state !== "working" && state !== "overtime") || globalThis.FORCE_EVENT) return;
+  if (demoState || !cfg || (state !== "working" && state !== "overtime" && state !== "slacking") || globalThis.FORCE_EVENT) return;   // lướt mạng cũng ở văn phòng
   const ev = officeEvent(t, state === "overtime");
   const cycle = Math.floor(t / 330000);
   const type = ev ? (ev.type === 20 && cycle % 2 === 1 ? 21 : ev.type) : -1;     // 21 = capybara
