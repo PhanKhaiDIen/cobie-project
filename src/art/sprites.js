@@ -213,8 +213,15 @@ const MOOD_IDX = { focus: 0, happy: 1, tired: 2, sneaky: 3 };
 
 function drawChar(ctx, av, body, mood, x, y, px) {
   const frame = FRAME_OF.get(body) ?? 0;
-  // sprite cũ 12 rộng × px  ≈  sprite v4 24 rộng × (px·0.5) → cùng kích thước trên màn hình
-  const ok = typeof drawCharSprite === "function" &&
-             drawCharSprite(ctx, frame, MOOD_IDX[mood] ?? 0, av, x, y, px * 0.5);
+  let ok = false;
+  if (typeof drawCharSprite === "function") {
+    if (ctx.__real) {
+      // cảnh vẽ qua scaledCtx (toạ độ logic ×1.5): hộp logic 32×48 = thân 48×72 vẽ 1:1
+      ok = drawCharSprite(ctx.__real, frame, MOOD_IDX[mood] ?? 0, av, ctx.__X(x), ctx.__Y(y), 1);
+    } else {
+      // sprite cũ 12 rộng × px ≈ thân 48 × (px/4)
+      ok = drawCharSprite(ctx, frame, MOOD_IDX[mood] ?? 0, av, x, y, px / 4);
+    }
+  }
   if (!ok) drawCharLegacy(ctx, av, body, mood, x, y, px);
 }

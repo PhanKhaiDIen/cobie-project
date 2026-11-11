@@ -1,4 +1,4 @@
-// Màn TẠO NHÂN VẬT — chia TAB vì nhiều lựa chọn (20 tóc, 20 phụ kiện...).
+// Màn TẠO NHÂN VẬT — v8: giới tính + màu da/tóc/áo (nhân vật vẽ sẵn) và tab thông tin.
 // Panel trạng thái + dải cảnh nằm chung trong bar.html.
 const $ = (s) => document.querySelector(s);
 
@@ -13,16 +13,23 @@ async function load() {
 function showCreator() {
   if (rafId) cancelAnimationFrame(rafId);
 
-  const av = { gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false, outfit: 1, acc: -1,
-             ...(cfg.avatar || {}) };
+  // normalizeAv (charsheet.js) điền mặc định; field cũ (hair/top/acc...) giữ nguyên cho tương thích
+  const av = normalizeAv({ gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false,
+                           outfit: 1, acc: -1, ...(cfg.avatar || {}) });
   const cv = $("#previewCv");
   const ctx = cv.getContext("2d");
   ctx.imageSmoothingEnabled = false;
+  // hiển thị theo bội số nguyên pixel thiết bị → preview luôn sắc nét
+  const dpr = window.devicePixelRatio || 1;
+  const pz = Math.max(3, Math.floor(3 * dpr));
+  cv.style.width = (cv.width * pz / dpr) + "px";
+  cv.style.height = (cv.height * pz / dpr) + "px";
 
   const renderPreview = (t = 0) => {
     ctx.clearRect(0, 0, cv.width, cv.height);
     const f = Math.floor(t / 400) % 2;
-    drawChar(ctx, av, f ? BODY_STAND : BODY_WALK1, "happy", 6, 5, 4 / 1.0);
+    // thân 48×72 vẽ 1:1 (px 4 → scale 1), khung sheet dư 8px mỗi bên
+    drawChar(ctx, av, f ? BODY_STAND : BODY_WALK1, "happy", 8, 2, 4);
   };
   const previewLoop = (t) => {
     renderPreview(t);
@@ -49,35 +56,33 @@ function showCreator() {
       el.appendChild(b);
     });
   };
-  const makeChips = (el, names, key, offset = 0) => {
-    el.innerHTML = "";
-    names.forEach((n, i) => {
-      const idx = i + offset;
-      const b = document.createElement("button");
-      b.className = "chip" + (av[key] === idx ? " on" : "");
-      b.textContent = n;
-      b.onclick = () => {
-        av[key] = idx;
-        if (key === "acc") av.glasses = (idx === 0);   // tương thích cũ
-        makeChips(el, names, key, offset);
-      };
-      el.appendChild(b);
-    });
+  // Một key có thể có NHIỀU nhóm chip (vd top = ÁO NGẮN + ÁO DÀI):
+  // bấm ở nhóm nào cũng render lại mọi nhóm cùng key để bỏ chọn nhóm kia.
+  const chipGroups = {};   // key -> [renderFn]
+  const makeChips = (el, items, key) => {
+    const render = () => {
+      el.innerHTML = "";
+      items.forEach(([idx, name]) => {
+        const b = document.createElement("button");
+        b.className = "chip" + (av[key] === idx ? " on" : "");
+        b.textContent = name;
+        b.onclick = () => {
+          av[key] = idx;
+          if (key === "acc") av.glasses = (idx === 0);   // tương thích cũ
+          (chipGroups[key] || []).forEach((f) => f());
+        };
+        el.appendChild(b);
+      });
+    };
+    (chipGroups[key] = chipGroups[key] || []).push(render);
+    render();
   };
 
   const GENDERS = ["Nam", "Nữ"];
-  const OUTFITS = ["Áo thun", "Sơ mi", "Vest", "Hoodie", "Len cổ lọ", "Đầm"];
-  const ACCS = ["Không", "Kính vuông", "Kính tròn", "Kính râm", "Kính mắt mèo", "Tai nghe", "AirPods",
-                "Khăn đỏ", "Khăn len", "Nơ bướm", "Thẻ nhân viên", "Beret", "Mũ len", "Băng đô",
-                "Nơ cài tóc", "Hoa cài", "Khuyên tai", "Vòng ngọc trai", "Râu quai nón", "Ria mép", "Tàn nhang"];
-
-  makeChips($("#genderSt"), GENDERS, "gender");
+  makeChips($("#genderSt"), GENDERS.map((n, i) => [i, n]), "gender");
   makeSwatches($("#skinSw"), SKINS, "skin");
   makeSwatches($("#hairSw"), HAIR_COLORS, "hairColor");
   makeSwatches($("#shirtSw"), SHIRTS, "shirt");
-  makeChips($("#hairSt"), HAIR_STYLES, "hair");
-  makeChips($("#outfitSt"), OUTFITS, "outfit");
-  makeChips($("#accSt"), ACCS, "acc", -1);        // "Không" = -1
 
   if (cfg.name) $("#nameInput").value = cfg.name;
   if (cfg.workStart) $("#startInput").value = cfg.workStart;

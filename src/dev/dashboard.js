@@ -28,7 +28,7 @@ const EVENTS = [
   ["🐈", "Mèo văn phòng", 16000],
 ];
 
-let av = { gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 6, outfit: 2, acc: -1 };
+let av = { gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 0, jacketColor: 0, acc: -1 };
 let night = false;
 let playing = true;
 let speed = 1;
@@ -90,10 +90,29 @@ $("#hourReal").onclick = () => {
 
 /* ---- vòng lặp render ---- */
 function fitCanvas() {
-  const w = Math.max(320, Math.floor(cv.clientWidth / 2));
-  if (cv.width !== w || cv.height !== 64) { cv.width = w; cv.height = 64; ctx.imageSmoothingEnabled = false; }
+  // pixel chuẩn: bội số nguyên của pixel thiết bị (giống bar.js)
+  const wrap = cv.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const r = wrap.getBoundingClientRect();
+  const devW = Math.max(480, Math.round(r.width * dpr));
+  const devH = Math.max(96, Math.round(r.height * dpr));
+  const zoom = Math.max(1, Math.floor(devH / 96));   // canvas ≥ 96 = 64 logic × 1.5 (v8)
+  const w = Math.floor(devW / zoom);
+  const h = Math.floor(devH / zoom);
+  if (cv.width !== w || cv.height !== h) {
+    cv.width = w; cv.height = h;
+    ctx.imageSmoothingEnabled = false;
+  }
+  cv.style.width = (w * zoom / dpr) + "px";
+  cv.style.height = (h * zoom / dpr) + "px";
 }
+let lastFrame = 0;
+const FRAME_MS = 33;              // cap ~30fps như bar.js
 function loop(ts) {
+  requestAnimationFrame(loop);
+  if (document.hidden) return;
+  if (ts - lastFrame < FRAME_MS) return;
+  lastFrame = ts;
   fitCanvas();
   const dt = lastTs ? ts - lastTs : 0;
   lastTs = ts;
@@ -110,7 +129,6 @@ function loop(ts) {
     $("#kVal").textContent = "—";
   }
   renderStrip(ctx, av, night ? "overtime" : "working", ts, cv.width, cv.height);
-  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 

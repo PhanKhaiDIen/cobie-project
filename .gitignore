@@ -1,0 +1,9 @@
+# agent-sprite-forge: sổ chi phí / log chạy cục bộ
+.forge/
+# sản phẩm trung gian + bản nháp sinh ảnh (tạo lại được)
+design/forge/build/
+design/forge/master/*-gen1/
+design/forge/poses/_old-*/
+design/forge/poses/*-contact.png
+# ảnh mẫu style là ảnh stock có watermark — không đưa vào repo
+design/forge/refs/
