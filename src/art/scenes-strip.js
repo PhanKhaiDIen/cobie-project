@@ -168,7 +168,7 @@ function skyReal(ctx, W, y0, y1, f) {
    6 đi vệ sinh (ra cửa rồi quay lại) — ban đêm chỉ còn sự kiện ngoài trời. */
 const BOSS = { model: "boss", gender: 0, skin: 1, hair: 9, wear: 7, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 1, jacketColor: 0, acc: 18 };    // sếp quiff + gile sơ mi (v9)
 const COURIER = { gender: 1, skin: 1, hair: 4, wear: 7, hairColor: 2, shirt: 7, top: 2, bottom: 2, jacket: -1, jacketColor: 0, acc: 9 }; // chị văn thư búi cao + cardigan (v9)
-const CLEANER = { gender: 1, skin: 2, hair: 5, wear: 3, hairColor: 7, shirt: 0, top: 0, bottom: 3, jacket: -1, jacketColor: 0, acc: 12 }; // cô lao công pixie + hoodie (v9)
+const CLEANER = { model: "cleaner", gender: 1, skin: 2, hair: 5, wear: 3, hairColor: 7, shirt: 0, top: 0, bottom: 3, jacket: -1, jacketColor: 0, acc: 12 }; // cô lao công pixie + hoodie (v9)
 const SHIPPER = { gender: 0, skin: 1, hair: 1, wear: 3, hairColor: 4, shirt: 3, top: 8, bottom: 5, jacket: -1, jacketColor: 0, acc: 20 }; // shipper đầu đinh + hoodie vàng (v9)
 const ITGUY   = { gender: 0, skin: 0, hair: 3, wear: 2, hairColor: 1, shirt: 1, top: 1, bottom: 1, jacket: -1, jacketColor: 0, acc: 0 };  // anh IT xoăn ngắn + polo (v9)
 
@@ -495,9 +495,13 @@ function officeHigh(ctx, av, f, W, H, night, t) {
       else if (k < 0.55) walker = { who: BOSS, x: leftX, stand: true };
       else walker = { who: BOSS, x: lerp(leftX, doorX, (k - 0.55) / 0.45) };
     } else if (evIn.type === 15) {                                  // lao công đẩy xe
-      if (k < 0.45) walker = { who: CLEANER, x: lerp(doorX, leftX, k / 0.45), cart: true };
-      else if (k < 0.55) walker = { who: CLEANER, x: leftX, cart: true, stand: true };
-      else walker = { who: CLEANER, x: lerp(leftX, doorX, (k - 0.55) / 0.45), cart: true };
+      // cô lao công đi lối TRƯỚC (thấy rõ), dừng LAU ở 2 chỗ rồi quay ra
+      const m1 = ((W * SLOTS[2]) | 0) + 46, m2 = ((W * SLOTS[0]) | 0) + 46, C = { who: CLEANER, cart: true, front: true };
+      if (k < 0.2) walker = { ...C, x: lerp(doorX, m1, k / 0.2) };
+      else if (k < 0.38) walker = { ...C, x: m1, stand: true };
+      else if (k < 0.52) walker = { ...C, x: lerp(m1, m2, (k - 0.38) / 0.14) };
+      else if (k < 0.72) walker = { ...C, x: m2, stand: true };
+      else walker = { ...C, x: lerp(m2, doorX, (k - 0.72) / 0.28) };
     } else if (evIn.type === 17) {                                  // shipper trà sữa
       const midX = (W * 0.44) | 0;
       if (k < 0.3) walker = { who: SHIPPER, x: lerp(doorX, midX, k / 0.3), box: true };
@@ -518,6 +522,7 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     let wPose, wMood = "focus";
     if (walker.fix) wPose = Math.floor(t / 200) % 2 ? BODY_TYPE1 : BODY_TYPE2;        // tay sửa liên tục
     else if (walker.cheer) { wPose = Math.floor(t / 250) % 2 ? BODY_DANCE1 : BODY_DANCE2; wMood = "happy"; }
+    else if (walker.stand && walker.cart) wPose = Math.floor(t / 320) % 2 ? BODY_ACT1 : BODY_ACT2;  // lao công dừng lại LAU
     else if (walker.stand) wPose = BODY_STAND;
     else wPose = walkSide(t);                                       // đi NGANG, chu kỳ 4 khung
     // hướng đi suy từ vị trí frame trước (khung nghiêng nhìn PHẢI → đi trái thì lật);
@@ -526,7 +531,7 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     if (lastX != null && walker.x !== lastX) WALK_LEFT.set(walker.who, walker.x < lastX);
     WALK_LAST_X.set(walker.who, walker.x);
     const goLeft = WALK_LEFT.has(walker.who) ? WALK_LEFT.get(walker.who) : true;
-    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy, 2.0, WALK_SIDE.includes(wPose) ? goLeft : false);
+    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy, 2.0, WALK_SIDE.includes(wPose) || wPose === BODY_ACT1 || wPose === BODY_ACT2 ? goLeft : false);
     if (walker.papers) {                                            // chồng tài liệu
       px(ctx, walker.x + 9, cy + 26, 13, 7, "#E8EDF2");
       px(ctx, walker.x + 9, cy + 26, 13, 1, "#C9C4D4");
@@ -545,6 +550,10 @@ function officeHigh(ctx, av, f, W, H, night, t) {
       px(ctx, walker.x + 36, fy - 30, 2, 16, "#8F5E31");            // cán chổi
       px(ctx, walker.x + 34, fy - 32, 6, 3, "#C9C4D4");
       px(ctx, walker.x + 25, fy - 6, 4, 3, "#1E1826"); px(ctx, walker.x + 35, fy - 6, 4, 3, "#1E1826");
+    }
+    if (walker.cart && walker.stand) {                              // sàn vừa lau: vệt nước lấp lánh
+      const sp = Math.floor(t / 160) % 4;
+      for (let i = 0; i < 4; i++) px(ctx, walker.x - 14 + i * 7, fy + 2 + (i % 2) * 3, i === sp ? 4 : 2, 1, i === sp ? "#FFFFFF" : "#9ED4E8");
     }
   };
   if (walker && !walker.front) drawWalkerNow();                     // đi sau dãy bàn

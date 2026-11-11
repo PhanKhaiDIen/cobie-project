@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "provider": "gemini",
+  "kind": "image",
+  "route": "rest",
+  "apiBase": "https://generativelanguage.googleapis.com/v1beta",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent",
+  "requestedModel": "gemini-3.1-flash-image",
+  "options": {
+    "model": "gemini-3.1-flash-image",
+    "generationConfig": {
+      "responseModalities": [
+        "IMAGE"
+      ],
+      "imageConfig": {
+        "aspectRatio": "1:1",
+        "imageSize": "1K"
+      }
+    }
+  },
+  "promptSha256": "b3cf96a51ddc768de4da774f8c195220a5e10b986484dad7f37fb8003e4e0d0f",
+  "references": [
+    {
+      "path": "C:\\Users\\dien.phan\\Downloads\\dong-nghiep-ao-pixel\\design\\forge\\poses\\male-01-walk1\\takes\\take-01\\generated.png",
+      "sha256": "4bbf6453df01b419ce5847160920c13e1a863bc361c96ea26ba3fb1c28a21550",
+      "size": [
+        1254,
+        1254
+      ],
+      "mime": "image/png",
+      "bytes": 1251776
+    },
+    {
+      "path": "C:\\Users\\dien.phan\\Downloads\\dong-nghiep-ao-pixel\\design\\forge\\wardrobe\\outfit\\male-o06-00-stand\\takes\\take-01\\generated.png",
+      "sha256": "36bf18e264332e55eb2102858521834f78fe554f40e59f85b0a63652fab8996a",
+      "size": [
+        1254,
+        1254
+      ],
+      "mime": "image/png",
+      "bytes": 1228741
+    }
+  ],
+  "lastFrame": null,
+  "keyEnv": "GOOGLE_API_KEY or GEMINI_API_KEY",
+  "paidRequests": 1,
+  "automaticPostRetries": 0,
+  "outDir": "C:\\Users\\dien.phan\\Downloads\\dong-nghiep-ao-pixel\\design\\forge\\wardrobe\\outfit\\.male-o06-01-walk1.stage-039fd87c\\takes\\take-01",
+  "execution": "execute",
+  "capability": {
+    "verifiedAt": "2026-10-06",
+    "docs": [
+      "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image"
+    ],
+    "async": false
+  },
+  "pricing": {
+    "unit": "output_image",
+    "quantity": 1,
+    "qualifiers": {
+      "resolution": "1K"
+    },
+    "inputs": null,
+    "note": "thinking and text tokens are not included; input image tokens are not included"
+  },
+  "fingerprint": "3574c32a1bfb5fb8b590c88e0d09dcf8b86e260d18ee6ec0ca9f40381e4c3f94",
+  "estimate": {
+    "usd": 0.067,
+    "currency": "USD",
+    "basis": "1 output_image x 0.067 = 0.067 USD list price (verified 2026-10-06); excludes tax and rejected attempts; thinking and text tokens are not included; input image tokens are not included",
+    "pricesVersion": "2026-10-06",
+    "items": [
+      {
+        "unit": "output_image",
+        "quantity": 1,
+        "usdEach": 0.067,
+        "usd": 0.067,
+        "source": "https://ai.google.dev/gemini-api/docs/pricing",
+        "verifiedAt": "2026-10-06",
+        "resolution": "1K"
+      }
+    ]
+  },
+  "consent": {
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-image",
+    "calls": 1,
+    "estimateUsd": 0.067,
+    "apiHost": "generativelanguage.googleapis.com"
+  },
+  "status": "failed",
+  "clientRequestId": "c1c35712a6514764a3bcd81bef5927cb",
+  "receipt": {
+    "startedAt": "2026-11-11T09:17:17.244Z",
+    "submittedAt": "2026-11-11T09:17:17.289Z",
+    "completedAt": "2026-11-11T09:17:18.453Z",
+    "wallMs": 1210,
+    "providerMs": 1157,
+    "attempt": 1,
+    "purpose": "route_media image",
+    "toolVersion": "generate_media/0.5.0",
+    "outcomeCode": "auth"
+  },
+  "ledger": {
+    "projectDir": "C:\\Users\\dien.phan\\Downloads\\dong-nghiep-ao-pixel",
+    "reservationId": "badb52398f4a47b0b008cc659c1fcc8a",
+    "status": "failed"
+  },
+  "error": {
+    "httpStatus": 400,
+    "code": "API_KEY_INVALID",
+    "type": "INVALID_ARGUMENT",
+    "message": "API key not valid. Please pass a valid API key."
+  },
+  "errorType": "MediaError"
+}

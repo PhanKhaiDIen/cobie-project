@@ -26,7 +26,7 @@ bs = SourceFileLoader("bs", str(ROOT / "build-sheet.py")).load_module()
 FW, FH = bs.FW, bs.FH
 # 10 tư thế gốc (bắt buộc) + 2 dáng ĐI NGANG nhìn nghiêng phải (tuỳ chọn — thiếu thì runtime
 # lùi về dáng đi thẳng 1/2). Tư thế ≥ 8 dùng đầu nghiêng.
-POSES = bs.POSES + ["10-walks1", "11-walks2"]
+POSES = bs.POSES + ["10-walks1", "11-walks2", "12-walkp"]   # 12 = nhịp chuyển chân (dùng cho cả 2 nửa chu kỳ)
 CORE = len(bs.POSES)
 N_OUTFIT, N_HAIR = 8, 10
 GBASE = {"male": {1: 214.5, 2: 76.8, 3: 254.0}, "female": {1: 219.7, 2: 66.3, 3: 219.2}}

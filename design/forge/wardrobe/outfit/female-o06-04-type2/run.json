@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T09:28:48.176Z",
+  "name": "female-04-type2",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "194422d46116462547731ceaaa34d19457031a4b9540bd4e6d9bef67102f841d",
+    "bytes": 2545
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "aaad6f4ac40c68e9158f673cd642178a599a71a25abbdf6a78594471887e48b0",
+    "bytes": 1898
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/female-04-type2/takes/take-01/generated.png",
+      "sha256": "216cd67171dcc91bcda6e9f83a3ae991f9ffdb8c40c742280b91ee49ecb9c11a",
+      "bytes": 1263317
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../female-o06-00-stand/takes/take-01/generated.png",
+      "sha256": "f7af222f05cf82fac592f2363874c4582e2442c6b13a213a6b7e10433c2aeecb",
+      "bytes": 1247703
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 44.718,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "1a9c47fbe1af0c03a7aab0245d4a55e2f86285505c13f8b3967e9d42e735fc66",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "1a9c47fbe1af0c03a7aab0245d4a55e2f86285505c13f8b3967e9d42e735fc66",
+        "bytes": 1240081,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/female-04-type2/takes/take-01/generated.png",
+      "sha256": "216cd67171dcc91bcda6e9f83a3ae991f9ffdb8c40c742280b91ee49ecb9c11a",
+      "bytes": 1263317
+    },
+    "change": "only her clothes change to a Vietnamese ao dai: long tunic with high collar and long sleeves in bright medium green with darker green shading, white wide trousers underneath, white flat shoes; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../female-o06-00-stand/takes/take-01/generated.png",
+        "sha256": "f7af222f05cf82fac592f2363874c4582e2442c6b13a213a6b7e10433c2aeecb",
+        "bytes": 1247703
+      }
+    ],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 35 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}

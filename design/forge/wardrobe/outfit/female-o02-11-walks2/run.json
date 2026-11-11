@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T09:02:11.026Z",
+  "name": "female-11-walks2",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "7640308c70e1b7040264c6d48ada58e264d32254295fda8f97306ad7191d6676",
+    "bytes": 2511
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "f26da450a298a3626c048aa579d499418f6731e9f20a450026ab3101133f9453",
+    "bytes": 2009
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/female-11-walks2/takes/take-01/generated.png",
+      "sha256": "d0c413c8c519a6e76db2480a7e64d8d2136b5b03c2ac40033eb3e58a1b12eb4d",
+      "bytes": 1273388
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../female-o02-00-stand/takes/take-01/generated.png",
+      "sha256": "2ea8de0793780a364da573fda6ac503806d7d44ac05449a7bbdf84bcc6a0a75f",
+      "bytes": 1250252
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 40.984,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "b0a9e189c8b66f03eb444bdf624af9015b8bf6093ec297102a32db34634b50d2",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "b0a9e189c8b66f03eb444bdf624af9015b8bf6093ec297102a32db34634b50d2",
+        "bytes": 1277708,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/female-11-walks2/takes/take-01/generated.png",
+      "sha256": "d0c413c8c519a6e76db2480a7e64d8d2136b5b03c2ac40033eb3e58a1b12eb4d",
+      "bytes": 1273388
+    },
+    "change": "only her clothes change to a long-sleeve knit sweater in bright medium green with darker green shading, a knee-length pleated dark grey skirt and black flat shoes; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../female-o02-00-stand/takes/take-01/generated.png",
+        "sha256": "2ea8de0793780a364da573fda6ac503806d7d44ac05449a7bbdf84bcc6a0a75f",
+        "bytes": 1250252
+      }
+    ],
+    "framing": "the top of the figure about 14 percent below the top edge, its lowest point about 11 percent above the bottom edge, its left-most point about 34 percent from the left edge and its right-most point about 34 percent from the right edge"
+  },
+  "warnings": []
+}

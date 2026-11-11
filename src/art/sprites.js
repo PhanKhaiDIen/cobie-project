@@ -213,6 +213,8 @@ const BODY_WALKS4 = [...BODY_WALK2];
 // SẾP la mắng (khung 14/15, nhìn sang phải — chỉ sheet sếp có; nhân vật thường = đứng)
 const BODY_SCOLD1 = [...BODY_STAND];
 const BODY_SCOLD2 = [...BODY_STAND];
+// cùng 2 khung đó với NPC model riêng khác = "hành động" (cô lao công: lau nhà)
+const BODY_ACT1 = BODY_SCOLD1, BODY_ACT2 = BODY_SCOLD2;
 const WALK_SIDE = [BODY_WALKS1, BODY_WALKS3, BODY_WALKS2, BODY_WALKS4];
 // khung đi ngang tại thời điểm t (ms): 4 nhịp × 125ms = cùng tốc độ bước với bản 2 khung × 250ms
 function walkSide(t) { return WALK_SIDE[Math.floor(t / 125) % 4]; }
