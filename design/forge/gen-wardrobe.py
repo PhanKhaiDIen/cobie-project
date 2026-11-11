@@ -15,7 +15,7 @@ ROOT = Path(__file__).parent
 PY = sys.executable
 MS = Path.home() / ".claude/skills/generate2dsprite/scripts/master_still.py"
 POSES = ["00-stand", "01-walk1", "02-walk2", "03-type1", "04-type2",
-         "05-phone", "06-coffee", "07-dance", "08-sit1", "09-sit2"]
+         "05-phone", "06-coffee", "07-dance", "08-sit1", "09-sit2", "10-walks1", "11-walks2"]
 
 HAIR = {
     "male": {

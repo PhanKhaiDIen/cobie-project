@@ -23,7 +23,11 @@ from scipy import ndimage
 ROOT = Path(__file__).parent
 REPO = ROOT.parent.parent
 bs = SourceFileLoader("bs", str(ROOT / "build-sheet.py")).load_module()
-POSES, FW, FH = bs.POSES, bs.FW, bs.FH
+FW, FH = bs.FW, bs.FH
+# 10 tư thế gốc (bắt buộc) + 2 dáng ĐI NGANG nhìn nghiêng phải (tuỳ chọn — thiếu thì runtime
+# lùi về dáng đi thẳng 1/2). Tư thế ≥ 8 dùng đầu nghiêng.
+POSES = bs.POSES + ["10-walks1", "11-walks2"]
+CORE = len(bs.POSES)
 N_OUTFIT, N_HAIR = 8, 10
 GBASE = {"male": {1: 214.5, 2: 76.8, 3: 254.0}, "female": {1: 219.7, 2: 66.3, 3: 219.2}}
 BASE_V = 160
@@ -63,7 +67,8 @@ def greenish(c):
 class Gender:
     def __init__(self, who):
         self.who = who
-        base = [bs.load_fg(gen(ROOT / "poses" / f"{who}-{p}")) for p in POSES]
+        base = [bs.load_fg(gen(ROOT / "poses" / f"{who}-{p}")) if gen(ROOT / "poses" / f"{who}-{p}").exists()
+                else None for p in POSES]
         x0, y0, x1, y1 = bs.bbox(base[0][1])
         self.k = bs.BODY_H / (y1 - y0)
         self.band_center = int((y1 - y0) * 0.12)   # đỉnh đầu: tâm ngang không dính tay giơ
@@ -137,9 +142,10 @@ def main():
         G = Gender(who)
         # ---- hình học đầu từ bộ gốc ----
         pal0 = G.pal_v8                      # chỉ số materials.json neo theo palette v8
-        base_frames = [G.frame(s, pal0) for s in G.base_src]
-        tops = [head_top(f) for f in base_frames]
-        front_top, side_top = tops[0], tops[8]
+        base_frames = [G.frame(s, pal0) if s is not None else None for s in G.base_src]
+        front_top, side_top = head_top(base_frames[0]), head_top(base_frames[8])
+        tops = [head_top(f) if f is not None else (side_top if i >= 8 else front_top)
+                for i, f in enumerate(base_frames)]
         chin_off = NECK[who]
         yy0, xx0 = np.mgrid[0:FH, 0:FW]
         headmask = [ndimage.binary_dilation((base_frames[i] >= 0) & (yy0 < tops[i] + chin_off[v]) & (np.abs(xx0 - CX) <= 18))
@@ -155,12 +161,16 @@ def main():
         brow = np.zeros((FH, FW * N_OUTFIT * len(POSES), 4), np.uint8)
         for o in range(N_OUTFIT):
             dirs = [ROOT / "poses" / f"{who}-{p}" if o == 0 else ROOT / "wardrobe/outfit" / f"{who}-o{o:02d}-{p}" for p in POSES]
-            if not all(gen(d).exists() for d in dirs):
+            if not all(gen(d).exists() for d in dirs[:CORE]):
                 print(f"  thiếu đồ {o}"); continue
-            srcs = G.base_src if o == 0 else [bs.load_fg(gen(d)) for d in dirs]
-            pal = pal0 if o == 0 else G.palette(srcs)
+            # ô đi ngang chỉ dựng khi có cả ảnh gốc (để căn) lẫn ảnh của bộ đồ
+            ok = [gen(d).exists() and G.base_src[pi] is not None for pi, d in enumerate(dirs)]
+            srcs = G.base_src if o == 0 else [bs.load_fg(gen(d)) if ok[pi] else None for pi, d in enumerate(dirs)]
+            pal = pal0 if o == 0 else G.palette([s for s in srcs if s is not None])
             items = []
             for pi, s in enumerate(srcs):
+                if s is None:
+                    items.append(None); continue
                 f = base_frames[pi] if o == 0 else G.frame(s, pal, G.base_src[pi])
                 col = to_rgb(pal, f)
                 alpha = f >= 0
@@ -194,9 +204,12 @@ def main():
             if o > 0:
                 # tông giữa = trung vị độ sáng áo (màu phổ biến nhất có thể là sợi len/bóng tối
                 # → mọi tông sáng hơn bị đẩy gần trắng, áo bạc màu)
-                cs = np.concatenate([c[a & (k == 3)] for c, a, k in items])
+                cs = np.concatenate([it[0][it[1] & (it[2] == 3)] for it in items if it])
                 base_l[3] = float(np.median(lum(cs)))
-            for pi, (col, alpha, code) in enumerate(items):
+            for pi, it in enumerate(items):
+                if it is None:
+                    continue
+                col, alpha, code = it
                 x = (o * len(POSES) + pi) * FW
                 brow[:, x:x + FW] = encode(col, alpha, code, base_l)
             base_l[3] = GBASE[who][3]

@@ -21,6 +21,8 @@ POSES=(
 "07-dance|front|straight front view|happy little dance: both arms raised up above the shoulders with open hands, one knee slightly bent, joyful expression"
 "08-sit1|right|side view (profile)|sitting on an invisible office chair in side profile: thighs horizontal, knees bent at a right angle, shins vertical, feet flat; back straight; both forearms reach forward toward the RIGHT at desk height as if typing on a keyboard"
 "09-sit2|right|side view (profile)|sitting on an invisible office chair in side profile, the next keystroke: thighs horizontal, knees bent at a right angle, shins vertical, feet flat; back straight; both forearms reach forward toward the RIGHT at desk height, the hands lifted a little higher than before as if typing"
+"10-walks1|right|side view (profile)|walking to the RIGHT in side profile, mid-stride: the NEAR leg (closest to the viewer) steps forward to the right with the heel down, the FAR leg pushes off behind on its toes; the FAR arm swings forward and the NEAR arm swings back; upright posture, eyes looking ahead to the right"
+"11-walks2|right|side view (profile)|walking to the RIGHT in side profile, the opposite step: the FAR leg steps forward to the right with the heel down, the NEAR leg (closest to the viewer) pushes off behind on its toes; the NEAR arm swings forward and the FAR arm swings back; upright posture, eyes looking ahead to the right"
 )
 
 for who in "$@"; do
@@ -45,7 +47,8 @@ json.dump({
   "extra_bans": ["no chair", "no desk", "no keyboard", "no second figure", "no watermark"],
 }, open(spec, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 EOF
-    [ -d "$OUT/$who-$id" ] && { echo "skip $who-$id"; continue; }
+    [ -f "$OUT/$who-$id/takes/take-01/generated.png" ] && { echo "skip $who-$id"; continue; }
+    rm -rf "$OUT/$who-$id"
     $PY "$S/master_still.py" generate --spec "$spec" --takes 1 --output-dir "$OUT/$who-$id" 2>&1 | tail -1 | cut -c1-160
   done
 done

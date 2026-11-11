@@ -10,3 +10,5 @@ design/forge/refs/
 # cache Python + ảnh soát tủ đồ
 __pycache__/
 design/forge/build/
+# anh soat tools/peek.js
+preview/

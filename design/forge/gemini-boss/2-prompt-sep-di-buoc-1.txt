@@ -1,0 +1,7 @@
+Create exactly ONE square image (1024x1024).
+
+The attached image is the approved pixel-art sprite of this exact office boss (front view) on a flat magenta #FF00FF background. Draw the SAME boss (same face, glasses, mustache, hair with grey temples, stocky body with round belly, navy three-piece suit, dark red tie, colours, outline weight, chunky 16-bit pixel style, same figure height and same position on the canvas), but now in SIDE VIEW (full profile), clearly FACING RIGHT: his face, glasses, belly and toes point to the RIGHT edge of the image; his back is toward the LEFT edge.
+
+Pose: walking to the RIGHT with a confident slow stride, mid-step: the NEAR leg (closest to the viewer) steps forward to the right with the heel down, the FAR leg pushes off behind on its toes; the FAR arm swings forward and the NEAR arm swings back; upright posture, looking ahead to the right.
+
+No text, no letters, no watermark, no second figure, no briefcase. The whole figure is drawn with solid, fully opaque pixels. Background: solid flat pure magenta #FF00FF everywhere outside the character, no shadow, no ground.

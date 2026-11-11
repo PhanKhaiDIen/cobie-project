@@ -1,0 +1,16 @@
+TAO MODEL SEP BANG APP GEMINI (gemini.google.com) — mien phi voi tai khoan sinh vien
+
+BUOC 1 — SEP DUNG (lam 2-3 lan de co nhieu ban chon)
+  - Mo chat moi, dinh kem anh 1-anh-mau-dinh-kem.png
+  - Dan toan bo noi dung 1-prompt-sep-dung.txt, gui
+  - Tai anh ve, luu vao thu muc nay voi ten: sep-dung-1.png, sep-dung-2.png ...
+
+BUOC 2 — HAI DANG DI NGANG, nhin nghieng sang PHAI (sau khi chon duoc ban sep dung ung y)
+  - Chat moi, dinh kem ANH SEP DUNG ban da chon
+  - Dan 2-prompt-sep-di-buoc-1.txt  -> luu: sep-di-1.png
+  - Chat moi, dinh kem ANH SEP DUNG ban da chon + anh sep-di-1.png (theo thu tu do)
+  - Dan 3-prompt-sep-di-buoc-2.txt  -> luu: sep-di-2.png
+  (Sep di sang trai thi game tu lat guong, khong can ve them.)
+
+Xong bao Claude: Claude tach nen magenta, thu nho ve 48x72, dua vao game va render canh cho ban xem.
+(Co the lam Buoc 1 truoc, gui Claude xem, roi moi lam Buoc 2.)

@@ -203,24 +203,29 @@ function drawCharLegacy(ctx, av, body, mood, x, y, px) {
 const BODY_SIT1 = [...BODY_TYPE1];
 const BODY_SIT2 = [...BODY_TYPE2];
 
+// Dáng ĐI NGANG (khung 10/11, nhìn sang phải; drawChar(..., flip) để đi sang trái) —
+// fallback cũ dùng tạm dáng đi thẳng
+const BODY_WALKS1 = [...BODY_WALK1];
+const BODY_WALKS2 = [...BODY_WALK2];
+
 const FRAME_OF = new Map([
   [BODY_STAND, 0], [BODY_WALK1, 1], [BODY_WALK2, 2],
   [BODY_TYPE1, 3], [BODY_TYPE2, 4], [BODY_PHONE, 5],
   [BODY_COFFEE, 6], [BODY_DANCE1, 7], [BODY_DANCE2, 7], // dance2 tạm dùng khung 7, vẽ sau
-  [BODY_SIT1, 8], [BODY_SIT2, 9],
+  [BODY_SIT1, 8], [BODY_SIT2, 9], [BODY_WALKS1, 10], [BODY_WALKS2, 11],
 ]);
 const MOOD_IDX = { focus: 0, happy: 1, tired: 2, sneaky: 3 };
 
-function drawChar(ctx, av, body, mood, x, y, px) {
+function drawChar(ctx, av, body, mood, x, y, px, flip = false) {
   const frame = FRAME_OF.get(body) ?? 0;
   let ok = false;
   if (typeof drawCharSprite === "function") {
     if (ctx.__real) {
       // cảnh vẽ qua scaledCtx (toạ độ logic ×1.5): hộp logic 32×48 = thân 48×72 vẽ 1:1
-      ok = drawCharSprite(ctx.__real, frame, MOOD_IDX[mood] ?? 0, av, ctx.__X(x), ctx.__Y(y), 1);
+      ok = drawCharSprite(ctx.__real, frame, MOOD_IDX[mood] ?? 0, av, ctx.__X(x), ctx.__Y(y), 1, flip);
     } else {
       // sprite cũ 12 rộng × px ≈ thân 48 × (px/4)
-      ok = drawCharSprite(ctx, frame, MOOD_IDX[mood] ?? 0, av, x, y, px / 4);
+      ok = drawCharSprite(ctx, frame, MOOD_IDX[mood] ?? 0, av, x, y, px / 4, flip);
     }
   }
   if (!ok) drawCharLegacy(ctx, av, body, mood, x, y, px);

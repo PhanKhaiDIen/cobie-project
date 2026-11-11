@@ -1,0 +1,20 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "boss",
+  "subject": "a middle-aged Vietnamese office boss, full body, chibi office-sim proportions",
+  "identity": "big square head about one third of the body height, light warm skin, slightly older face with a stern serious expression, thick dark eyebrows, a neat black mustache, small rectangular black-framed glasses, short black hair combed back with grey temples and a slightly receding hairline; noticeably stockier and wider than a normal employee with a round belly; dark navy three-piece business suit (jacket buttoned over a matching waistcoat), white shirt collar, a wide dark red necktie, a gold tie clip, a gold wristwatch on the left wrist, matching navy suit trousers, polished black leather shoes. Clean flat colour blocks with simple 2-3 tone shading per material. Nothing in the hands.",
+  "pose": "standing straight with an important posture, chest out, arms relaxed down at the sides, feet slightly apart",
+  "facing": "front",
+  "facing_parts": "face, gaze and chest",
+  "view": "straight front view",
+  "class": "hero",
+  "finish": "pixel",
+  "pronoun": "he",
+  "genre": "for a cosy office-life desktop pet game",
+  "style_ref": {
+    "path": "../master/male/master.png",
+    "what": "an approved in-game employee sprite",
+    "do_not_copy": "his face, hair, white shirt, tie colour or slim body; match only the chunky pixel style, bold dark outline, shading, head size, figure height and position on the canvas"
+  },
+  "extra_bans": ["no watermark", "no second figure", "no briefcase", "no cigar"]
+}
