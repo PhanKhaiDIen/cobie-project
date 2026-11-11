@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<script src="pxui.js"></script>
+<link rel="stylesheet" href="bar.css" />
+<title>Đồng Nghiệp Ảo — Góc bàn</title>
+<style>
+  body { padding: calc(var(--u) * 5); overflow-y: auto; background: var(--wood); }
+  h2 { font-size: var(--f1); font-weight: 400; color: var(--gold-lt); margin: calc(var(--u) * 7) 0 calc(var(--u) * 3); }
+  #rankCard { padding: calc(var(--u) * 3) calc(var(--u) * 4); display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
+  #rankCard .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  #rankName { font-size: var(--f2); }
+  #coins { font-size: var(--f2); color: var(--stamp); white-space: nowrap; display: flex; align-items: center; gap: var(--u); }
+  #coins .ic { --ic2: var(--gold); color: var(--gold-dk); }
+  .track { height: calc(var(--u) * 3); background: var(--wood-dk); box-shadow: 0 0 0 var(--p) var(--line); padding: var(--p); }
+  .track i { display: block; height: 100%; background: var(--gold); box-shadow: inset 0 var(--u) 0 rgba(255,255,255,.3); }
+  #rankNext, #earn { color: var(--ink-mid); }
+  #previewWrap { display: flex; justify-content: center; margin-top: calc(var(--u) * 5); padding: calc(var(--u) * 2) 0;
+                 background: var(--sky); box-shadow: var(--out); }
+  #preview { image-rendering: pixelated; width: 360px; height: 240px; }
+  #trialNote { color: var(--leaf); text-align: center; min-height: 1.3em; margin-top: calc(var(--u) * 2); }
+  #msg { color: var(--leaf-lt); min-height: 1.3em; text-align: center; }
+  #msg.err { color: var(--berry); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); }
+  .item { padding: calc(var(--u) * 2.5) calc(var(--u) * 3); cursor: pointer; display: flex; flex-direction: column; gap: calc(var(--u) * 1.5); }
+  .item:hover { filter: brightness(1.04); }
+  .item.trial { box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) var(--leaf); }
+  .item.on { box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) var(--gold); }
+  .item .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .item .price { color: var(--stamp); }
+  .item .price.owned, .item.locked .price { color: var(--ink-mid); }
+  .item.locked b { color: var(--ink-mid); }
+  .item b { font-weight: 400; }
+  .item .key { padding: calc(var(--u) * 0.6) calc(var(--u) * 2); }
+  #ranks { display: flex; flex-direction: column; gap: calc(var(--u) * 2.5); }
+  #ranks div { display: flex; gap: calc(var(--u) * 3); align-items: center; padding: calc(var(--u) * 1.5) calc(var(--u) * 3); }
+  #ranks div.cur { box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) var(--gold); }
+  #ranks div.done { filter: brightness(.86); }
+  #ranks .chip-col { width: calc(var(--u) * 3); align-self: stretch; flex: none; box-shadow: 0 0 0 var(--p) var(--line); }
+  #ranks b { width: 7.5em; flex: none; font-weight: 400; }
+  #ranks em { width: 6em; flex: none; font-style: normal; color: var(--gold-dk); }
+  #ranks span { color: var(--ink-mid); }
+</style>
+</head>
+<body>
+  <section id="rankCard" class="px-paper">
+    <div class="top"><span id="rankName">…</span><span id="coins"><i data-ic="coin"></i><span id="coinNum">0</span> xu</span></div>
+    <div class="track"><i id="rankBar" style="width:0"></i></div>
+    <div id="rankNext"></div>
+    <div id="earn">Xu kiếm từ giờ làm thật: 1 giờ làm/họp = 10 xu · giờ tăng ca x2 · ngày lương +150 xu.</div>
+  </section>
+
+  <div id="previewWrap"><canvas id="preview" width="180" height="120"></canvas></div>
+  <div id="trialNote"></div>
+  <div id="msg"></div>
+
+  <div id="shop"></div>
+
+  <h2>Lộ trình thăng chức · giờ làm + họp thật, ước tính ~6 giờ/ngày làm</h2>
+  <div id="ranks"></div>
+
+<script src="../art/palette.js"></script>
+<script src="../art/charsheet.js"></script>
+<script src="../art/sprites.js"></script>
+<script src="../art/scenes-strip.js"></script>
+<script src="../shared/career.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>

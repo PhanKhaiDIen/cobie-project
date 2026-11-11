@@ -88,6 +88,49 @@ function updateStats() {
   $("#meetMin").textContent = cfg.meetingMinutesToday || 0;
   const ds = daysToSalary();
   $("#salaryCount").textContent = ds === 0 ? "!!" : ds;
+  updateCareer();
+}
+
+/* ---------------- thăng chức + xu (src/shared/career.js) ---------------- */
+function updateCareer() {
+  const pr = careerProgress(Math.max(0, cfg.careerMinutes || 0));
+  $("#rankPill").textContent = pr.rank.name;
+  $("#idSide").style.setProperty("--rank-col", pr.rank.card);
+  $("#empCode").textContent = empCodeOf(cfg.name);
+  $("#rankBar").style.width = Math.round(pr.pct) + "%";
+  $("#rankMeter").title = pr.next
+    ? `${pr.rank.name} → ${pr.next.name}: còn ${hoursLeftText(pr.hoursLeft)}`
+    : "Đã lên tới đỉnh: " + pr.rank.name;
+  $("#coinCount").textContent = coinBalance(cfg);
+}
+// ẢNH THẺ: cắt nửa người trên của sprite (khung 64×72, scale 1) vào canvas 40×36
+let portraitKey = "";
+function drawPortrait() {
+  if (!Sheets.ready || !cfg) return;
+  const key = JSON.stringify(cfg.avatar || {});
+  if (key === portraitKey) return;
+  portraitKey = key;
+  const pc = $("#portrait"), g = pc.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, pc.width, pc.height);
+  drawCharSprite(g, 0, 0, cfg.avatar || {}, -12, 0, 1, false);
+}
+// vừa lên cấp → băng rôn + pháo giấy ~12 giây trên dải cảnh, rồi ghi careerLevelSeen
+let promoUntil = 0;
+function checkPromo() {
+  if (cfg.careerMinutes == null || cfg.careerMinutes < 0) return;   // background chưa khởi tạo
+  const lvl = rankIndex(cfg.careerMinutes);
+  const seen = cfg.careerLevelSeen;
+  if (seen != null && lvl <= seen) return;
+  if (lvl > 0) {
+    globalThis.PROMO = { name: RANKS[lvl].name };
+    promoUntil = performance.now() + 12000;
+    const sp = $("#speech");
+    sp.hidden = false; sp.textContent = "LÊN " + RANKS[lvl].name.toUpperCase() + " RỒI!! 🎉";
+    speechTimer = performance.now();
+  }
+  cfg.careerLevelSeen = lvl;
+  chrome.storage.local.set({ careerLevelSeen: lvl });
 }
 
 /* ---------------- trạng thái + câu thoại ---------------- */
@@ -143,6 +186,9 @@ function loop(t) {
     workEnd: cfg && cfg.workEnd != null ? Number(cfg.workEnd) : 18,   // tan đúng giờ → pháo hoa
   };
   globalThis.FRIENDS = (cfg && cfg.friends) || [];       // đồng nghiệp thêm bằng mã nhân vật
+  if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
+  drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
+  if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
   trackEvent(state, t);
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
 }
@@ -170,6 +216,7 @@ async function init() {
   updateStats();
   await applyWindow();
   requestAnimationFrame(loop);
+  checkPromo();
 }
 
 /* ---------------- cập nhật từ background ---------------- */
@@ -178,12 +225,17 @@ chrome.storage.onChanged.addListener((changes) => {
   for (const k in changes) cfg[k] = changes[k].newValue;
   if (changes.name || changes.avatar) {
     $("#charName").textContent = $("#tagName").textContent = cfg.name || "Bé Na";
+    updateCareer();                                      // mã nhân viên theo tên
   }
   if (changes.workMinutesToday || changes.meetingMinutesToday || changes.salaryDay) {
     updateStats();
     if (currentState) updateMeters();
   }
   if (changes.reason && !demoState) $("#stateLabel").title = cfg.reason || "";
+  if (changes.careerMinutes || changes.coinPoints || changes.coinsBonus || changes.coinsSpent) {
+    updateCareer();
+    if (changes.careerMinutes) checkPromo();
+  }
   // changes.state: vòng lặp tự nhận ở frame kế tiếp
 });
 
@@ -194,20 +246,22 @@ $("#editBtn").addEventListener("click", () => {
   chrome.runtime.sendMessage("open-creator");
 });
 
-// 🏆 mở TRỰC TIẾP từ thanh (không nhờ background: service worker ngủ/đổi phiên là bấm không ra gì),
+// 🏆 / 🛒 mở TRỰC TIẾP từ thanh (không nhờ background: service worker ngủ/đổi phiên là bấm không ra gì),
 // cửa sổ vừa màn hình; đang mở sẵn thì chỉ đưa lên trước.
-$("#recapBtn").addEventListener("click", async () => {
-  const url = chrome.runtime.getURL("src/ui/recap.html");
+async function openPage(page, w, maxH) {
+  const url = chrome.runtime.getURL("src/ui/" + page);
   try {
     const [tab] = await chrome.tabs.query({ url });
     if (tab) { await chrome.windows.update(tab.windowId, { focused: true }); return; }
   } catch { /* không tìm được thì mở mới */ }
-  const h = Math.min(860, Math.max(480, screen.availHeight - 30)), w = 470;
+  const h = Math.min(maxH, Math.max(480, screen.availHeight - 30));
   await chrome.windows.create({
     url, type: "popup", width: w, height: h, focused: true,
     left: Math.max(0, Math.round((screen.availWidth - w) / 2)), top: Math.max(0, Math.round((screen.availHeight - h) / 2)),
   });
-});
+}
+$("#recapBtn").addEventListener("click", () => openPage("recap.html", 470, 860));
+$("#shopBtn").addEventListener("click", () => openPage("shop.html", 520, 760));
 
 $("#devBtn").addEventListener("click", async () => {
   // mở trực tiếp, không đi qua background (tránh trường hợp context cũ bị vô hiệu)

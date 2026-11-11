@@ -33,70 +33,93 @@ function statsOf(mode) {
 // Danh hiệu: mục đầu tiên khớp (ngưỡng nhân theo số ngày ở bảng tuần)
 function titleOf(s) {
   const d = s.days, hr = new Date().getHours();
-  if (s.ot >= 120 * d) return ["VUA TĂNG CA", "🌙", "Công ty là nhà, sếp là… thôi"];
-  if (s.slack >= 60 * d && s.slack > s.work * 0.3) return ["THÁNH LƯỚT GIỜ HÀNH CHÍNH", "👀", "Research thị trường rất có tâm"];
-  if (s.meet >= 180 * d) return ["NGƯỜI SỐNG TRONG PHÒNG HỌP", "🎧", "\"Cái này gửi mail được mà…\""];
-  if (s.scold >= 3 * d) return ["BAO CÁT CỦA SẾP", "🥊", "Bị la nhiều nhưng vẫn chưa nghỉ"];
-  if (s.tabs >= 40) return ["NHÀ SƯU TẦM TAB", "🗂️", "RAM khóc nhưng mình không tắt"];
-  if (s.streak >= 120) return ["CHIẾN THẦN DEADLINE", "⚔️", "Ngồi lì không rời ghế"];
-  if (s.work >= 420 * d) return ["CON ONG CHĂM CHỈ", "🐝", "KPI nhìn là thấy thương"];
-  if (s.work < 60 * d && hr >= 15) return ["NGHỆ SĨ GIẢ VỜ BẬN", "🎭", "Mở Excel cho có không khí"];
-  return ["NHÂN VIÊN GƯƠNG MẪU", "✨", "Đi làm đúng giờ, về đúng giờ"];
+  if (s.ot >= 120 * d) return ["VUA TĂNG CA", "Công ty là nhà, sếp là… thôi"];
+  if (s.slack >= 60 * d && s.slack > s.work * 0.3) return ["THÁNH LƯỚT GIỜ HÀNH CHÍNH", "Research thị trường rất có tâm"];
+  if (s.meet >= 180 * d) return ["NGƯỜI SỐNG TRONG PHÒNG HỌP", "\"Cái này gửi mail được mà…\""];
+  if (s.scold >= 3 * d) return ["BAO CÁT CỦA SẾP", "Bị la nhiều nhưng vẫn chưa nghỉ"];
+  if (s.tabs >= 40) return ["NHÀ SƯU TẦM TAB", "RAM khóc nhưng mình không tắt"];
+  if (s.streak >= 120) return ["CHIẾN THẦN DEADLINE", "Ngồi lì không rời ghế"];
+  if (s.work >= 420 * d) return ["CON ONG CHĂM CHỈ", "KPI nhìn là thấy thương"];
+  if (s.work < 60 * d && hr >= 15) return ["NGHỆ SĨ GIẢ VỜ BẬN", "Mở Excel cho có không khí"];
+  return ["NHÂN VIÊN GƯƠNG MẪU", "Đi làm đúng giờ, về đúng giờ"];
 }
 const hm = (m) => (m >= 60 ? Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0") : m + "'");
 
-/* ---------- vẽ thẻ ---------- */
-function R(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x * U, y * U, w * U, h * U); }
-function T(s, x, y, size, c, align = "left", weight = "bold") {
-  g.fillStyle = c; g.font = `${weight} ${size * U}px "Courier New", monospace`; g.textAlign = align;
-  g.fillText(s, x * U, y * U);
+/* ---------- vẽ thẻ: THẺ NHÂN VIÊN đeo dây (cùng ngôn ngữ với thanh dưới) ---------- */
+// toạ độ theo "pixel thẻ" (×U = 6px thật); cỡ chữ tính bằng px THẬT, luôn bội số của 8 để Tiny5 sắc nét
+const C = { wood: "#4A3826", plank: "#3E2E1F", line: "#120C07", paper: "#F6E7C8", paperLt: "#FFF6DE", paperDk: "#C9B48A",
+            ink: "#2B2118", mid: "#7A6448", gold: "#B27E22", stamp: "#C8322B", sky: "#9ED4E8", skyLo: "#B9DCEA" };
+function R(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x * U), Math.round(y * U), Math.round(w * U), Math.round(h * U)); }
+function T(s, x, y, px, c, align = "left") {
+  g.fillStyle = c; g.font = `${px}px "Tiny5", monospace`; g.textAlign = align;
+  g.fillText(s, Math.round(x * U), Math.round(y * U));
+}
+function box(x, y, w, h, fill, lt, dk) {                 // khối nổi: viền đen 1 + sáng trên-trái + tối dưới-phải
+  R(x - 1, y - 1, w + 2, h + 2, C.line); R(x, y, w, h, fill);
+  if (lt) { R(x, y, w, 1, lt); R(x, y, 1, h, lt); }
+  if (dk) { R(x, y + h - 1, w, 1, dk); R(x + w - 1, y, 1, h, dk); }
 }
 function drawCard() {
-  const s = statsOf(mode), [title, emoji, sub] = titleOf(s);
+  const s = statsOf(mode), [title, sub] = titleOf(s);
+  const rk = RANKS[rankIndex(cfg.careerMinutes)];
   g.imageSmoothingEnabled = false;
-  R(0, 0, 180, 320, "#191528");
-  for (let y = 0; y < 320; y += 8) for (let x = (y / 8) % 2 ? 0 : 8; x < 180; x += 16) R(x, y, 8, 8, "#1D1930");   // nền caro mờ
-  R(6, 6, 168, 308, "#232035"); R(6, 6, 168, 2, "#F2C14E"); R(6, 312, 168, 2, "#F2C14E");
-  R(6, 6, 2, 308, "#3E3A58"); R(172, 6, 2, 308, "#3E3A58");
-
-  T("ĐỒNG NGHIỆP ẢO", 90, 24, 9, "#F2C14E", "center");
+  // nền gỗ + vân ván
+  R(0, 0, 180, 320, C.wood);
+  for (let y = 18; y < 320; y += 22) R(0, y, 180, 1, C.plank);
+  // dây đeo + kẹp
+  R(84, 0, 12, 17, rk.card); R(84, 0, 2, 17, "rgba(255,255,255,.35)");
+  box(79, 15, 22, 6, "#8A8FA0", "#B5BAC8", "#565C6B");
+  // thân thẻ
+  box(10, 22, 160, 290, C.paper, C.paperLt, C.paperDk);
+  R(10, 22, 160, 24, rk.card); R(10, 45, 160, 1, C.line);
+  R(80, 25, 20, 3, C.wood);                                   // lỗ xỏ dây
+  T("ĐỒNG NGHIỆP ẢO", 90, 41, 48, C.ink, "center");
   const now = new Date();
-  T(mode === "day" ? `TỔNG KẾT ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}` : `TỔNG KẾT ${s.days} NGÀY QUA`,
-    90, 35, 5.2, "#8B86A8", "center");
+  T(mode === "day" ? `Tổng kết ngày ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}` : `Tổng kết ${s.days} ngày qua`,
+    90, 57, 32, C.mid, "center");
 
-  // khung cảnh văn phòng thật (đúng nhân vật + trạng thái hiện tại)
-  R(13, 43, 154, 61, "#3E3A58");
-  try {                                        // cảnh lỗi cũng không được làm hỏng cả thẻ
+  // cảnh văn phòng thật (đúng nhân vật, góc bàn, cấp bậc)
+  box(18, 63, 144, 56, "#14121F");
+  try {                                                        // cảnh lỗi cũng không được làm hỏng cả thẻ
+    globalThis.CAREER = careerForScene(cfg);
     const strip = document.createElement("canvas");
-    strip.width = 336; strip.height = 128;
-    renderStrip(strip.getContext("2d"), cfg.avatar || {}, "working", 4000, 336, 128);
-    g.drawImage(strip, 15 * U, 45 * U, 150 * U, 57 * U);
+    strip.width = 384; strip.height = 150;
+    renderStrip(strip.getContext("2d"), cfg.avatar || {}, "working", 4000, 384, 150);
+    g.drawImage(strip, 18 * U, 63 * U, 144 * U, 56 * U);
   } catch (e) { fail(e); }
 
-  // nhân vật to + tên
-  R(60, 110, 60, 78, "#2E2A45"); R(60, 186, 60, 2, "#F2C14E");
-  if (Sheets.ready) drawCharSprite(g, 7, 0, cfg.avatar || {}, 66 * U, 114 * U, U);
-  T((cfg.name || "Bé Na").toUpperCase(), 90, 200, 7, "#EDEAF7", "center");
+  // ảnh thẻ + danh tính
+  box(18, 126, 50, 60, C.sky);
+  R(18, 172, 50, 14, C.skyLo);
+  if (Sheets.ready) drawCharSprite(g, 7, 0, cfg.avatar || {}, 18 * U + 44, 128 * U, 4);
+  const name = cfg.name || "Bé Na";
+  T(name, 76, 140, name.length > 9 ? 48 : 64, C.ink);
+  T(rk.name, 76, 153, 40, C.gold);
+  T(empCodeOf(name), 76, 165, 32, C.mid);
+  for (let i = 0, x = 76; x < 160; i++) {                     // mã vạch
+    const w = [1, 2, 1, 3, 1, 1, 2][(i * 5 + name.length) % 7] * 0.6;
+    R(x, 171, w, 14, C.ink); x += w + 0.9;
+  }
 
-  // danh hiệu
-  R(14, 206, 152, 30, "#F2C14E"); R(16, 208, 148, 26, "#3A2B00");
-  T("DANH HIỆU", 90, 215, 3.6, "#F2C14E", "center");
-  const tsz = title.length > 22 ? 5.4 : title.length > 16 ? 6.4 : 7.6;
-  T(title + " " + emoji, 90, 227, tsz, "#FBE79B", "center");
-  T(sub, 90, 244, 4.4, "#8B86A8", "center", "normal");
+  // danh hiệu = con dấu đỏ
+  box(18, 194, 144, 40, C.paperLt);
+  R(21, 197, 138, 34, C.stamp); R(22.5, 198.5, 135, 31, C.paperLt);
+  T("DANH HIỆU", 90, 207, 32, C.stamp, "center");
+  T(title, 90, 223, title.length > 20 ? 40 : 48, C.stamp, "center");
+  T(sub, 90, 245, 32, C.mid, "center");
 
   // 6 ô số liệu
   const cells = [
-    [hm(s.work), "LÀM VIỆC", "#4EC9A8"], [hm(s.meet), "HỌP", "#6FA8DC"], [hm(s.slack), "LƯỚT MẠNG", "#E0588A"],
-    [hm(s.ot), "TĂNG CA", "#9B7FD8"], [s.tabs + " tab", "NHIỀU NHẤT", "#F2C14E"], [s.scold + " lần", "BỊ SẾP LA", "#C8584E"],
+    [hm(s.work), "làm việc", "#3E7A2E"], [hm(s.meet), "họp", "#2F6A9C"], [hm(s.slack), "lướt mạng", "#B0476A"],
+    [hm(s.ot), "tăng ca", "#6B4FB0"], [s.tabs + " tab", "nhiều nhất", "#9A6E08"], [s.scold + " lần", "bị sếp la", "#B5382F"],
   ];
   cells.forEach(([v, lb, c], i) => {
-    const x = 14 + (i % 3) * 52, y = 252 + ((i / 3) | 0) * 26;
-    R(x, y, 48, 22, "#191528"); R(x, y, 48, 1, c);
-    T(v, x + 24, y + 11, 6.4, c, "center");
-    T(lb, x + 24, y + 18.5, 3.4, "#8B86A8", "center");
+    const x = 18 + (i % 3) * 49, y = 252 + ((i / 3) | 0) * 26;
+    box(x, y, 46, 22, C.paperLt, null, C.paperDk); R(x, y, 46, 2, c);
+    T(v, x + 23, y + 13, 48, c, "center");
+    T(lb, x + 23, y + 20, 32, C.mid, "center");
   });
-  T(`chuỗi tập trung dài nhất: ${hm(s.streak)}`, 90, 309, 3.6, "#8B86A8", "center", "normal");
+  T(`chuỗi tập trung dài nhất: ${hm(s.streak)}`, 90, 307, 32, C.mid, "center");
   g.textAlign = "left";
 }
 
@@ -104,12 +127,12 @@ function drawCard() {
 function drawBook() {
   const seen = cfg.seenEvents || {};
   const got = EVENT_NAMES.filter((_, i) => seen[i]).length;
-  $("#bookHead").textContent = `ĐÃ GẶP ${got}/${EVENT_NAMES.length} SỰ KIỆN`;
+  $("#bookHead").textContent = `Đã gặp ${got}/${EVENT_NAMES.length} sự kiện`;
   $("#book").innerHTML = "";
   EVENT_NAMES.forEach((nm, i) => {
     const d = document.createElement("div");
     const n = seen[i] || 0;
-    d.className = (n ? "got " : "") + (RARE.has(i) ? "rare" : "");
+    d.className = "px-paper " + (n ? "got " : "") + (RARE.has(i) ? "rare" : "");
     d.innerHTML = `<b>${n ? nm : "???"}</b><span>${n ? "gặp " + n + " lần" : RARE.has(i) ? "hiếm — chưa gặp" : "chưa gặp"}</span>`;
     $("#book").appendChild(d);
   });
@@ -141,11 +164,12 @@ $("#copyBtn").onclick = () => cv.toBlob(async (blob) => {
   try {
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
     $("#hint").textContent = "Đã sao chép — dán thẳng vào bài đăng.";
-  } catch { $("#hint").textContent = "Không sao chép được, hãy dùng LƯU ẢNH."; }
+  } catch { $("#hint").textContent = "Không sao chép được, hãy dùng Lưu ảnh."; }
 }, "image/png");
 
 (async () => {
   try { cfg = (await chrome.storage.local.get(null)) || {}; } catch (e) { fail(e); }
+  try { await document.fonts.load("32px Tiny5"); } catch { /* thiếu phông vẫn vẽ */ }
   show("day");                                  // vẽ ngay phần chữ + số liệu
   // sprite sheet nạp xong (tối đa ~3 giây) thì vẽ lại để có nhân vật + cảnh
   for (let i = 0; i < 60 && !Sheets.ready; i++) await new Promise((r) => setTimeout(r, 50));

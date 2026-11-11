@@ -3,27 +3,23 @@
 <head>
 <meta charset="UTF-8" />
 <title>Đồng Nghiệp Ảo</title>
+<script src="pxui.js"></script>
 <link rel="stylesheet" href="bar.css" />
 <style>
-  /* Cửa sổ duy nhất: panel trạng thái (ẩn/hiện) nằm TRÊN dải cảnh, cùng 1 cửa sổ */
+  /* Cửa sổ duy nhất: THẺ NHÂN VIÊN nằm TRÊN dải cảnh, cùng 1 cửa sổ */
   html, body { height: 100%; overflow: hidden; }
-  body { display: flex; flex-direction: column; background: #14121F; }
+  body { display: flex; flex-direction: column; background: var(--wood-dk); }
 
   #panel {
-    flex: none; display: flex; align-items: center; gap: 14px;
-    padding: 8px 12px; background: var(--bg);
-    border-bottom: 2px solid var(--line);
+    flex: none; display: flex; align-items: stretch; gap: calc(var(--u) * 5);
+    padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 3.5);
+    background: var(--wood); box-shadow: var(--bevel-wood);
+    border-bottom: var(--u) solid var(--line);
   }
-  #panel .col { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
-  #panel header { display: flex; align-items: center; gap: 8px; }
-  #panel .meters { flex-direction: column; gap: 4px; }
-  #panel .meter > span { width: 72px; }
-  #panel .stats { flex: none; width: 230px; }
-
   #stripWrap {
     flex: 1; position: relative; min-height: 0; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
-    background: #14121F;
+    background: var(--wood-dk);
   }
   /* kích thước canvas do bar.js đặt chính xác theo bội số nguyên pixel thiết bị */
   #stripCv { image-rendering: pixelated; display: block; }
@@ -31,37 +27,51 @@
     position: absolute; left: 8px; top: 6px;
     display: flex; align-items: center; gap: 6px; pointer-events: none;
   }
-  #tagName { color: #F2C14E; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
-  #tagState {
-    color: #10251F; background: #4EC9A8;
-    font-size: 8px; font-weight: 700; letter-spacing: 1px; padding: 2px 6px;
-  }
+  #tagName { color: var(--gold-lt); text-shadow: var(--p) var(--p) 0 var(--line), calc(var(--p) * 2) calc(var(--p) * 2) 0 var(--line); }
+  #tagState { color: var(--leaf-ink); background: var(--leaf); padding: 0 calc(var(--u) * 1.5); box-shadow: 0 0 0 var(--p) var(--line); }
   #speech { position: absolute; left: 50%; transform: translateX(-50%); top: 4px; }
 </style>
 </head>
 <body>
 
 <section id="panel">
-  <div class="col">
-    <header>
-      <strong id="charName">Bé Na</strong>
-      <span id="stateLabel" class="state-pill">...</span>
-      <button id="editBtn" title="Chỉnh nhân vật">✎</button>
-      <button id="devBtn" title="Dashboard test sự kiện">🧪</button>
-      <button id="recapBtn" title="Thẻ tổng kết + sổ sưu tầm (lưu ảnh để khoe)">🏆</button>
-    </header>
-    <div class="meters">
-      <div class="meter"><span>TÂM TRẠNG</span><div class="track"><i id="moodBar"></i></div></div>
-      <div class="meter"><span>NĂNG LƯỢNG</span><div class="track"><i id="energyBar"></i></div></div>
+  <!-- THẺ NHÂN VIÊN: dải màu bên trái đổi theo cấp bậc (= "cấp thẻ mới" khi thăng chức) -->
+  <div class="idcard px-paper">
+    <div class="id-side" id="idSide">
+      <span class="id-hole"></span>
+      <canvas id="portrait" width="40" height="36"></canvas>
+      <span id="empCode">NV-0000</span>
+    </div>
+    <div class="id-main">
+      <header>
+        <strong id="charName">Bé Na</strong>
+        <span id="stateLabel" class="state-pill">...</span>
+        <span id="rankPill" class="rank-pill">Thực tập sinh</span>
+      </header>
+      <div class="meters">
+        <div class="meter"><span>Tâm trạng</span><div class="track"><i id="moodBar"></i></div></div>
+        <div class="meter"><span>Năng lượng</span><div class="track"><i id="energyBar"></i></div></div>
+        <div class="meter" id="rankMeter"><span>Thăng chức</span><div class="track"><i id="rankBar" class="rank"></i></div></div>
+      </div>
+    </div>
+    <div class="id-stats">
+      <div><em id="workMin">0</em>phút làm</div>
+      <div><em id="meetMin">0</em>phút họp</div>
+      <div><em id="salaryCount">—</em>ngày tới lương</div>
+      <div><em id="coinCount" class="coin">0</em>xu</div>
+      <div class="barcode"></div>
     </div>
   </div>
-  <div class="stats">
-    <div><em id="workMin">0</em><span>PHÚT LÀM</span></div>
-    <div><em id="meetMin">0</em><span>PHÚT HỌP</span></div>
-    <div><em id="salaryCount">—</em><span>TỚI LƯƠNG</span></div>
+
+  <div class="tools">
+    <button id="shopBtn" class="key" title="Cửa hàng góc bàn: tiêu xu, xem lộ trình thăng chức"><i data-ic="cart"></i>Cửa hàng</button>
+    <button id="recapBtn" class="key leaf" title="Thẻ tổng kết + sổ sưu tầm"><i data-ic="trophy"></i>Tổng kết</button>
+    <button id="editBtn" class="key plain" title="Sửa nhân vật"><i data-ic="pencil"></i>Sửa</button>
+    <button id="devBtn" class="key plain" title="Dashboard thử sự kiện"><i data-ic="flask"></i>Thử</button>
   </div>
+
   <div class="demo-bar">
-    <span>XEM THỬ</span>
+    <span>Xem thử cảnh</span>
     <div class="demo-btns">
       <button data-demo="working">Làm</button>
       <button data-demo="meeting">Họp</button>
@@ -85,6 +95,7 @@
 <script src="../art/sprites.js"></script>
 <script src="../art/scenes-strip.js"></script>
 <script src="../shared/state.js"></script>
+<script src="../shared/career.js"></script>
 <script src="bar.js"></script>
 </body>
 </html>

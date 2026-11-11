@@ -32,9 +32,14 @@ src/ui/detail.html/.js        màn TẠO NHÂN VẬT (cửa sổ riêng 400×700
                               TÓC · ĐỒ · THÔNG TIN — tên, ngành, giờ làm, ngày lương, MÃ NHÂN VẬT
                               DNA1, bạn bè, ⬇ XUẤT / ⬆ NHẬP dữ liệu). Lưu xong tự window.close()
 src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày) + sổ sưu tầm 22 mục
+src/ui/shop.html/.js          nút 🛒: CỬA HÀNG GÓC BÀN (xem thử / mua / bày đồ) + lộ trình thăng chức
 src/ui/dock.js                định vị cửa sổ creator giữa màn hình
-src/ui/bar.css                theme chung (biến --bg/--gold/--teal...), style creator + panel
+src/ui/bar.css                THEME PIXEL "THẺ NHÂN VIÊN" dùng chung 5 màn (xem mục Giao diện)
+src/ui/pxui.js                nạp trong <head>: cỡ chữ/viền theo devicePixelRatio + icon pixel 8×8
+src/assets/fonts/             phông Tiny5 (OFL) woff2 3 bộ: latin, latin-ext, vietnamese
 src/shared/state.js           STATE_LABELS (pill + câu thoại + slang GenZ) + JOB_LINES theo ngành
+src/shared/career.js          RANKS (7 cấp) + DECOR_ITEMS (đồ bày bàn) + rankIndex/coinBalance —
+                              dùng chung bar, shop, peek; scenes đọc qua globalThis.CAREER
 src/art/charsheet.js          v9: nạp body-v9/head-v9 + NPC_MODELS (boss, cleaner), nhuộm theo độ
                               sáng (da/tóc/áo), cellsPresent() lùi về ô 0 khi thiếu,
                               normalizeAv(), drawCharSprite() ghép thân + đầu (HEAD_SPLIT)
@@ -212,6 +217,41 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   `friends` (tối đa 4) thay NPC trong văn phòng (`globalThis.FRIENDS`, có tên trên đầu).
 - **Ngành** (`job`): câu thoại riêng `JOB_LINES` trong state.js; slang GenZ thêm vào `STATE_LABELS`.
 - Thử nhanh: `DATE=2026-12-24 TABS=37 FRIEND=Mai CAPY=1 node tools/peek.js working ev:20 --hour 17.1`.
+
+## Giao diện: hướng A + D "thẻ nhân viên pixel" (11/2026)
+
+- Người dùng chê UI cũ "kiểu AI" (Courier, IN HOA giãn chữ, emoji, khung tím viền 2px). Đã chọn: khung GỖ nổi
+  khối + giấy kem (A, máy game pixel) dựng thành THẺ NHÂN VIÊN (D): dải màu trái theo cấp (`RANKS[].card`),
+  lỗ xỏ dây, ảnh chân dung cắt từ sprite, mã `empCodeOf(name)`, mã vạch. Thẻ tổng kết cũng là thẻ đeo dây,
+  danh hiệu = con dấu đỏ.
+- **Phông Tiny5** (chọn vì có đủ dấu tiếng Việt — Pixelify Sans / Silkscreen / Press Start 2P KHÔNG có).
+  1 pixel chữ = 1/8 cỡ chữ → chỉ sắc khi cỡ chữ × dpr là bội số 8: dùng `var(--f1/--f2/--f3)` do pxui.js tính,
+  KHÔNG đặt px cứng. Canvas (recap) dùng cỡ 32/40/48/64px thật. Độ dày khung = `var(--u)`, 1px thiết bị = `var(--p)`.
+- Khối dựng sẵn trong bar.css: `.px-wood` `.px-paper` `.px-well`; phím `.key` (vàng) `.key.leaf` `.key.plain`;
+  `.chip` / `.tabs button` / `.demo-btns button` tự thành phím, `.on` = xanh lá. Icon: `<i data-ic="cart">` hoặc
+  `pxIcon("cart")` — thêm icon = 8 chuỗi 8 ký tự trong `ICONS` (pxui.js), KHÔNG dùng emoji trong UI.
+- Chữ viết thường kiểu câu (sentence case); IN HOA chỉ cho con dấu / băng rôn.
+- Chữ VẼ TRONG CẢNH canvas (bong bóng, băng rôn SALE, tên bạn bè) vẫn là monospace — chưa đổi sang Tiny5.
+- Soát giao diện không cần Chrome: dựng trang giả `chrome.*` rồi mở bằng server tĩnh `.claude/launch.json`
+  ("static", cổng 8765) — preview/ đã gitignore.
+
+## Thăng chức + xu lương + góc bàn (11/2026)
+
+- **Kinh nghiệm** = `careerMinutes` (tổng phút làm + họp, background cộng đúng phần bộ đếm vừa tăng).
+  Người dùng cũ: lần đầu tự khởi tạo từ `history` 14 ngày. 7 cấp `RANKS` theo GIỜ = nhịp công sở thật
+  tua nhanh ×3 (~6 giờ ghi nhận/ngày ≈ 130 giờ/tháng): Thực tập 0 · Nhân viên 88 (3 tuần) · Chuyên viên 520 (4 tháng) ·
+  Trưởng nhóm 1300 (10 tháng) · Trưởng phòng 2600 (20 tháng) · Giám đốc 4680 (3 năm) · Chủ tịch 7800 (5 năm).
+  Đồ khoá theo cấp chỉ tới Chuyên viên (cúp/corgi cấp 1, mèo béo cấp 2) để người mới vẫn có mục tiêu gần.
+- **Xu**: số dư = `floor(coinPoints/6) + coinsBonus - coinsSpent` (1 giờ làm ≈ 10 xu, tăng ca ×2, ngày lương +150).
+  Mỗi key chỉ MỘT nơi ghi: background (`careerMinutes coinPoints coinsBonus paydayBonusFor`), shop
+  (`coinsSpent ownedDecor deskDecor`), bar (`careerLevelSeen`) — key của shop/bar KHÔNG có trong DEFAULTS
+  nên detect() không ghi đè.
+- **Cảnh**: chỉ bàn PLAYER trong officeHigh — ghế đổi màu (`spSeatChair(…, col)`), bảng tên treo mép bàn
+  (`spNamePlate`), thảm đỏ từ Giám đốc (`spRankRug`), 3 ô đồ `spDecorLeft/Right/Floor` (trái sau bàn phím ≤ 5px,
+  phải x+29..41, gầm bàn x+6..29). Thêm món: 1 dòng trong `DECOR_ITEMS` + 1 nhánh `id ===` trong hàm ô tương ứng.
+- **Lên cấp**: bar.js `checkPromo()` so với `careerLevelSeen` → `globalThis.PROMO` 12 giây → `spPromo`
+  (băng rôn + pháo giấy, vẽ đè MỌI cảnh trong renderStrip).
+- Soát: `LEVEL=5 DECOR=duck,luckycat,corgi node tools/peek.js working` · `LEVEL=2 PROMO=1 node tools/peek.js break`.
 
 ## Cách test (không có framework)
 
