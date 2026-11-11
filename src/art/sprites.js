@@ -207,12 +207,21 @@ const BODY_SIT2 = [...BODY_TYPE2];
 // fallback cũ dùng tạm dáng đi thẳng
 const BODY_WALKS1 = [...BODY_WALK1];
 const BODY_WALKS2 = [...BODY_WALK2];
+// nhịp chuyển chân (khung 12/13) xen giữa 2 khung sải → chu kỳ đi 4 khung; thiếu ảnh thì giữ khung sải
+const BODY_WALKS3 = [...BODY_WALK1];
+const BODY_WALKS4 = [...BODY_WALK2];
+// SẾP la mắng (khung 14/15, nhìn sang phải — chỉ sheet sếp có; nhân vật thường = đứng)
+const BODY_SCOLD1 = [...BODY_STAND];
+const BODY_SCOLD2 = [...BODY_STAND];
+const WALK_SIDE = [BODY_WALKS1, BODY_WALKS3, BODY_WALKS2, BODY_WALKS4];
+// khung đi ngang tại thời điểm t (ms): 4 nhịp × 125ms = cùng tốc độ bước với bản 2 khung × 250ms
+function walkSide(t) { return WALK_SIDE[Math.floor(t / 125) % 4]; }
 
 const FRAME_OF = new Map([
   [BODY_STAND, 0], [BODY_WALK1, 1], [BODY_WALK2, 2],
   [BODY_TYPE1, 3], [BODY_TYPE2, 4], [BODY_PHONE, 5],
   [BODY_COFFEE, 6], [BODY_DANCE1, 7], [BODY_DANCE2, 7], // dance2 tạm dùng khung 7, vẽ sau
-  [BODY_SIT1, 8], [BODY_SIT2, 9], [BODY_WALKS1, 10], [BODY_WALKS2, 11],
+  [BODY_SIT1, 8], [BODY_SIT2, 9], [BODY_WALKS1, 10], [BODY_WALKS2, 11], [BODY_WALKS3, 12], [BODY_WALKS4, 13], [BODY_SCOLD1, 14], [BODY_SCOLD2, 15],
 ]);
 const MOOD_IDX = { focus: 0, happy: 1, tired: 2, sneaky: 3 };
 

@@ -136,15 +136,17 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
   // khung 10-11 (đi ngang, nhìn sang PHẢI) chưa sinh → lùi về đi thẳng 1-2, khỏi lật
   // (sếp có sheet riêng đã gồm khung đi ngang → không lùi, vẫn lật theo hướng)
   const isBoss = av.model === "boss" && Sheets.boss;
+  // khung 12-13 = nhịp CHUYỂN CHÂN của chu kỳ đi 4 khung; nhân viên chưa có → giữ khung sải 10-11
+  // khung 14-15 = sếp LA MẮNG (chỉ sheet sếp có) → nhân vật thường đứng yên
+  if (!isBoss && frame >= 14) { frame = 0; flip = false; }
+  if (!isBoss && frame >= 12) frame -= 2;
   if (!isBoss && frame >= 10 && !Sheets.bodyHas[g][frame]) { frame -= 9; flip = false; }
   ctx.imageSmoothingEnabled = false;
   // flip = đi sang TRÁI: lật gương quanh khung, mọi lớp vẽ tại x = 0 trong hệ đã lật
   if (flip) { ctx.save(); ctx.translate(dx + dw, 0); ctx.scale(-1, 1); dx = 0; }
   if (isBoss) {
-    // sheet sếp: 0 đứng · 1-2 đi thẳng · 3-4 đi ngang (nếu có); tư thế khác dùng dáng đứng
-    const cols = Sheets.boss.width / SHEET_W;
-    let col = frame <= 2 ? frame : 0;
-    if (frame >= 10) col = cols >= 5 ? frame - 7 : frame - 9;
+    // boss-v9.png CỐ ĐỊNH 7 cột (build-boss.py): đứng · sải A · chuyển · sải B · chuyển · la 1 · la 2
+    const col = { 10: 1, 12: 2, 11: 3, 13: 4, 14: 5, 15: 6 }[frame] || 0;
     ctx.drawImage(Sheets.boss, col * SHEET_W, 0, SHEET_W, SHEET_H, dx, y, dw, dh);
   } else {
     let wear = av.wear;

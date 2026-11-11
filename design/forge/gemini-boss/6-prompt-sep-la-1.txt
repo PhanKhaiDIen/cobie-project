@@ -1,0 +1,7 @@
+Create exactly ONE square image (1024x1024).
+
+The FIRST attached image is the approved front-view sprite of this exact office boss. The SECOND attached image is the same boss in side view, facing RIGHT. Draw the SAME boss in the SAME side view (full profile, clearly FACING RIGHT), same size, same position on the canvas, same chunky 16-bit pixel style, same navy three-piece suit and colours, but now FURIOUSLY SCOLDING someone in front of him:
+
+Pose: both feet planted on the ground, body leaning forward toward the right. His NEAR arm is stretched straight out to the right, index finger pointing accusingly forward. His other fist is clenched at his hip. His mouth is WIDE OPEN shouting (teeth visible), eyebrows pulled down in anger, face slightly red.
+
+No text, no letters, no speech bubble, no watermark, no second figure. The whole figure is drawn with solid, fully opaque pixels. Background: solid flat pure magenta #FF00FF everywhere outside the character, no shadow, no ground.

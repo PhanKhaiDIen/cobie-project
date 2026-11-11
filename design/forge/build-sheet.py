@@ -45,7 +45,7 @@ def head_width(mask, top, band):
     return xs.max() - xs.min() + 1, (xs.max() + xs.min()) / 2
 
 
-def downscale(rgb, mask, pal, k, ox, oy, w, h):
+def downscale(rgb, mask, pal, k, ox, oy, w, h, dark_sum=200):
     """Majority vote: mỗi pixel đích = màu palette phủ nhiều nhất trong ô nguồn."""
     flat = rgb.reshape(-1, 3).astype(np.int32)
     d = ((flat[:, None, :] - pal[None, :, :]) ** 2).sum(-1)
@@ -53,7 +53,9 @@ def downscale(rgb, mask, pal, k, ox, oy, w, h):
     idx[~mask] = -1
     out = np.full((h, w), -1, np.int16)
     cell = 1.0 / k
-    dark = set(np.nonzero(pal.sum(1) < 200)[0].tolist())   # màu viền: nét mảnh thì vẫn giữ
+    # màu viền: nét mảnh thì vẫn giữ. dark_sum hạ xuống cho nhân vật mặc đồ tối (vest navy của sếp
+    # cũng < 200 → nét viền giữa hai chân bị chính màu quần nuốt mất)
+    dark = set(np.nonzero(pal.sum(1) < dark_sum)[0].tolist())
     for ty in range(h):
         for tx in range(w):
             x0, y0 = ox + tx * cell, oy + ty * cell
