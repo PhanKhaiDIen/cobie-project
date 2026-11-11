@@ -413,11 +413,14 @@ function evUFO(ctx, W, k, t, f) {             // UFO — easter egg hiếm (to, 
     dither(ctx, x + 10, y + 7, 8, 14, "#AFF0D4", 2);
   }
 }
-function spSeatChair(ctx, x, fy) {            // ghế xoay đen có tựa đầu (kiểu asset pack)
-  px(ctx, x - 2, fy - 38, 6, 3, "#22262F");   // tựa đầu
-  px(ctx, x - 2, fy - 34, 6, 23, "#22262F");
-  px(ctx, x - 2, fy - 34, 6, 1, "#3A3E50");
-  px(ctx, x + 3, fy - 12, 23, 3, "#22262F");  // nệm
+// ghế xoay có tựa đầu (kiểu asset pack); col = [màu bọc, viền sáng] — ghế player đổi theo cấp bậc
+function spSeatChair(ctx, x, fy, col) {
+  const [c0, c1] = col || ["#22262F", "#3A3E50"];
+  px(ctx, x - 2, fy - 38, 6, 3, c0);          // tựa đầu
+  px(ctx, x - 2, fy - 34, 6, 23, c0);
+  px(ctx, x - 2, fy - 34, 6, 1, c1);
+  px(ctx, x + 3, fy - 12, 23, 3, c0);         // nệm
+  if (col) px(ctx, x + 3, fy - 12, 23, 1, c1);
   px(ctx, x + 13, fy - 9, 4, 6, "#1A1D26");   // trụ — khớp trọng tâm người ngồi
   px(ctx, x + 5, fy - 4, 21, 2, "#1A1D26");   // chân sao
   px(ctx, x + 4, fy - 3, 4, 3, "#14161E"); px(ctx, x + 23, fy - 3, 4, 3, "#14161E");
@@ -449,6 +452,137 @@ function spModernDesk(ctx, x, fy, P, on, f, deco, lampOn) {
   if (deco === 1) { px(ctx, x + 33, fy - 30, 4, 4, "#B5382F"); px(ctx, x + 34, fy - 29, 2, 1, "#E8EDF2"); }
   if (deco === 2) { px(ctx, x + 31, fy - 28, 7, 2, "#E8EDF2"); px(ctx, x + 32, fy - 29, 6, 1, "#FFFFFF"); }
   if (deco === 3) spDeskLamp(ctx, x + 32, fy - 26, lampOn);
+}
+
+/* ---- GÓC BÀN CỦA PLAYER (đồ mua bằng xu, src/shared/career.js) ----
+   x = mép trái bàn (deskX). Ô: left = sau bàn phím, sát trái màn hình (rộng ≤ 5) ·
+   right = bên phải màn hình x+29..x+41 · floor = gầm bàn x+6..x+29 (giữa chân bàn và hộc tủ). */
+function spDecorLeft(ctx, id, x, fy, f) {
+  const b = fy - 28, l = x + 1;                                       // đáy = sau bàn phím
+  if (id === "pens") {                                                 // cốc bút
+    px(ctx, l + 1, b - 9, 1, 4, "#C8322B"); px(ctx, l + 3, b - 10, 1, 5, "#F2C14E"); px(ctx, l + 2, b - 8, 1, 3, "#2A2E3E");
+    px(ctx, l, b - 5, 5, 5, "#4F6BD8"); px(ctx, l, b - 5, 5, 1, "#7290DD");
+  } else if (id === "cactus") {                                        // xương rồng mini
+    px(ctx, l + 1, b - 10, 3, 7, "#3E8E5E"); px(ctx, l + 1, b - 10, 1, 7, "#62B87E");
+    px(ctx, l + 4, b - 8, 1, 3, "#3E8E5E"); px(ctx, l, b - 7, 1, 2, "#3E8E5E");
+    px(ctx, l + 2, b - 11, 1, 1, "#E0588A");
+    px(ctx, l, b - 3, 5, 3, "#C98B52"); px(ctx, l, b - 3, 5, 1, "#E0B070");
+  } else if (id === "duck") {                                          // vịt cao su gỡ bug
+    px(ctx, l, b - 3, 5, 3, "#F2C14E"); px(ctx, l + 2, b - 6, 3, 3, "#F2C14E");
+    px(ctx, l + 5, b - 5, 1, 1, "#F0622B"); px(ctx, l + 3, b - 5, 1, 1, "#1E1826");
+    px(ctx, l, b - 3, 2, 1, "#FBE79B");
+  } else if (id === "figure") {                                        // mô hình robot, mắt nháy
+    px(ctx, l + 1, b - 3, 1, 3, "#8A8FA0"); px(ctx, l + 3, b - 3, 1, 3, "#8A8FA0");
+    px(ctx, l, b - 7, 5, 4, "#C8322B"); px(ctx, l + 2, b - 6, 1, 2, "#F2C14E");
+    px(ctx, l + 1, b - 10, 3, 3, "#B5BAC8"); px(ctx, l + 2, b - 9, 1, 1, f % 2 ? "#4EC9A8" : "#2C6A5E");
+    px(ctx, l + 2, b - 12, 1, 2, "#8A8FA0");
+  }
+}
+function spDecorRight(ctx, id, x, fy, f, lampOn) {
+  const r = x + 29, d = fy - 26;                                      // d = mặt bàn
+  if (id === "lamp") spDeskLamp(ctx, x + 32, d, lampOn);
+  else if (id === "photo") {                                           // khung ảnh gia đình
+    px(ctx, r + 2, d - 11, 9, 11, "#8F5E31"); px(ctx, r + 3, d - 10, 7, 8, "#9ED4E8");
+    px(ctx, r + 3, d - 4, 7, 2, "#62B87E");
+    px(ctx, r + 4, d - 7, 2, 3, "#E0588A"); px(ctx, r + 7, d - 8, 2, 4, "#4F6BD8");
+    px(ctx, r + 4, d - 9, 2, 2, "#F5D4A8"); px(ctx, r + 7, d - 10, 2, 2, "#F5D4A8");
+  } else if (id === "bonsai") {                                        // cây bonsai
+    px(ctx, r + 1, d - 18, 6, 4, "#3E8E5E"); px(ctx, r + 6, d - 16, 6, 4, "#3E8E5E");
+    px(ctx, r + 2, d - 18, 3, 1, "#62B87E"); px(ctx, r + 7, d - 16, 3, 1, "#62B87E");
+    px(ctx, r + 5, d - 13, 2, 7, "#5C4332"); px(ctx, r + 3, d - 14, 3, 1, "#5C4332");
+    px(ctx, r + 1, d - 6, 11, 2, "#C98B52"); px(ctx, r + 2, d - 4, 9, 4, "#B5793F");
+  } else if (id === "coffee") {                                        // máy pha cà phê, hơi nóng bốc
+    px(ctx, r + 1, d - 17, 10, 17, "#2A2E3E"); px(ctx, r + 1, d - 17, 10, 2, "#3A3E50");
+    px(ctx, r + 3, d - 13, 6, 5, "#10141E");
+    px(ctx, r + 4, d - 5, 4, 4, "#F5F7FA"); px(ctx, r + 5, d - 5, 2, 1, "#5C4332");
+    px(ctx, r + 8, d - 16, 2, 1, f % 2 ? "#4EC9A8" : "#2C6A5E");
+    px(ctx, r + 5, d - 8 - (f % 3), 1, 2, "#C9D8D2");
+  } else if (id === "luckycat") {                                      // mèo thần tài vẫy tay
+    px(ctx, r + 2, d - 10, 9, 10, "#F5F7FA"); px(ctx, r + 2, d - 16, 9, 7, "#F5F7FA");
+    px(ctx, r + 1, d - 16, 1, 16, "#B5BAC8");
+    px(ctx, r + 2, d - 18, 2, 2, "#F5F7FA"); px(ctx, r + 9, d - 18, 2, 2, "#F5F7FA");
+    px(ctx, r + 3, d - 17, 1, 1, "#E0588A"); px(ctx, r + 9, d - 17, 1, 1, "#E0588A");
+    px(ctx, r + 4, d - 13, 1, 1, "#1E1826"); px(ctx, r + 8, d - 13, 1, 1, "#1E1826");
+    px(ctx, r + 2, d - 9, 9, 1, "#C8322B"); px(ctx, r + 6, d - 8, 1, 2, "#F2C14E");
+    px(ctx, r + 4, d - 5, 5, 3, "#F2C14E");                            // đồng xu ôm trước bụng
+    px(ctx, r + 11, d - 18 + (f % 2) * 2, 2, 5, "#F5F7FA");             // tay vẫy
+  } else if (id === "trophy") {                                        // cúp nhân viên của tháng
+    px(ctx, r + 3, d - 15, 7, 6, "#F2C14E"); px(ctx, r + 4, d - 14, 1, 3, "#FBE79B");
+    px(ctx, r + 1, d - 14, 2, 3, "#E0A23C"); px(ctx, r + 10, d - 14, 2, 3, "#E0A23C");
+    px(ctx, r + 5, d - 9, 3, 3, "#C98B52");
+    px(ctx, r + 3, d - 6, 7, 6, "#5C4332"); px(ctx, r + 4, d - 4, 5, 1, "#F2C14E");
+    if (f % 4 === 0) px(ctx, r + 11, d - 17, 1, 1, "#FFFFFF");
+  } else if (id === "tank") {                                          // bể cá mini, cá bơi qua lại
+    px(ctx, r, d - 13, 12, 13, "#2A2E3E"); px(ctx, r + 1, d - 12, 10, 10, "#7FB8D8");
+    px(ctx, r + 1, d - 12, 10, 1, "#C9E8F5"); px(ctx, r + 1, d - 3, 10, 1, "#E0C080");
+    px(ctx, r + 2, d - 8, 1, 5, "#3E8E5E"); px(ctx, r + 9, d - 7, 1, 4, "#3E8E5E");
+    const sw = f % 8, fx = r + 2 + (sw < 4 ? sw : 8 - sw) * 1.5;
+    px(ctx, fx | 0, d - 8, 3, 2, "#F0622B"); px(ctx, (fx | 0) + (sw < 4 ? -1 : 3), d - 8, 1, 2, "#E0A23C");
+    px(ctx, r + 8, d - 6 - (f % 4) * 1.5, 1, 1, "#E8F6FB");
+  } else if (id === "cat") {                                           // mèo cam béo ngủ, đuôi thò khỏi bàn
+    const br = f % 4 < 2 ? 1 : 0;
+    px(ctx, r - 1, d - 7 - br, 13, 7 + br, "#E0A23C");
+    px(ctx, r + 2, d - 7 - br, 1, 3, "#B87E24"); px(ctx, r + 5, d - 7 - br, 1, 3, "#B87E24");
+    px(ctx, r + 9, d - 9, 6, 6, "#E0A23C");
+    px(ctx, r + 9, d - 11, 2, 2, "#E0A23C"); px(ctx, r + 13, d - 11, 2, 2, "#E0A23C");
+    px(ctx, r + 10, d - 6, 2, 1, "#5C4332"); px(ctx, r + 13, d - 6, 1, 1, "#5C4332");
+    px(ctx, r + 11, d - 4, 3, 1, "#F5F7FA");
+    px(ctx, r - 2, d, 2, 5, "#E0A23C");                                // đuôi buông xuống mép bàn
+    if (f % 4 >= 2) { ctx.fillStyle = "#8B93AD"; ctx.font = "6px monospace"; ctx.fillText("z", r + 15, d - 11); }
+  }
+}
+function spDecorFloor(ctx, id, x, fy, f) {
+  const u = x + 6;                                                    // gầm bàn: u..u+23
+  if (id === "slippers") {                                             // dép tổ ong
+    [2, 11].forEach((o) => {
+      px(ctx, u + o, fy - 2, 8, 2, "#E8EDF2"); px(ctx, u + o + 1, fy - 3, 4, 1, "#4F6BD8");
+      px(ctx, u + o + 2, fy - 1, 1, 1, "#B5BAC8"); px(ctx, u + o + 5, fy - 1, 1, 1, "#B5BAC8");
+    });
+  } else if (id === "noodles") {                                       // thùng mì tôm dự trữ
+    px(ctx, u + 3, fy - 11, 17, 11, "#C98B52"); px(ctx, u + 3, fy - 11, 17, 1, "#E0B070");
+    px(ctx, u + 10, fy - 11, 3, 3, "#E8DCC0");
+    px(ctx, u + 5, fy - 7, 13, 5, "#C8322B"); px(ctx, u + 7, fy - 6, 9, 1, "#F2C14E"); px(ctx, u + 7, fy - 4, 6, 1, "#F5F7FA");
+  } else if (id === "fan") {                                           // quạt mini, cánh quay
+    px(ctx, u + 6, fy - 2, 11, 2, "#3A3E50"); px(ctx, u + 10, fy - 6, 3, 4, "#565C6B");
+    px(ctx, u + 6, fy - 16, 11, 10, "#B5BAC8"); px(ctx, u + 7, fy - 15, 9, 8, "#E8EDF2");
+    if (f % 2) px(ctx, u + 7, fy - 11, 9, 1, "#8A8FA0"); else px(ctx, u + 11, fy - 15, 1, 8, "#8A8FA0");
+    px(ctx, u + 10, fy - 12, 3, 3, "#3A3E50");
+  } else if (id === "pillow") {                                        // gối ôm ngủ trưa
+    px(ctx, u, fy - 7, 22, 7, "#F8E3E8"); px(ctx, u, fy - 1, 22, 1, "#E0B8C4");
+    px(ctx, u - 1, fy - 6, 1, 5, "#E0B8C4"); px(ctx, u + 22, fy - 6, 1, 5, "#E0B8C4");
+    [3, 9, 15].forEach((o) => px(ctx, u + o, fy - 5 + (o % 2), 2, 2, "#E0588A"));
+  } else if (id === "corgi") {                                         // corgi nằm ngủ, thở phập phồng
+    const br = f % 4 < 2 ? 1 : 0;
+    px(ctx, u + 2, fy - 7 - br, 16, 7 + br, "#E0A23C"); px(ctx, u + 4, fy - 2, 12, 2, "#F5F7FA");
+    px(ctx, u, fy - 6, 2, 2, "#E0A23C");
+    px(ctx, u + 16, fy - 9, 7, 7, "#E0A23C");
+    px(ctx, u + 16, fy - 12, 2, 3, "#C47F22"); px(ctx, u + 21, fy - 12, 2, 3, "#C47F22");
+    px(ctx, u + 20, fy - 5, 3, 3, "#F5F7FA"); px(ctx, u + 22, fy - 5, 1, 1, "#1E1826");
+    px(ctx, u + 18, fy - 7, 2, 1, "#5C4332");
+  }
+}
+// đặc quyền cấp bậc quanh chỗ player: thảm đỏ (vẽ TRƯỚC ghế) / bảng tên treo mép bàn (vẽ SAU bàn)
+function spRankRug(ctx, sx, fy) {
+  px(ctx, sx - 8, fy, 86, 3, "#8C1F2B"); px(ctx, sx - 8, fy, 86, 1, "#F2C14E"); px(ctx, sx - 8, fy + 2, 86, 1, "#5E1520");
+}
+function spNamePlate(ctx, x, fy, col) {
+  px(ctx, x + 9, fy - 23, 16, 5, "#1E2230"); px(ctx, x + 10, fy - 22, 14, 3, col);
+  px(ctx, x + 12, fy - 21, 10, 1, "#3A3E50");
+}
+// MÀN ĂN MỪNG THĂNG CHỨC (mọi cảnh): pháo giấy rơi + băng rôn giữa trần. p = { name, k 0..1 }
+function spPromo(ctx, W, H, t, p) {
+  const cols = ["#F2C14E", "#E0588A", "#4EC9A8", "#6FA8DC", "#F0622B", "#FFFFFF"];
+  for (let i = 0; i < 46; i++) {
+    const x = ((i * 97) % W + Math.sin(t / 400 + i) * 4) | 0;
+    const y = ((t / (14 + (i % 5) * 3) + i * 23) % (H + 10)) - 6;
+    px(ctx, x, y | 0, i % 3 ? 2 : 1, i % 2 ? 2 : 1, cols[i % cols.length]);
+  }
+  const msg = "THĂNG CHỨC: " + String(p.name || "").toUpperCase() + "!";
+  const bw = msg.length * 5 + 16, bx = ((W - bw) / 2) | 0, by = 6 + (Math.floor(t / 300) % 2);
+  px(ctx, bx - 1, by - 1, bw + 2, 15, "#5E1520"); px(ctx, bx, by, bw, 13, "#C8322B"); px(ctx, bx, by, bw, 1, "#F0622B");
+  px(ctx, bx - 5, by + 3, 5, 9, "#8C1F2B"); px(ctx, bx + bw, by + 3, 5, 9, "#8C1F2B");
+  ctx.fillStyle = Math.floor(t / 200) % 2 ? "#FBE79B" : "#FFFFFF"; ctx.font = "bold 8px monospace"; ctx.textAlign = "center";
+  ctx.fillText(msg, W / 2, by + 10); ctx.textAlign = "left";
 }
 function spCabinetM(ctx, x, fy, P) {          // tủ hồ sơ be 3 ngăn
   px(ctx, x, fy - 32, 20, 32, P.cab);
@@ -612,6 +746,10 @@ function officeHigh(ctx, av, f, W, H, night, t) {
   const P = night ? HI_NIGHT : HI_DAY;
   const fy = H - 10, cy = fy - 48;
   const evt = officeEvent(t, night);
+  // cấp bậc + đồ bày bàn của player (bar.js bơm globalThis.CAREER từ src/shared/career.js)
+  const CR = globalThis.CAREER || {};
+  const myDecor = { left: "", right: "lamp", floor: "", ...(CR.decor || {}) };
+  const myRank = typeof RANKS !== "undefined" ? RANKS[Math.max(0, Math.min(CR.level | 0, RANKS.length - 1))] : null;
   // trần + đèn tuýp
   px(ctx, 0, 0, W, 3, P.ceil);
   [0.18, 0.46, 0.72].forEach((p) => {
@@ -777,7 +915,8 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     const sx = (W * p) | 0;
     if (sx + 66 > wr) return;                                       // màn hẹp → bớt bàn
     const deskX = sx + 28;
-    spSeatChair(ctx, sx, fy);
+    if (idx === PLAYER && myRank && myRank.rug) spRankRug(ctx, sx, fy);
+    spSeatChair(ctx, sx, fy, idx === PLAYER && myRank ? myRank.chair : null);
     let screenOn = !night, lampOn = false, shopping = false;
     const zzz = () => {
       if (f % 4 >= 2) {
@@ -907,7 +1046,13 @@ function officeHigh(ctx, av, f, W, H, night, t) {
         px(ctx, sx2, sy, sizeP, 2, rise < 12 ? "#8A8FA0" : "#B5BAC8");
       }
     } else {
-      spModernDesk(ctx, deskX, fy, P, screenOn, f + idx, idx === PLAYER ? 3 : (idx % 2 ? 1 : 2), lampOn);
+      spModernDesk(ctx, deskX, fy, P, screenOn, f + idx, idx === PLAYER ? 0 : (idx % 2 ? 1 : 2), lampOn);
+      if (idx === PLAYER) {                                         // góc bàn của tôi: đồ mua bằng xu + bảng tên
+        spDecorLeft(ctx, myDecor.left, deskX, fy, f);
+        spDecorRight(ctx, myDecor.right, deskX, fy, f, lampOn);
+        spDecorFloor(ctx, myDecor.floor, deskX, fy, f);
+        if (myRank && myRank.plate) spNamePlate(ctx, deskX, fy, myRank.plate);
+      }
       if (idx !== PLAYER && friendOf(idx) && occupied.includes(sx)) {   // tên bạn bè trên đầu
         const nm = String(friendOf(idx).name || "").slice(0, 9);
         px(ctx, sx - 1, cy - 9, nm.length * 4 + 5, 8, "rgba(20,18,36,0.75)");
@@ -1382,4 +1527,6 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
     case "off":
     default:         sceneSleep(ctx, f, W, H); break;
   }
+  const promo = globalThis.PROMO;                                     // bar.js bật khi vừa lên cấp
+  if (promo && promo.name) spPromo(ctx, W, H, t, promo);
 }

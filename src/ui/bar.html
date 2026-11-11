@@ -18,7 +18,10 @@
   #panel header { display: flex; align-items: center; gap: 8px; }
   #panel .meters { flex-direction: column; gap: 4px; }
   #panel .meter > span { width: 72px; }
-  #panel .stats { flex: none; width: 230px; }
+  #panel .stats { flex: none; width: 300px; }
+  .rank-pill { font-size: 8px; font-weight: 700; letter-spacing: 1px; padding: 2px 6px;
+               color: var(--gold); box-shadow: 0 0 0 1px var(--gold); white-space: nowrap; }
+  .meter .track i.rank { background: var(--gold); }
 
   #stripWrap {
     flex: 1; position: relative; min-height: 0; overflow: hidden;
@@ -46,19 +49,23 @@
     <header>
       <strong id="charName">Bé Na</strong>
       <span id="stateLabel" class="state-pill">...</span>
+      <span id="rankPill" class="rank-pill">THỰC TẬP SINH</span>
       <button id="editBtn" title="Chỉnh nhân vật">✎</button>
+      <button id="shopBtn" title="Cửa hàng góc bàn — tiêu xu lương, xem lộ trình thăng chức">🛒</button>
       <button id="devBtn" title="Dashboard test sự kiện">🧪</button>
       <button id="recapBtn" title="Thẻ tổng kết + sổ sưu tầm (lưu ảnh để khoe)">🏆</button>
     </header>
     <div class="meters">
       <div class="meter"><span>TÂM TRẠNG</span><div class="track"><i id="moodBar"></i></div></div>
       <div class="meter"><span>NĂNG LƯỢNG</span><div class="track"><i id="energyBar"></i></div></div>
+      <div class="meter" id="rankMeter"><span>THĂNG CHỨC</span><div class="track"><i id="rankBar" class="rank"></i></div></div>
     </div>
   </div>
   <div class="stats">
     <div><em id="workMin">0</em><span>PHÚT LÀM</span></div>
     <div><em id="meetMin">0</em><span>PHÚT HỌP</span></div>
     <div><em id="salaryCount">—</em><span>TỚI LƯƠNG</span></div>
+    <div><em id="coinCount">0</em><span>XU</span></div>
   </div>
   <div class="demo-bar">
     <span>XEM THỬ</span>
@@ -85,6 +92,7 @@
 <script src="../art/sprites.js"></script>
 <script src="../art/scenes-strip.js"></script>
 <script src="../shared/state.js"></script>
+<script src="../shared/career.js"></script>
 <script src="bar.js"></script>
 </body>
 </html>

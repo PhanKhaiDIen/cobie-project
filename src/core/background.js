@@ -56,8 +56,15 @@ const DEFAULTS = {
   job: "",             // ngành (it | ketoan | luat | marketing | "") → câu thoại riêng
   dayKey: "",
   reason: "",          // lý do của trạng thái hiện tại (chẩn đoán)
-  salaryShownFor: ""   // "YYYY-MM" đã bắn sự kiện lương
+  salaryShownFor: "",  // "YYYY-MM" đã bắn sự kiện lương
+  // THĂNG CHỨC + XU (src/shared/career.js). Đồ đã mua / đang bày / cấp đã ăn mừng do shop.js, bar.js
+  // ghi — KHÔNG có trong DEFAULTS nên getData() không đọc và detect() không ghi đè.
+  careerMinutes: -1,   // tổng phút làm + họp; -1 = chưa khởi tạo → lấy từ lịch sử 14 ngày
+  coinPoints: 0,       // 1 điểm / phút làm-họp, thêm 1 / phút tăng ca; 6 điểm = 1 xu
+  coinsBonus: 0,       // xu thưởng ngày lương
+  paydayBonusFor: ""   // "YYYY-M" đã thưởng ngày lương
 };
+const PAYDAY_BONUS = 150;   // = career.js
 
 function hostMatches(url, hosts) {
   try {
@@ -102,6 +109,14 @@ async function detect(countMinutes = false) {
     data.slackMinutesToday = 0; data.overtimeMinutesToday = 0; data.maxTabsToday = 0;
     data.longestStreakToday = 0; data.bossScoldToday = 0;
   }
+  // người dùng cũ: khởi tạo kinh nghiệm + xu từ lịch sử đã có (một lần)
+  if (data.careerMinutes < 0) {
+    const days = Object.values(data.history || {});
+    const sum = (k) => days.reduce((s, d) => s + (d[k] || 0), 0);
+    data.careerMinutes = sum("work") + sum("meet") + (data.workMinutesToday || 0) + (data.meetingMinutesToday || 0);
+    data.coinPoints = data.careerMinutes + sum("ot") + (data.overtimeMinutesToday || 0);
+  }
+  const before = { w: data.workMinutesToday || 0, m: data.meetingMinutesToday || 0, o: data.overtimeMinutesToday || 0 };
 
   // --- Ngày lương? (ưu tiên cao nhất trong ngày đó) ---
   // Tháng ngắn hơn salaryDay (vd 31 trong tháng 30 ngày) → lấy ngày cuối tháng.
@@ -188,7 +203,17 @@ async function detect(countMinutes = false) {
   if (isSalaryDay) {
     state = "salary"; reason = "hôm nay là ngày lương (" + data.salaryDay + ")";
     data.salaryShownFor = monthKey;
+    if (data.paydayBonusFor !== monthKey) {           // xu thưởng ngày lương, mỗi tháng một lần
+      data.coinsBonus = (data.coinsBonus || 0) + PAYDAY_BONUS;
+      data.paydayBonusFor = monthKey;
+    }
   }
+
+  // kinh nghiệm + xu: cộng đúng phần bộ đếm vừa tăng ở lượt này
+  const dWork = (data.workMinutesToday || 0) - before.w, dMeet = (data.meetingMinutesToday || 0) - before.m;
+  const dOt = (data.overtimeMinutesToday || 0) - before.o;
+  if (dWork + dMeet > 0) data.careerMinutes += dWork + dMeet;
+  if (dWork + dMeet + dOt > 0) data.coinPoints = (data.coinPoints || 0) + dWork + dMeet + dOt;
   data.reason = reason;      // vì sao ra trạng thái này — thanh dưới hiện khi rê chuột vào nhãn trạng thái
 
   data.state = state;

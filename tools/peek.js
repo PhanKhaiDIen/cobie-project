@@ -163,6 +163,7 @@ globalThis.document = { createElement: () => new FakeCanvas() };
 globalThis.Image = FakeImage;
 for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js"])
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/art", f), "utf8"), { filename: f });
+vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/shared/career.js"), "utf8"), { filename: "career.js" });
 
 /* ---------------- tham số ---------------- */
 const argv = process.argv.slice(2);
@@ -174,7 +175,13 @@ if (!argv.length) { console.log(fs.readFileSync(__filename, "utf8").split("\n").
 
 const AV = { gender: 0, skin: 1, hairColor: 1, shirt: 1, hair: 3, wear: 1 };
 // biến môi trường để thử phản ứng: CONT (phút liên tục) TABS MEET (phút họp) WEND (giờ tan) DATE=2026-12-24 CAPY=1 FRIEND=Tên
+// góc bàn / thăng chức: LEVEL=0-6  DECOR=trái,phải,gầm (vd DECOR=duck,cat,corgi)  PROMO=1 (băng rôn lên chức)
 const E = process.env;
+if (E.LEVEL || E.DECOR) {
+  const [left = "", right = "lamp", floor = ""] = (E.DECOR || "").split(",");
+  globalThis.CAREER = { level: +(E.LEVEL || 0), decor: { left, right: right || "lamp", floor } };
+}
+if (E.PROMO) globalThis.PROMO = { name: RANKS[Math.max(1, +(E.LEVEL || 1))].name };
 globalThis.WORK_STATS = { workMin: 120, continuous: +(E.CONT || 10), tabs: +(E.TABS || 8), meetMin: +(E.MEET || 0),
                           workEnd: E.WEND != null ? +E.WEND : 18 };
 if (E.DATE) globalThis.FORCE_DATE = E.DATE;
