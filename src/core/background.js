@@ -10,6 +10,8 @@ const MEETING_HOSTS = [
   "whereby.com",
   "webex.com"
 ];
+// Teams còn là app CHAT hằng ngày → chỉ tính "họp" khi tab đang PHÁT TIẾNG (có người nói)
+const AUDIBLE_ONLY_MEETING = ["teams.microsoft.com", "teams.live.com"];
 
 const WORK_HOSTS = [
   "docs.google.com", "sheets.google.com", "slides.google.com",
@@ -26,10 +28,16 @@ const WORK_HOSTS = [
 ];
 
 const SLACK_HOSTS = [
-  "facebook.com", "instagram.com", "tiktok.com",
-  "youtube.com", "shopee.vn", "lazada.vn", "tiki.vn",
-  "threads.net", "x.com", "twitter.com", "reddit.com",
-  "netflix.com", "vnexpress.net", "kenh14.vn", "soha.vn"
+  // mạng xã hội + video
+  "facebook.com", "instagram.com", "tiktok.com", "youtube.com", "threads.net", "x.com", "twitter.com",
+  "reddit.com", "pinterest.com", "twitch.tv", "bilibili.com", "9gag.com",
+  // phim + nhạc
+  "netflix.com", "fptplay.vn", "vieon.vn", "tv360.vn", "spotify.com", "zingmp3.vn", "nhaccuatui.com",
+  // mua sắm
+  "shopee.vn", "lazada.vn", "tiki.vn", "sendo.vn", "dienmayxanh.com", "thegioididong.com",
+  // báo + diễn đàn
+  "vnexpress.net", "kenh14.vn", "soha.vn", "24h.com.vn", "dantri.com.vn", "znews.vn", "zingnews.vn",
+  "tuoitre.vn", "thanhnien.vn", "genk.vn", "cafef.vn", "voz.vn", "tinhte.vn", "webtretho.com",
 ];
 
 const DEFAULTS = {
@@ -40,6 +48,7 @@ const DEFAULTS = {
   workStart: 9,        // giờ bắt đầu làm
   workEnd: 18,         // giờ tan làm
   salaryDay: 25,       // ngày nhận lương hàng tháng
+  workSaturday: false, // có làm thứ 7 không (chủ nhật luôn nghỉ) — màn tạo nhân vật ghi
   // runtime
   state: "off",        // off | working | meeting | slacking | break | overtime | home | salary
   lastActive: 0,
@@ -140,45 +149,61 @@ async function detect(countMinutes = false) {
   }
 
   // --- Đang họp? Tab trang họp đang PHÁT TIẾNG (ở bất kỳ đâu), hoặc chính là tab đang nhìn.
-  //     (Trước đây tab họp chỉ cần "active" trong MỘT cửa sổ nền bất kỳ là dính "họp" suốt.) ---
+  //     (Trước đây tab họp chỉ cần "active" trong MỘT cửa sổ nền bất kỳ là dính "họp" suốt.)
+  //     Teams chỉ tính khi phát tiếng — mở Teams để CHAT không phải đi họp. ---
   const allTabs = await chrome.tabs.query({});
-  const meetingTab = allTabs.find(
-    (t) => t.url && hostMatches(t.url, MEETING_HOSTS) &&
-           (t.audible || (chromeFocused && activeTab && t.id === activeTab.id))
-  );
+  const meetingTab = allTabs.find((t) => {
+    if (!t.url || !hostMatches(t.url, MEETING_HOSTS)) return false;
+    if (t.audible) return true;
+    return !hostMatches(t.url, AUDIBLE_ONLY_MEETING) && chromeFocused && activeTab && t.id === activeTab.id;
+  });
 
   // --- Idle? ---
   const idleState = await chrome.idle.queryState(300); // 5 phút không động
 
+  // --- Giờ giấc + ngày nghỉ (chủ nhật luôn nghỉ, thứ 7 tuỳ workSaturday) ---
   const hour = now.getHours() + now.getMinutes() / 60;
-  const inWorkHours = hour >= data.workStart && hour < data.workEnd;
-  const afterHours = hour >= data.workEnd && hour < 24;
+  const dow = now.getDay();
+  const dayOff = dow === 0 || (dow === 6 && !data.workSaturday);
+  const inWorkHours = !dayOff && hour >= data.workStart && hour < data.workEnd;
+  const early = !dayOff && hour >= 5 && hour < data.workStart;           // đi làm sớm = vẫn là làm việc
+  // đang LÀM: trong giờ / đến sớm → làm việc; sau giờ tan, qua nửa đêm, ngày nghỉ → tăng ca
+  const workState = inWorkHours || early ? "working" : "overtime";
+  // đang NGHỈ: trong giờ → giải lao; 23h-6h → đi ngủ; còn lại → ở nhà
+  const restState = inWorkHours ? "break" : hour >= 23 || hour < 6 ? "off" : "home";
 
   const host = (() => { try { return new URL(activeUrl).hostname.replace(/^www\./, ""); } catch { return ""; } })();
+  const slackSite = hostMatches(activeUrl, SLACK_HOSTS);
+  // đang XEM VIDEO (tab giải trí phát tiếng): không chạm chuột 5 phút vẫn là đang xem, không phải rời máy
+  const watching = idleState === "idle" && chromeFocused && slackSite && !!activeTab && !!activeTab.audible;
+
   let state = "off", reason = "";
   if (meetingTab) {
     state = "meeting"; reason = "tab họp " + (meetingTab.audible ? "đang phát tiếng" : "đang mở");
     if (countMinutes) data.meetingMinutesToday += 1;
-  } else if (idleState !== "active") {
-    state = inWorkHours ? "break" : "home"; reason = "máy không động 5 phút (" + idleState + ")";
+  } else if (idleState !== "active" && !watching) {
+    state = restState; reason = "máy không động 5 phút (" + idleState + ")";
   } else if (!chromeFocused) {
     // Đang dùng ỨNG DỤNG KHÁC (Word, Excel, app chat…): Chrome không được focus nên tab cũ không nói
     // lên điều gì — trước đây để YouTube mở ở Chrome rồi sang Word làm việc vẫn bị tính "lướt web".
-    state = inWorkHours ? "working" : afterHours ? "overtime" : "home"; reason = "đang dùng ứng dụng ngoài Chrome";
+    // Ngày nghỉ thì không đoán là đang làm (có thể đang chơi game, xem phim bằng app).
+    state = dayOff ? "home" : workState; reason = "đang dùng ứng dụng ngoài Chrome";
     if (state !== "home" && countMinutes) data.workMinutesToday += 1;
-  } else if (hostMatches(activeUrl, SLACK_HOSTS)) {
-    state = "slacking"; reason = "trang giải trí: " + host;
+  } else if (slackSite) {
+    // lướt mạng TRONG giờ làm mới là "trốn việc"; ngoài giờ / ngày nghỉ là đang nghỉ ở nhà
+    state = inWorkHours ? "slacking" : "home"; reason = (watching ? "đang xem video: " : "trang giải trí: ") + host;
   } else if (hostMatches(activeUrl, WORK_HOSTS)) {
-    state = afterHours ? "overtime" : "working"; reason = "trang công việc: " + host;
+    state = workState; reason = "trang công việc: " + host;
     if (countMinutes) data.workMinutesToday += 1;
   } else if (activeUrl) {
-    // trang khác: coi là làm việc nhẹ trong giờ, ngoài giờ coi như lướt web
-    state = inWorkHours ? "working" : afterHours ? "overtime" : "home"; reason = "trang khác: " + (host || activeUrl.slice(0, 30));
+    // trang khác: ngày làm thì coi là làm việc nhẹ (ngoài giờ = tăng ca), ngày nghỉ thì coi như ở nhà
+    state = dayOff ? "home" : workState; reason = "trang khác: " + (host || activeUrl.slice(0, 30));
     if (state !== "home" && countMinutes) data.workMinutesToday += 1;
   } else {
-    state = inWorkHours ? "break" : "home"; reason = "không có tab nào đang mở";
+    state = restState; reason = "không có tab nào đang mở";
   }
-  if (!inWorkHours) reason += ` · ngoài giờ làm ${data.workStart}h-${data.workEnd}h`;
+  if (dayOff) reason += " · hôm nay ngày nghỉ";
+  else if (!inWorkHours) reason += ` · ngoài giờ làm ${data.workStart}h-${data.workEnd}h`;
 
   // số tab web đang mở (bỏ trang của chính extension)
   data.tabCount = allTabs.filter((t) => t.url && !t.url.startsWith("chrome-extension://")).length;
@@ -234,7 +259,7 @@ async function detect(countMinutes = false) {
   }
 
   // seenEvents / bossScoldToday / friends do trang khác ghi → không ghi đè bằng bản đọc cũ
-  for (const k of ["seenEvents", "bossScoldToday", "friends", "avatar", "name", "job", "configured", "workStart", "workEnd", "salaryDay"]) delete data[k];
+  for (const k of ["seenEvents", "bossScoldToday", "friends", "avatar", "name", "job", "configured", "workStart", "workEnd", "salaryDay", "workSaturday"]) delete data[k];
   if (dayReset) data.bossScoldToday = 0;
   await chrome.storage.local.set(data);
 }

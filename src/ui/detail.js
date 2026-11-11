@@ -112,6 +112,19 @@ function showCreator() {
   };
   renderJobs();
 
+  /* ---- thứ 7: nghỉ hay làm (chủ nhật luôn nghỉ) — background.js tính ngày nghỉ theo đây ---- */
+  let workSaturday = !!cfg.workSaturday;
+  const renderSat = () => {
+    $("#satSt").innerHTML = "";
+    [[false, "Nghỉ thứ 7"], [true, "Làm thứ 7"]].forEach(([v, label]) => {
+      const b = document.createElement("button");
+      b.className = "chip" + (workSaturday === v ? " on" : ""); b.textContent = label; b.type = "button";
+      b.onclick = () => { workSaturday = v; renderSat(); };
+      $("#satSt").appendChild(b);
+    });
+  };
+  renderSat();
+
   /* ---- MÃ NHÂN VẬT: "DNA1." + base64(JSON {n: tên, a: [giới, da, màu tóc, màu áo, tóc, đồ]}) — không qua máy chủ ---- */
   const encodeCode = (name, a) => "DNA1." + btoa(unescape(encodeURIComponent(JSON.stringify(
     { n: name, a: [a.gender | 0, a.skin | 0, a.hairColor | 0, a.shirt | 0, a.hair | 0, a.wear | 0] }))));
@@ -188,7 +201,7 @@ function showCreator() {
       workStart: Math.min(23, Math.max(0, +$("#startInput").value || 9)),
       workEnd: Math.min(24, Math.max(1, +$("#endInput").value || 18)),
       salaryDay: Math.min(31, Math.max(1, +$("#salaryInput").value || 25)),
-      job, friends
+      job, friends, workSaturday
     });
     chrome.runtime.sendMessage("detect-now");
     window.close(); // xong việc → đóng; windows.js sẽ tự mở/focus thanh ngang
