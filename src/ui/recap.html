@@ -2,46 +2,43 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8" />
+<script src="pxui.js"></script>
 <link rel="stylesheet" href="bar.css" />
 <title>Đồng Nghiệp Ảo — Tổng kết</title>
 <style>
-  body { margin: 0; padding: 10px 12px 12px; overflow-y: auto; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-  .tabs button { flex: 1; border: none; padding: 7px 4px; font: inherit; font-size: 10px; letter-spacing: 1px; cursor: pointer;
-                 background: var(--panel2); color: var(--ink); box-shadow: 0 0 0 2px var(--line); }
-  .tabs button.on { background: var(--gold); color: #3A2B00; box-shadow: 0 0 0 2px var(--gold); }
+  body { margin: 0; padding: calc(var(--u) * 4) calc(var(--u) * 5); overflow-y: auto; background: var(--wood); }
+  .tabs { margin: var(--u) var(--u) calc(var(--u) * 5); }
   #cardWrap { display: flex; justify-content: center; }
   /* thẻ 9:16 tự co theo chiều cao cửa sổ (màn hình thấp vẫn thấy trọn thẻ + nút) */
-  #card { height: min(640px, calc(100vh - 150px)); aspect-ratio: 9 / 16; width: auto; box-shadow: 0 0 0 2px var(--line); }
-  #err { color: #E0588A; font-size: 10px; white-space: pre-wrap; margin: 6px 0; }
-  .actions { display: flex; gap: 8px; margin-top: 10px; }
-  .actions button { flex: 1; border: none; padding: 9px 4px; font: inherit; font-size: 11px; letter-spacing: 1px; cursor: pointer;
-                    background: var(--teal); color: #10251F; box-shadow: 0 0 0 2px var(--line); }
-  .actions button.alt { background: var(--panel2); color: var(--ink); }
-  #hint { font-size: 9px; color: var(--soft); margin: 8px 0 0; text-align: center; min-height: 12px; }
-  #book { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  #book div { background: var(--panel); box-shadow: 0 0 0 2px var(--line); padding: 7px 8px; font-size: 10px; }
-  #book div.got { box-shadow: 0 0 0 2px var(--teal); }
-  #book div.rare.got { box-shadow: 0 0 0 2px var(--gold); }
-  #book b { display: block; color: var(--gold); font-size: 11px; margin-bottom: 2px; }
-  #book div:not(.got) b { color: var(--soft); }
-  #book span { color: var(--soft); font-size: 9px; }
-  #bookHead { font-size: 11px; color: var(--gold); margin: 2px 0 8px; letter-spacing: 1px; }
+  #card { height: min(640px, calc(100vh - 160px)); aspect-ratio: 9 / 16; width: auto; box-shadow: var(--out); image-rendering: pixelated; }
+  #err { color: var(--berry); white-space: pre-wrap; margin: 6px 0; }
+  .actions { display: flex; gap: calc(var(--u) * 3); margin: calc(var(--u) * 5) var(--u) 0; }
+  .actions .key { flex: 1; padding: calc(var(--u) * 2.5) var(--u); }
+  #hint { color: var(--soft); margin: calc(var(--u) * 3) 0 0; text-align: center; min-height: 1.3em; }
+  #book { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); padding: 0 var(--u); }
+  #book div { padding: calc(var(--u) * 2) calc(var(--u) * 3); display: flex; flex-direction: column; gap: var(--u); }
+  #book div:not(.got) { filter: brightness(.82) saturate(.6); }
+  #book div.got { box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) var(--leaf); }
+  #book div.rare.got { box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) var(--gold); }
+  #book b { font-weight: 400; }
+  #book div:not(.got) b { color: var(--ink-mid); }
+  #book span { color: var(--ink-mid); }
+  #bookHead { color: var(--gold-lt); margin: 0 var(--u) calc(var(--u) * 3); }
 </style>
 </head>
 <body>
   <div class="tabs" id="tabs">
-    <button data-tab="day" class="on">HÔM NAY</button>
-    <button data-tab="week">7 NGÀY</button>
-    <button data-tab="book">SỔ SƯU TẦM</button>
+    <button data-tab="day" class="on">Hôm nay</button>
+    <button data-tab="week">7 ngày</button>
+    <button data-tab="book"><i data-ic="book"></i>Sổ sưu tầm</button>
   </div>
 
   <div id="err"></div>
   <section id="cardPane">
     <div id="cardWrap"><canvas id="card" width="1080" height="1920"></canvas></div>
     <div class="actions">
-      <button id="saveBtn">💾 LƯU ẢNH 9:16</button>
-      <button id="copyBtn" class="alt">📋 SAO CHÉP ẢNH</button>
+      <button id="saveBtn" class="key leaf"><i data-ic="save"></i>Lưu ảnh 9:16</button>
+      <button id="copyBtn" class="key plain"><i data-ic="copy"></i>Sao chép ảnh</button>
     </div>
     <p id="hint">Ảnh 1080×1920 — đăng story / TikTok / Threads vừa khung.</p>
   </section>
@@ -56,6 +53,7 @@
 <script src="../art/sprites.js"></script>
 <script src="../art/scenes-strip.js"></script>
 <script src="../shared/state.js"></script>
+<script src="../shared/career.js"></script>
 <script src="recap.js"></script>
 </body>
 </html>

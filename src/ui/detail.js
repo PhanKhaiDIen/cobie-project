@@ -141,7 +141,7 @@ function showCreator() {
     if (friends.length >= 4) friends.shift();
     friends.push(fr); $("#friendCode").value = ""; renderFriends();
   };
-  $("#copyCode").onclick = async () => { refreshCode(); try { await navigator.clipboard.writeText($("#myCode").value); $("#copyCode").textContent = "ĐÃ CHÉP"; } catch { $("#myCode").select(); } };
+  $("#copyCode").onclick = async () => { refreshCode(); try { await navigator.clipboard.writeText($("#myCode").value); $("#copyCode").textContent = "Đã chép"; } catch { $("#myCode").select(); } };
   $("#nameInput").addEventListener("input", refreshCode);
   document.querySelector("#creator").addEventListener("click", () => setTimeout(refreshCode, 0));
   renderFriends();

@@ -18,15 +18,22 @@ const PAYDAY_BONUS = 150;
 // h = số GIỜ làm + họp tích luỹ để lên cấp: nhịp công sở thật TUA NHANH ×3 (thật: thử việc 2 tháng,
 // chuyên viên 1 năm … chủ tịch 15 năm). Extension ghi nhận ~6 giờ/ngày × 22 ngày ≈ 130 giờ/tháng.
 // t = thời gian ước tính hiện trong cửa hàng. chair = màu ghế [tối, sáng], plate = màu bảng tên ("" = chưa có)
+// card = màu dải bên trái THẺ NHÂN VIÊN trên thanh (lên cấp = "cấp thẻ mới")
 const RANKS = [
-  { name: "Thực tập sinh", h: 0,    t: "",            chair: ["#22262F", "#3A3E50"], plate: "" },
-  { name: "Nhân viên",     h: 88,   t: "≈ 3 tuần",    chair: ["#22262F", "#3A3E50"], plate: "#B5BAC8" },
-  { name: "Chuyên viên",   h: 520,  t: "≈ 4 tháng",   chair: ["#2E5E8C", "#4F86B8"], plate: "#B5BAC8" },
-  { name: "Trưởng nhóm",   h: 1300, t: "≈ 10 tháng",  chair: ["#2C6A5E", "#4EC9A8"], plate: "#C98B52" },
-  { name: "Trưởng phòng",  h: 2600, t: "≈ 20 tháng",  chair: ["#6B3E26", "#9C6440"], plate: "#C98B52" },
-  { name: "Giám đốc",      h: 4680, t: "≈ 3 năm",     chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
-  { name: "Chủ tịch",      h: 7800, t: "≈ 5 năm",     chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
+  { name: "Thực tập sinh", h: 0,    t: "",            card: "#B5BAC8", chair: ["#22262F", "#3A3E50"], plate: "" },
+  { name: "Nhân viên",     h: 88,   t: "≈ 3 tuần",    card: "#9ED4E8", chair: ["#22262F", "#3A3E50"], plate: "#B5BAC8" },
+  { name: "Chuyên viên",   h: 520,  t: "≈ 4 tháng",   card: "#6FA8DC", chair: ["#2E5E8C", "#4F86B8"], plate: "#B5BAC8" },
+  { name: "Trưởng nhóm",   h: 1300, t: "≈ 10 tháng",  card: "#8FD16A", chair: ["#2C6A5E", "#4EC9A8"], plate: "#C98B52" },
+  { name: "Trưởng phòng",  h: 2600, t: "≈ 20 tháng",  card: "#D9A06A", chair: ["#6B3E26", "#9C6440"], plate: "#C98B52" },
+  { name: "Giám đốc",      h: 4680, t: "≈ 3 năm",     card: "#E0606A", chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
+  { name: "Chủ tịch",      h: 7800, t: "≈ 5 năm",     card: "#E8B04A", chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
 ];
+// mã nhân viên cố định theo tên: "NV-0214"
+function empCodeOf(name) {
+  let h = 7;
+  for (const ch of String(name || "")) h = (h * 31 + ch.codePointAt(0)) % 9973;
+  return "NV-" + String(h).padStart(4, "0");
+}
 // điều mở ra ở mỗi cấp (hiện trong cửa hàng)
 const RANK_PERKS = [
   "Bàn + ghế cơ bản, đèn bàn",
@@ -59,7 +66,7 @@ const DECOR_ITEMS = [
   { id: "pillow",   slot: "floor", name: "Gối ôm ngủ trưa",          price: 120 },
   { id: "corgi",    slot: "floor", name: "Corgi nằm ngủ",            price: 500, lv: 1 },
 ];
-const DECOR_SLOTS = { left: "GÓC TRÁI BÀN", right: "GÓC PHẢI BÀN", floor: "DƯỚI GẦM BÀN" };
+const DECOR_SLOTS = { left: "Góc trái bàn", right: "Góc phải bàn", floor: "Dưới gầm bàn" };
 const DEFAULT_DECOR = { left: "", right: "lamp", floor: "" };
 
 function rankIndex(minutes) {

@@ -94,12 +94,26 @@ function updateStats() {
 /* ---------------- thăng chức + xu (src/shared/career.js) ---------------- */
 function updateCareer() {
   const pr = careerProgress(Math.max(0, cfg.careerMinutes || 0));
-  $("#rankPill").textContent = pr.rank.name.toUpperCase();
+  $("#rankPill").textContent = pr.rank.name;
+  $("#idSide").style.setProperty("--rank-col", pr.rank.card);
+  $("#empCode").textContent = empCodeOf(cfg.name);
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
   $("#rankMeter").title = pr.next
     ? `${pr.rank.name} → ${pr.next.name}: còn ${hoursLeftText(pr.hoursLeft)}`
     : "Đã lên tới đỉnh: " + pr.rank.name;
   $("#coinCount").textContent = coinBalance(cfg);
+}
+// ẢNH THẺ: cắt nửa người trên của sprite (khung 64×72, scale 1) vào canvas 40×36
+let portraitKey = "";
+function drawPortrait() {
+  if (!Sheets.ready || !cfg) return;
+  const key = JSON.stringify(cfg.avatar || {});
+  if (key === portraitKey) return;
+  portraitKey = key;
+  const pc = $("#portrait"), g = pc.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, pc.width, pc.height);
+  drawCharSprite(g, 0, 0, cfg.avatar || {}, -12, 0, 1, false);
 }
 // vừa lên cấp → băng rôn + pháo giấy ~12 giây trên dải cảnh, rồi ghi careerLevelSeen
 let promoUntil = 0;
@@ -173,6 +187,7 @@ function loop(t) {
   };
   globalThis.FRIENDS = (cfg && cfg.friends) || [];       // đồng nghiệp thêm bằng mã nhân vật
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
+  drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
   trackEvent(state, t);
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
@@ -210,6 +225,7 @@ chrome.storage.onChanged.addListener((changes) => {
   for (const k in changes) cfg[k] = changes[k].newValue;
   if (changes.name || changes.avatar) {
     $("#charName").textContent = $("#tagName").textContent = cfg.name || "Bé Na";
+    updateCareer();                                      // mã nhân viên theo tên
   }
   if (changes.workMinutesToday || changes.meetingMinutesToday || changes.salaryDay) {
     updateStats();

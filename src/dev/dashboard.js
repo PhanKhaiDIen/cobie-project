@@ -42,7 +42,8 @@ chrome.storage.local.get({ avatar: null }, (d) => { if (d.avatar) av = d.avatar;
 const grid = $("#evGrid");
 EVENTS.forEach(([icon, name, dur], i) => {
   const b = document.createElement("button");
-  b.textContent = `${icon} ${name}`;
+  b.className = "chip";
+  b.textContent = `${i}. ${name}`;
   b.onclick = () => {
     forced = { type: i, k: 0, dur };
     playing = true; refreshPlay();
@@ -51,8 +52,8 @@ EVENTS.forEach(([icon, name, dur], i) => {
   grid.appendChild(b);
 });
 const natBtn = document.createElement("button");
-natBtn.className = "natural";
-natBtn.textContent = "⏱ TỰ NHIÊN (lịch random thật)";
+natBtn.className = "chip natural";
+natBtn.textContent = "Tự nhiên (lịch random thật)";
 natBtn.onclick = () => {
   forced = null;
   grid.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
@@ -61,7 +62,7 @@ grid.appendChild(natBtn);
 
 /* ---- điều khiển ---- */
 function refreshPlay() {
-  $("#playBtn").textContent = playing ? "⏸ PAUSE" : "▶ PLAY";
+  $("#playBtn").textContent = playing ? "Tạm dừng" : "Chạy";
   $("#playBtn").classList.toggle("on", playing);
 }
 $("#playBtn").onclick = () => { playing = !playing; refreshPlay(); };
@@ -69,7 +70,7 @@ $("#speedSel").onchange = (e) => { speed = +e.target.value; };
 $("#nightBtn").onclick = () => {
   night = !night;
   $("#nightBtn").classList.toggle("on", night);
-  $("#nightBtn").textContent = night ? "☀ NGÀY" : "🌙 ĐÊM";
+  $("#nightBtn").textContent = night ? "Ngày" : "Đêm";
 };
 $("#loopBtn").onclick = () => {
   loopEvt = !loopEvt;
@@ -85,7 +86,7 @@ $("#hourSlider").oninput = (e) => {
 };
 $("#hourReal").onclick = () => {
   globalThis.FORCE_HOUR = null;
-  $("#hourVal").textContent = "THẬT";
+  $("#hourVal").textContent = "thật";
 };
 
 /* ---- vòng lặp render ---- */
@@ -148,7 +149,7 @@ function refreshSchedule() {
   $("#schedList").innerHTML = found.map(({ dt, ev }) => {
     const m = Math.floor(dt / 60000), s = Math.floor((dt % 60000) / 1000);
     const [icon, name] = EVENTS[ev.type];
-    return `<div><em>${m}p${String(s).padStart(2, "0")}</em> — ${icon} ${name}</div>`;
+    return `<div><em>${m}p${String(s).padStart(2, "0")}</em> — ${name}</div>`;
   }).join("") || "<div>…</div>";
 }
 refreshSchedule();

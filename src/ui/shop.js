@@ -42,8 +42,8 @@ function loop(t) {
 /* ---------------- thẻ cấp bậc + lộ trình ---------------- */
 function renderRank() {
   const pr = careerProgress(Math.max(0, cfg.careerMinutes || 0));
-  $("#rankName").textContent = pr.rank.name.toUpperCase();
-  $("#coins").textContent = "💰 " + coinBalance(cfg) + " xu";
+  $("#rankName").textContent = pr.rank.name;
+  $("#coinNum").textContent = coinBalance(cfg);
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
   $("#rankNext").textContent = pr.next
     ? `Còn ${hoursLeftText(pr.hoursLeft)} nữa lên ${pr.next.name} → ${RANK_PERKS[pr.idx + 1]}`
@@ -51,9 +51,10 @@ function renderRank() {
   $("#ranks").innerHTML = "";
   RANKS.forEach((r, i) => {
     const d = document.createElement("div");
-    d.className = i === pr.idx ? "cur" : i < pr.idx ? "done" : "";
-    d.innerHTML = `<b></b><em></em><span></span>`;
-    d.querySelector("b").textContent = (i < pr.idx ? "✓ " : "") + r.name;
+    d.className = "px-paper" + (i === pr.idx ? " cur" : i < pr.idx ? " done" : "");
+    d.innerHTML = `<i class="chip-col"></i><b></b><em></em><span></span>`;
+    d.querySelector(".chip-col").style.background = r.card;          // màu thẻ nhân viên của cấp
+    d.querySelector("b").textContent = r.name;
     d.querySelector("em").textContent = i ? r.t : "bắt đầu";
     d.querySelector("em").title = r.h + " giờ làm + họp";
     d.querySelector("span").textContent = RANK_PERKS[i];
@@ -80,16 +81,18 @@ function renderShop() {
     for (const it of items) {
       const has = it.id === "" || owned.has(it.id), on = decor[slot] === it.id, locked = !has && (it.lv || 0) > lvl;
       const card = document.createElement("div");
-      card.className = "item" + (on ? " on" : "") + (locked ? " locked" : "") +
+      card.className = "item px-paper" + (on ? " on" : "") + (locked ? " locked" : "") +
                        (trial && trial.slot === slot && trial.id === it.id && !on ? " trial" : "");
-      card.innerHTML = `<b></b><div class="row"><span class="price"></span><button></button></div>`;
+      card.innerHTML = `<b></b><div class="row"><span class="price"></span><button class="key"></button></div>`;
       card.querySelector("b").textContent = it.name;
-      card.querySelector(".price").textContent = has ? (it.id ? "đã có" : "") : locked ? "cần " + RANKS[it.lv].name : it.price + " xu";
+      const price = card.querySelector(".price");
+      price.textContent = has ? (it.id ? "đã có" : "") : locked ? "cần " + RANKS[it.lv].name : it.price + " xu";
+      if (has || locked) price.classList.add("owned");
       const btn = card.querySelector("button");
-      if (on) { btn.textContent = "ĐANG BÀY"; btn.disabled = true; }
-      else if (has) { btn.textContent = "BÀY LÊN BÀN"; btn.className = "alt"; btn.onclick = (e) => { e.stopPropagation(); equip(slot, it.id); }; }
-      else if (locked) { btn.textContent = "KHOÁ"; btn.disabled = true; }
-      else { btn.textContent = "MUA"; btn.disabled = bal < it.price; btn.onclick = (e) => { e.stopPropagation(); buy(it); }; }
+      if (on) { btn.innerHTML = pxIcon("check") + "Đang bày"; btn.className = "key leaf"; btn.disabled = true; }
+      else if (has) { btn.textContent = "Bày lên bàn"; btn.className = "key plain"; btn.onclick = (e) => { e.stopPropagation(); equip(slot, it.id); }; }
+      else if (locked) { btn.innerHTML = pxIcon("lock") + "Khoá"; btn.className = "key plain"; btn.disabled = true; }
+      else { btn.innerHTML = pxIcon("coin") + "Mua"; btn.disabled = bal < it.price; btn.onclick = (e) => { e.stopPropagation(); buy(it); }; }
       // bấm vào thẻ = XEM THỬ trên ô xem trước (kể cả món chưa mua / bị khoá)
       card.onclick = () => {
         trial = on ? null : { slot, id: it.id };

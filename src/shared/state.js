@@ -2,23 +2,23 @@
 // Thêm trạng thái mới = thêm key ở đây + core/background.js phát hiện nó
 //                      + art/scenes-*.js vẽ nó.
 const STATE_LABELS = {
-  working:  { pill: "ĐANG LÀM VIỆC", lines: ["Gõ phím lạch cạch…", "Tập trung cao độ!", "Deadline ơi chờ chút",
+  working:  { pill: "Đang làm việc", lines: ["Gõ phím lạch cạch…", "Tập trung cao độ!", "Deadline ơi chờ chút",
               "Deadline dí sát nút rồi 🔥", "Chạy KPI bằng niềm tin", "Slay cái task này phát", "Làm vì đam mê (lương)",
               "Sếp ơi em sắp xong rồi ạ (chưa)", "Flex nhẹ cái tiến độ 80%"] },
-  meeting:  { pill: "ĐANG HỌP",      lines: ["Dạ em nghe rõ ạ", "Họp nữa rồi…", "Thấy màn hình chưa ạ?",
+  meeting:  { pill: "Đang họp",      lines: ["Dạ em nghe rõ ạ", "Họp nữa rồi…", "Thấy màn hình chưa ạ?",
               "\"Họp 5 phút thôi\" — 1 tiếng trước", "Cái này gửi mail được mà…", "Em đang mute, em xin lỗi ạ",
               "Dạ anh nói lại giúp em ạ (đang lướt)"] },
-  break:    { pill: "GIẢI LAO",      lines: ["Cà phê chút đã", "Duỗi lưng cái nào", "Nghỉ 5 phút thôi, hứa!",
+  break:    { pill: "Giải lao",      lines: ["Cà phê chút đã", "Duỗi lưng cái nào", "Nghỉ 5 phút thôi, hứa!",
               "Nạp vitamin trà sữa 🧋", "Chữa lành 5 phút", "Đi tám chuyện xíu"] },
-  slacking: { pill: "ĐANG LƯỚT MẠNG",lines: ["Xem xíu thôi mà…", "Suỵt… đừng nói sếp", "Lướt tí cho tỉnh",
+  slacking: { pill: "Đang lướt mạng",lines: ["Xem xíu thôi mà…", "Suỵt… đừng nói sếp", "Lướt tí cho tỉnh",
               "Chốt đơn nhẹ cái", "Hóng drama tí rồi làm", "Ủa sếp đứng sau lưng hả?!", "Research thị trường thôi ạ"] },
-  overtime: { pill: "TĂNG CA",       lines: ["Trời tối rồi mà…", "Cố nốt rồi về", "Ly cà phê thứ 5…",
+  overtime: { pill: "Tăng ca",       lines: ["Trời tối rồi mà…", "Cố nốt rồi về", "Ly cà phê thứ 5…",
               "OT không lương nhưng có kinh nghiệm", "Mẹ ơi con chưa về được", "Ước gì được về sớm", "Chạy deadline xuyên màn đêm"] },
-  salary:   { pill: "NGÀY LƯƠNG!",   lines: ["LƯƠNG VỀ RỒIII!", "Giàu nhất hôm nay!", "Tháng này sống rồi!",
+  salary:   { pill: "Ngày lương!",   lines: ["LƯƠNG VỀ RỒIII!", "Giàu nhất hôm nay!", "Tháng này sống rồi!",
               "Lương về… rồi lương đi 💸", "Giàu được 5 phút", "Trả nợ xong là hết"] },
-  home:     { pill: "ĐÃ TAN LÀM",    lines: ["Về nhà thôi~", "Mai gặp lại nha", "Hết giờ, hết trách nhiệm",
+  home:     { pill: "Đã tan làm",    lines: ["Về nhà thôi~", "Mai gặp lại nha", "Hết giờ, hết trách nhiệm",
               "Em xin phép về trước ạ 🏃", "17:59:59 — biến!", "Tắt máy, tắt luôn Zalo"] },
-  off:      { pill: "ĐANG NGỦ",      lines: ["Zzz…"] }
+  off:      { pill: "Đang ngủ",      lines: ["Zzz…"] }
 };
 
 // Câu thoại riêng theo NGÀNH (chọn ở màn tạo nhân vật) — xen vào lúc đang làm việc / tăng ca

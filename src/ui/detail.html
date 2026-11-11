@@ -2,65 +2,78 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8" />
+<script src="pxui.js"></script>
 <link rel="stylesheet" href="bar.css" />
-<title>Đồng Nghiệp Ảo — Tạo nhân vật</title>
+<title>Đồng Nghiệp Ảo — Làm thẻ nhân viên</title>
+<style>
+  body { background: var(--wood); box-shadow: var(--bevel-wood); overflow-y: auto; }
+  #creator { padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 6); }
+  .title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .title small { color: var(--soft); }
+  .sheet { margin-top: calc(var(--u) * 4); padding: calc(var(--u) * 3) calc(var(--u) * 3) var(--u); }
+  .sheet .lbl { color: var(--ink-mid); }
+  .sheet .row.two label, .sheet .salary-lbl, .sheet .privacy { color: var(--ink-mid); }
+  .sheet .tab-pane::-webkit-scrollbar-thumb { background: var(--paper-dk); }
+</style>
 </head>
 <body>
 
-<!-- MÀN TẠO NHÂN VẬT — nhiều lựa chọn nên chia theo TAB -->
+<!-- MÀN TẠO NHÂN VẬT = "làm thẻ nhân viên" — nhiều lựa chọn nên chia theo TAB -->
 <section id="creator">
-  <h1>TẠO NHÂN VẬT</h1>
+  <div class="title"><h1>Làm thẻ nhân viên</h1><small>chọn xong bấm Bắt đầu</small></div>
   <div class="preview-wrap"><canvas id="previewCv" width="64" height="76"></canvas></div>
 
   <div class="tabs" id="tabBar">
-    <button data-tab="body" class="on">NGOẠI HÌNH</button>
-    <button data-tab="hair">TÓC</button>
-    <button data-tab="outfit">ĐỒ</button>
-    <button data-tab="info">THÔNG TIN</button>
+    <button data-tab="body" class="on">Ngoại hình</button>
+    <button data-tab="hair">Tóc</button>
+    <button data-tab="outfit">Đồ</button>
+    <button data-tab="info">Thông tin</button>
   </div>
 
-  <!-- v9: nhân vật Codex 2 lớp — giới tính + màu da/tóc/áo, kiểu tóc (10), bộ đồ (8) -->
-  <div class="tab-pane" data-pane="body">
-    <div class="row"><span class="lbl">GIỚI TÍNH</span><div class="chips" id="genderSt"></div></div>
-    <div class="row"><span class="lbl">MÀU DA</span><div class="swatches" id="skinSw"></div></div>
-    <div class="row"><span class="lbl">MÀU TÓC</span><div class="swatches" id="hairSw"></div></div>
-    <div class="row"><span class="lbl">MÀU ÁO</span><div class="swatches" id="shirtSw"></div></div>
-  </div>
-
-  <div class="tab-pane" data-pane="hair" hidden>
-    <div class="row"><span class="lbl">MÀU TÓC</span><div class="swatches" id="hairSw2"></div></div>
-    <div class="chip-grid" id="hairSt"></div>
-  </div>
-
-  <div class="tab-pane" data-pane="outfit" hidden>
-    <div class="row"><span class="lbl">MÀU ÁO</span><div class="swatches" id="shirtSw2"></div></div>
-    <div class="chip-grid" id="wearSt"></div>
-  </div>
-
-  <div class="tab-pane" data-pane="info" hidden>
-    <div class="row"><span class="lbl">TÊN</span><input id="nameInput" maxlength="12" value="Bé Na" /></div>
-    <div class="row two">
-      <label>GIỜ LÀM <input id="startInput" type="number" min="0" max="23" value="9" /></label>
-      <label>GIỜ TAN <input id="endInput" type="number" min="1" max="24" value="18" /></label>
+  <div class="sheet px-paper">
+    <!-- v9: nhân vật Codex 2 lớp — giới tính + màu da/tóc/áo, kiểu tóc (10), bộ đồ (8) -->
+    <div class="tab-pane" data-pane="body">
+      <div class="row"><span class="lbl">Giới tính</span><div class="chips" id="genderSt"></div></div>
+      <div class="row"><span class="lbl">Màu da</span><div class="swatches" id="skinSw"></div></div>
+      <div class="row"><span class="lbl">Màu tóc</span><div class="swatches" id="hairSw"></div></div>
+      <div class="row"><span class="lbl">Màu áo</span><div class="swatches" id="shirtSw"></div></div>
     </div>
-    <div class="row"><span class="lbl">NGÀY LƯƠNG</span>
-      <label class="salary-lbl">NGÀY <input id="salaryInput" type="number" min="1" max="31" value="25" /> HÀNG THÁNG</label>
+
+    <div class="tab-pane" data-pane="hair" hidden>
+      <div class="row"><span class="lbl">Màu tóc</span><div class="swatches" id="hairSw2"></div></div>
+      <div class="chip-grid" id="hairSt"></div>
     </div>
-    <div class="row"><span class="lbl">NGÀNH</span><div class="chips" id="jobSt"></div></div>
-    <div class="row"><span class="lbl">MÃ CỦA BẠN</span>
-      <input id="myCode" readonly style="flex:1;min-width:0;font-size:9px" /><button id="copyCode" class="chip" type="button">CHÉP</button></div>
-    <div class="row"><span class="lbl">THÊM BẠN</span>
-      <input id="friendCode" placeholder="dán mã nhân vật của bạn bè" style="flex:1;min-width:0;font-size:9px" /><button id="addFriend" class="chip" type="button">THÊM</button></div>
-    <div class="chips" id="friendList"></div>
-    <div class="row"><span class="lbl">SAO LƯU</span>
-      <button id="exportData" class="chip" type="button">⬇ XUẤT DỮ LIỆU</button>
-      <button id="importData" class="chip" type="button">⬆ NHẬP</button>
-      <input id="importFile" type="file" accept="application/json,.json" hidden /></div>
-    <p class="privacy" id="backupMsg">Xuất 1 file .json (nhân vật, số liệu, sổ sưu tầm, bạn bè) để mang sang máy khác rồi NHẬP lại.</p>
-    <p class="privacy">Bạn bè thêm bằng mã sẽ ngồi cạnh bạn trong văn phòng (tối đa 4). Mã chỉ chứa tên + ngoại hình.<br>Mọi dữ liệu lưu ngay trên máy bạn, không gửi đi đâu cả.</p>
+
+    <div class="tab-pane" data-pane="outfit" hidden>
+      <div class="row"><span class="lbl">Màu áo</span><div class="swatches" id="shirtSw2"></div></div>
+      <div class="chip-grid" id="wearSt"></div>
+    </div>
+
+    <div class="tab-pane" data-pane="info" hidden>
+      <div class="row"><span class="lbl">Tên</span><input id="nameInput" maxlength="12" value="Bé Na" /></div>
+      <div class="row two">
+        <label>Giờ làm <input id="startInput" type="number" min="0" max="23" value="9" /></label>
+        <label>Giờ tan <input id="endInput" type="number" min="1" max="24" value="18" /></label>
+      </div>
+      <div class="row"><span class="lbl">Ngày lương</span>
+        <label class="salary-lbl">ngày <input id="salaryInput" type="number" min="1" max="31" value="25" /> mỗi tháng</label>
+      </div>
+      <div class="row"><span class="lbl">Ngành</span><div class="chips" id="jobSt"></div></div>
+      <div class="row"><span class="lbl">Mã của bạn</span>
+        <input id="myCode" readonly style="flex:1;min-width:0" /><button id="copyCode" class="chip" type="button"><i data-ic="copy"></i>Chép</button></div>
+      <div class="row"><span class="lbl">Thêm bạn</span>
+        <input id="friendCode" placeholder="dán mã của bạn bè" style="flex:1;min-width:0" /><button id="addFriend" class="chip" type="button"><i data-ic="plus"></i>Thêm</button></div>
+      <div class="chips" id="friendList"></div>
+      <div class="row"><span class="lbl">Sao lưu</span>
+        <button id="exportData" class="chip" type="button"><i data-ic="down"></i>Xuất</button>
+        <button id="importData" class="chip" type="button"><i data-ic="up"></i>Nhập</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden /></div>
+      <p class="privacy" id="backupMsg">Xuất 1 file .json (nhân vật, số liệu, sổ sưu tầm, bạn bè) để mang sang máy khác rồi nhập lại.</p>
+      <p class="privacy">Bạn bè thêm bằng mã sẽ ngồi cạnh bạn trong văn phòng (tối đa 4). Mã chỉ chứa tên + ngoại hình. Mọi dữ liệu lưu ngay trên máy bạn, không gửi đi đâu cả.</p>
+    </div>
   </div>
 
-  <button id="startBtn" class="primary">▶ BẮT ĐẦU ĐI LÀM</button>
+  <button id="startBtn" class="primary"><i data-ic="play"></i>Bắt đầu đi làm</button>
 </section>
 
 <script src="dock.js"></script>

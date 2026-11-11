@@ -2,54 +2,53 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8" />
+<script src="pxui.js"></script>
 <link rel="stylesheet" href="bar.css" />
 <title>Đồng Nghiệp Ảo — Góc bàn</title>
 <style>
-  body { margin: 0; padding: 10px 12px 14px; overflow-y: auto; }
-  h2 { font-size: 10px; letter-spacing: 1px; color: var(--soft); margin: 14px 0 6px; font-weight: 700; }
-  #rankCard { background: var(--panel); box-shadow: 0 0 0 2px var(--line); padding: 9px 10px; }
+  body { padding: calc(var(--u) * 5); overflow-y: auto; background: var(--wood); }
+  h2 { font-size: var(--f1); font-weight: 400; color: var(--gold-lt); margin: calc(var(--u) * 7) 0 calc(var(--u) * 3); }
+  #rankCard { padding: calc(var(--u) * 3) calc(var(--u) * 4); display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
   #rankCard .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  #rankName { color: var(--gold); font-size: 15px; font-weight: 700; letter-spacing: 1px; }
-  #coins { color: var(--gold); font-size: 13px; font-weight: 700; white-space: nowrap; }
-  #rankNext { font-size: 9px; color: var(--soft); margin-top: 6px; }
-  .track { height: 8px; background: var(--bg); box-shadow: 0 0 0 2px var(--line); margin-top: 6px; }
-  .track i { display: block; height: 100%; background: var(--gold); }
-  #earn { font-size: 9px; color: var(--soft); margin-top: 6px; }
-  #previewWrap { display: flex; justify-content: center; background: #14121F; box-shadow: 0 0 0 2px var(--line); padding: 6px 0; margin-top: 10px; }
+  #rankName { font-size: var(--f2); }
+  #coins { font-size: var(--f2); color: var(--stamp); white-space: nowrap; display: flex; align-items: center; gap: var(--u); }
+  #coins .ic { --ic2: var(--gold); color: var(--gold-dk); }
+  .track { height: calc(var(--u) * 3); background: var(--wood-dk); box-shadow: 0 0 0 var(--p) var(--line); padding: var(--p); }
+  .track i { display: block; height: 100%; background: var(--gold); box-shadow: inset 0 var(--u) 0 rgba(255,255,255,.3); }
+  #rankNext, #earn { color: var(--ink-mid); }
+  #previewWrap { display: flex; justify-content: center; margin-top: calc(var(--u) * 5); padding: calc(var(--u) * 2) 0;
+                 background: var(--sky); box-shadow: var(--out); }
   #preview { image-rendering: pixelated; width: 360px; height: 240px; }
-  #trialNote { font-size: 9px; color: var(--teal); text-align: center; min-height: 12px; margin-top: 4px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .item { background: var(--panel); box-shadow: 0 0 0 2px var(--line); padding: 7px 8px; cursor: pointer;
-          display: flex; flex-direction: column; gap: 4px; font-size: 10px; }
-  .item:hover { box-shadow: 0 0 0 2px var(--soft); }
-  .item.trial { box-shadow: 0 0 0 2px var(--teal); }
-  .item.on { box-shadow: 0 0 0 2px var(--gold); }
-  .item b { color: var(--ink); font-size: 11px; }
+  #trialNote { color: var(--leaf); text-align: center; min-height: 1.3em; margin-top: calc(var(--u) * 2); }
+  #msg { color: var(--leaf-lt); min-height: 1.3em; text-align: center; }
+  #msg.err { color: var(--berry); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); }
+  .item { padding: calc(var(--u) * 2.5) calc(var(--u) * 3); cursor: pointer; display: flex; flex-direction: column; gap: calc(var(--u) * 1.5); }
+  .item:hover { filter: brightness(1.04); }
+  .item.trial { box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) var(--leaf); }
+  .item.on { box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) var(--gold); }
   .item .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .item .price { color: var(--gold); font-weight: 700; }
-  .item.locked b, .item.locked .price { color: var(--soft); }
-  .item button { border: none; font: inherit; font-size: 9px; font-weight: 700; letter-spacing: 1px; padding: 4px 6px; cursor: pointer;
-                 background: var(--teal); color: #10251F; }
-  .item button.alt { background: var(--panel2); color: var(--ink); }
-  .item button:disabled { background: var(--panel2); color: var(--soft); cursor: default; }
-  #msg { font-size: 10px; color: var(--teal); min-height: 13px; margin-top: 8px; text-align: center; }
-  #msg.err { color: var(--red); }
-  #ranks { display: flex; flex-direction: column; gap: 4px; }
-  #ranks div { display: flex; gap: 8px; font-size: 10px; background: var(--panel); padding: 5px 8px; box-shadow: 0 0 0 2px var(--line); }
-  #ranks div.cur { box-shadow: 0 0 0 2px var(--gold); }
-  #ranks div.done { opacity: .65; }
-  #ranks b { width: 92px; flex: none; color: var(--ink); }
-  #ranks em { width: 72px; flex: none; font-style: normal; color: var(--gold); }
-  #ranks span { color: var(--soft); }
-  @media (prefers-reduced-motion: reduce) { .item { transition: none; } }
+  .item .price { color: var(--stamp); }
+  .item .price.owned, .item.locked .price { color: var(--ink-mid); }
+  .item.locked b { color: var(--ink-mid); }
+  .item b { font-weight: 400; }
+  .item .key { padding: calc(var(--u) * 0.6) calc(var(--u) * 2); }
+  #ranks { display: flex; flex-direction: column; gap: calc(var(--u) * 2.5); }
+  #ranks div { display: flex; gap: calc(var(--u) * 3); align-items: center; padding: calc(var(--u) * 1.5) calc(var(--u) * 3); }
+  #ranks div.cur { box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) var(--gold); }
+  #ranks div.done { filter: brightness(.86); }
+  #ranks .chip-col { width: calc(var(--u) * 3); align-self: stretch; flex: none; box-shadow: 0 0 0 var(--p) var(--line); }
+  #ranks b { width: 7.5em; flex: none; font-weight: 400; }
+  #ranks em { width: 6em; flex: none; font-style: normal; color: var(--gold-dk); }
+  #ranks span { color: var(--ink-mid); }
 </style>
 </head>
 <body>
-  <section id="rankCard">
-    <div class="top"><span id="rankName">…</span><span id="coins">0 xu</span></div>
+  <section id="rankCard" class="px-paper">
+    <div class="top"><span id="rankName">…</span><span id="coins"><i data-ic="coin"></i><span id="coinNum">0</span> xu</span></div>
     <div class="track"><i id="rankBar" style="width:0"></i></div>
     <div id="rankNext"></div>
-    <div id="earn">Xu kiếm từ giờ làm thật: 1 giờ làm/họp = 10 xu · giờ tăng ca ×2 · ngày lương +150 xu.</div>
+    <div id="earn">Xu kiếm từ giờ làm thật: 1 giờ làm/họp = 10 xu · giờ tăng ca x2 · ngày lương +150 xu.</div>
   </section>
 
   <div id="previewWrap"><canvas id="preview" width="180" height="120"></canvas></div>
@@ -58,7 +57,7 @@
 
   <div id="shop"></div>
 
-  <h2>LỘ TRÌNH THĂNG CHỨC (giờ làm + họp thật, ước tính ~6 giờ/ngày làm)</h2>
+  <h2>Lộ trình thăng chức · giờ làm + họp thật, ước tính ~6 giờ/ngày làm</h2>
   <div id="ranks"></div>
 
 <script src="../art/palette.js"></script>
