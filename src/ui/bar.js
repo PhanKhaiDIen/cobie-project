@@ -97,7 +97,7 @@ function updateCareer() {
   $("#rankPill").textContent = pr.rank.name.toUpperCase();
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
   $("#rankMeter").title = pr.next
-    ? `${pr.rank.name} → ${pr.next.name}: còn ${Math.ceil(pr.hoursLeft)} giờ làm việc`
+    ? `${pr.rank.name} → ${pr.next.name}: còn ${hoursLeftText(pr.hoursLeft)}`
     : "Đã lên tới đỉnh: " + pr.rank.name;
   $("#coinCount").textContent = coinBalance(cfg);
 }

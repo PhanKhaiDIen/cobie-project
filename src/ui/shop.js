@@ -46,7 +46,7 @@ function renderRank() {
   $("#coins").textContent = "💰 " + coinBalance(cfg) + " xu";
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
   $("#rankNext").textContent = pr.next
-    ? `Còn ${Math.ceil(pr.hoursLeft)} giờ làm nữa lên ${pr.next.name} → ${RANK_PERKS[pr.idx + 1]}`
+    ? `Còn ${hoursLeftText(pr.hoursLeft)} nữa lên ${pr.next.name} → ${RANK_PERKS[pr.idx + 1]}`
     : "Đỉnh cao sự nghiệp. Không còn ai để báo cáo.";
   $("#ranks").innerHTML = "";
   RANKS.forEach((r, i) => {
@@ -54,7 +54,8 @@ function renderRank() {
     d.className = i === pr.idx ? "cur" : i < pr.idx ? "done" : "";
     d.innerHTML = `<b></b><em></em><span></span>`;
     d.querySelector("b").textContent = (i < pr.idx ? "✓ " : "") + r.name;
-    d.querySelector("em").textContent = r.h + " giờ";
+    d.querySelector("em").textContent = i ? r.t : "bắt đầu";
+    d.querySelector("em").title = r.h + " giờ làm + họp";
     d.querySelector("span").textContent = RANK_PERKS[i];
     $("#ranks").appendChild(d);
   });
