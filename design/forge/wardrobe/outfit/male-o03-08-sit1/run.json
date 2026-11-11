@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T05:01:46.052Z",
+  "name": "male-08-sit1",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "2fd41bb163c29ca663eb5bd3879868ae4c46151274ecacbabe78b167dc41012a",
+    "bytes": 2342
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "587a0922845cf79c5c2cc2cf5cd5d72f7a81cdfe5a316d90e4bfdfd6a2f26e1c",
+    "bytes": 1773
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/male-08-sit1/takes/take-01/generated.png",
+      "sha256": "d705e41074ef29db8d19bdd4aa8f870d89ff418e379c93c78082fa516030120f",
+      "bytes": 1238640
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../male-o03-00-stand/takes/take-01/generated.png",
+      "sha256": "ccbcac04060533d56c764afa9654a5516722100181789a2ac628933b9de203fe",
+      "bytes": 1238460
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 39.265,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "0006ee7cc4f3b8f8b573c1d065b9186578cf7029a6160b93520d20f5fc97d1be",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "0006ee7cc4f3b8f8b573c1d065b9186578cf7029a6160b93520d20f5fc97d1be",
+        "bytes": 1244592,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/male-08-sit1/takes/take-01/generated.png",
+      "sha256": "d705e41074ef29db8d19bdd4aa8f870d89ff418e379c93c78082fa516030120f",
+      "bytes": 1238640
+    },
+    "change": "only his clothes change to a pullover hoodie with hood and front pocket in bright medium green with darker green shading, dark grey jogger pants and white sneakers; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../male-o03-00-stand/takes/take-01/generated.png",
+        "sha256": "ccbcac04060533d56c764afa9654a5516722100181789a2ac628933b9de203fe",
+        "bytes": 1238460
+      }
+    ],
+    "framing": "the top of the figure about 14 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 31 percent from the left edge and its right-most point about 34 percent from the right edge"
+  },
+  "warnings": []
+}

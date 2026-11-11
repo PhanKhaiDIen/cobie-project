@@ -1,0 +1,84 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T04:50:08.299Z",
+  "name": "male-00-stand",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "07e2a1b6d2b3371deba56c2d6db2cf9b6ea63b61bf54469987cfc1daa038f582",
+    "bytes": 2241
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "b44c19a86c859c5491b5eb6c3982b7634cdd6ea9dfbc01116a3ee8d8bbd9d885",
+    "bytes": 1633
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/male-00-stand/takes/take-01/generated.png",
+      "sha256": "b4b9bc7f813ca5f9a5bd99022b7f8afad96d91d6767d89d7268200c4a7a668e9",
+      "bytes": 1218429
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 33.468,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "cec38a1d7377fc8c3a4f2dc9f35a4beff50246d49da9b0a8c227469f2de2f017",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "cec38a1d7377fc8c3a4f2dc9f35a4beff50246d49da9b0a8c227469f2de2f017",
+        "bytes": 1221755,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/male-00-stand/takes/take-01/generated.png",
+      "sha256": "b4b9bc7f813ca5f9a5bd99022b7f8afad96d91d6767d89d7268200c4a7a668e9",
+      "bytes": 1218429
+    },
+    "change": "REPLACE his hair completely with a clearly different hairstyle: hair pulled back into a small man bun on top of the head. Remove the old hair; the new hair silhouette must look obviously different from the FIRST image. Keep the same dark brown hair colour and shading style; the face, head size, ears, body, outfit, pose, size and position stay identical",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [],
+    "framing": "the top of the figure about 14 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 35 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}

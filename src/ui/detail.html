@@ -10,33 +10,31 @@
 <!-- MÀN TẠO NHÂN VẬT — nhiều lựa chọn nên chia theo TAB -->
 <section id="creator">
   <h1>TẠO NHÂN VẬT</h1>
-  <div class="preview-wrap"><canvas id="previewCv" width="76" height="106"></canvas></div>
+  <div class="preview-wrap"><canvas id="previewCv" width="64" height="76"></canvas></div>
 
   <div class="tabs" id="tabBar">
-    <button data-tab="body" class="on">CƠ THỂ</button>
+    <button data-tab="body" class="on">NGOẠI HÌNH</button>
     <button data-tab="hair">TÓC</button>
     <button data-tab="outfit">ĐỒ</button>
-    <button data-tab="acc">PHỤ KIỆN</button>
     <button data-tab="info">THÔNG TIN</button>
   </div>
 
+  <!-- v9: nhân vật Codex 2 lớp — giới tính + màu da/tóc/áo, kiểu tóc (10), bộ đồ (8) -->
   <div class="tab-pane" data-pane="body">
     <div class="row"><span class="lbl">GIỚI TÍNH</span><div class="chips" id="genderSt"></div></div>
     <div class="row"><span class="lbl">MÀU DA</span><div class="swatches" id="skinSw"></div></div>
+    <div class="row"><span class="lbl">MÀU TÓC</span><div class="swatches" id="hairSw"></div></div>
+    <div class="row"><span class="lbl">MÀU ÁO</span><div class="swatches" id="shirtSw"></div></div>
   </div>
 
   <div class="tab-pane" data-pane="hair" hidden>
-    <div class="row"><span class="lbl">MÀU TÓC</span><div class="swatches" id="hairSw"></div></div>
+    <div class="row"><span class="lbl">MÀU TÓC</span><div class="swatches" id="hairSw2"></div></div>
     <div class="chip-grid" id="hairSt"></div>
   </div>
 
   <div class="tab-pane" data-pane="outfit" hidden>
-    <div class="row"><span class="lbl">MÀU ÁO</span><div class="swatches" id="shirtSw"></div></div>
-    <div class="chip-grid" id="outfitSt"></div>
-  </div>
-
-  <div class="tab-pane" data-pane="acc" hidden>
-    <div class="chip-grid" id="accSt"></div>
+    <div class="row"><span class="lbl">MÀU ÁO</span><div class="swatches" id="shirtSw2"></div></div>
+    <div class="chip-grid" id="wearSt"></div>
   </div>
 
   <div class="tab-pane" data-pane="info" hidden>

@@ -1,0 +1,84 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T05:03:09.595Z",
+  "name": "female-00-stand",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "93ca92463b210d3be8538f178a76a949c857b74b1d3d82e9ea52b86268690296",
+    "bytes": 2396
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "90dfe941fbc354bf11b4fa49f0910c6e94e126fb34eb9fe7ae7e454b39f437a2",
+    "bytes": 1808
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/female-00-stand/takes/take-01/generated.png",
+      "sha256": "055586ba5cc942ce1d0823a6d7dd9ae95f28fb06a09a927776a1f420905c1839",
+      "bytes": 1262606
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 36.437,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "e4e867db6003bf4934fbe496e2b011ab78b4cb884f7a2b544fd6c5a17ca47d76",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "e4e867db6003bf4934fbe496e2b011ab78b4cb884f7a2b544fd6c5a17ca47d76",
+        "bytes": 1270615,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/female-00-stand/takes/take-01/generated.png",
+      "sha256": "055586ba5cc942ce1d0823a6d7dd9ae95f28fb06a09a927776a1f420905c1839",
+      "bytes": 1262606
+    },
+    "change": "REPLACE her hair completely with a clearly different hairstyle: long wavy hair falling past the shoulders. Remove the old hair; the new hair silhouette must look obviously different from the FIRST image. Keep the same dark brown hair colour and shading style; the face, head size, ears, body, outfit, pose, size and position stay identical",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 35 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}

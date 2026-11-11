@@ -20,8 +20,13 @@
   #panel .meter > span { width: 72px; }
   #panel .stats { flex: none; width: 230px; }
 
-  #stripWrap { flex: 1; position: relative; min-height: 0; }
-  #stripCv { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  #stripWrap {
+    flex: 1; position: relative; min-height: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: #14121F;
+  }
+  /* kích thước canvas do bar.js đặt chính xác theo bội số nguyên pixel thiết bị */
+  #stripCv { image-rendering: pixelated; display: block; }
   #tag {
     position: absolute; left: 8px; top: 6px;
     display: flex; align-items: center; gap: 6px; pointer-events: none;
@@ -31,7 +36,7 @@
     color: #10251F; background: #4EC9A8;
     font-size: 8px; font-weight: 700; letter-spacing: 1px; padding: 2px 6px;
   }
-  #speech { position: absolute; left: 10px; top: 28px; }
+  #speech { position: absolute; left: 50%; transform: translateX(-50%); top: 4px; }
 </style>
 </head>
 <body>

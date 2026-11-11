@@ -82,13 +82,14 @@ body.creator-mode #creator { padding: 14px 16px; }
 .tab-pane::-webkit-scrollbar-thumb { background: var(--line); }
 .chip-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .chip-grid .chip { flex: 0 0 auto; }
+.grp-lbl { display: block; font-size: 9px; letter-spacing: 1px; color: var(--gold); margin-top: 10px; }
 h1 { font-size: 15px; letter-spacing: 2px; color: var(--gold); }
 .sub { font-size: 11px; color: var(--soft); margin-top: 3px; }
 .preview-wrap {
   background: var(--panel); box-shadow: 0 0 0 2px var(--line);
   margin: 10px 0 0; display: flex; justify-content: center; padding: 4px 0;
 }
-#previewCv { width: 152px; height: 212px; image-rendering: pixelated; }
+#previewCv { width: 192px; height: 228px; image-rendering: pixelated; }
 .controls .row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
 .lbl { font-size: 10px; letter-spacing: 1px; color: var(--soft); width: 76px; flex: none; }
 .swatches { display: flex; gap: 6px; }

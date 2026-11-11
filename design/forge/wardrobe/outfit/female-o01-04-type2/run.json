@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T04:46:44.988Z",
+  "name": "female-04-type2",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "4751f82a081ec0852c45da985b1b4238446b3c995813d0bdffadd66ea386a162",
+    "bytes": 2499
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "aaad6f4ac40c68e9158f673cd642178a599a71a25abbdf6a78594471887e48b0",
+    "bytes": 1898
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/female-04-type2/takes/take-01/generated.png",
+      "sha256": "216cd67171dcc91bcda6e9f83a3ae991f9ffdb8c40c742280b91ee49ecb9c11a",
+      "bytes": 1263317
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../female-o01-00-stand/takes/take-01/generated.png",
+      "sha256": "bc93131149ce81a5f4336893aa7a8459d9e4bb619cf7f2d15e13fede79cb6855",
+      "bytes": 1243823
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 63.047,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "bdfb2be9473b5a1e520739e1132df8c80f329080175efe26498f4f81ab9add0d",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "bdfb2be9473b5a1e520739e1132df8c80f329080175efe26498f4f81ab9add0d",
+        "bytes": 1269099,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/female-04-type2/takes/take-01/generated.png",
+      "sha256": "216cd67171dcc91bcda6e9f83a3ae991f9ffdb8c40c742280b91ee49ecb9c11a",
+      "bytes": 1263317
+    },
+    "change": "only her clothes change to a plain crew-neck short-sleeve t-shirt in bright medium green with darker green shading, blue jeans and white sneakers; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../female-o01-00-stand/takes/take-01/generated.png",
+        "sha256": "bc93131149ce81a5f4336893aa7a8459d9e4bb619cf7f2d15e13fede79cb6855",
+        "bytes": 1243823
+      }
+    ],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 35 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}
