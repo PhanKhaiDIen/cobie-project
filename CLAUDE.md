@@ -10,7 +10,8 @@ Mọi dữ liệu lưu `chrome.storage.local`, KHÔNG gửi đi đâu.
 - **KHÔNG thêm attribution vào commit/PR** (không `Co-Authored-By: Claude`, không
   "Generated with Claude"). Người dùng yêu cầu rõ — đã từng phải filter-branch gỡ.
 - Commit message tiếng Việt không dấu, mô tả gạch đầu dòng.
-- Sau khi sửa art: chạy `node design/gen-sheets.js` để sinh lại PNG rồi mới test.
+- Art nhân vật v9 sinh bằng `design/forge/build-wardrobe.py` / `build-npc.py` (gen-sheets.js là hệ v7 cũ).
+- Hạn chế dùng Codex: việc Claude tự làm được thì tự làm; hỏi trước khi chạy loạt Codex.
 - Luôn `node --check` các file JS đã sửa (không có bundler/test framework).
 
 ## Kiến trúc
@@ -44,7 +45,8 @@ src/art/scenes-iso.js         KHÔNG dùng nữa (cảnh isometric cũ, giữ th
 src/art/palette.js            px()/dither() + mảng swatch/tên creator (SKINS/HAIR_COLORS/SHIRTS/
                               HAIR_STYLES/TOP_NAMES/BOTTOM_NAMES/JACKET_NAMES/JACKET_COLORS/
                               ACC_NAMES) — PHẢI cùng thứ tự với *_TONES trong charsheet.js
-src/art/assets/*.png          7 sprite sheet SINH TỪ CODE — đừng sửa tay
+src/art/assets/*.png          body-v9 / head-v9 / boss-v9 / cleaner-v9 (SINH TỪ design/forge) — đừng sửa tay;
+                              7 sheet v7 + char-sheet.png cũ còn đó nhưng runtime không dùng
 src/dev/dashboard.html/.js    dashboard test: ép 21 sự kiện (FORCE_EVENT), tua k, tốc độ,
                               ngày/đêm, kéo giờ (FORCE_HOUR), lịch sự kiện sắp tới
 design/gen-sheets.js          GENERATOR sprite — nguồn sự thật của toàn bộ art nhân vật
@@ -217,21 +219,40 @@ docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC
 - main = nhánh chính; làm việc trên nhánh feature rồi merge.
 - Lịch sử đã được filter-branch để gỡ attribution — KHÔNG thêm lại.
 
-## Tình trạng hiện tại (cập nhật 11/11/2026)
+## Cài máy mới (để làm tiếp ở máy khác) — clone về là chạy
 
-**ĐÃ XONG, CHƯA COMMIT** (toàn bộ nằm trong working tree, user sẽ bảo khi muốn commit —
-gom 1 commit trên nhánh feature, message tiếng Việt không dấu):
-- Tủ đồ v6 tách 3 lớp (bottom/top/jacket) + 50 món mới chia nhóm theo yêu cầu
-  (12 áo · 10 quần/váy · 8 khoác · +10 tóc = 30 · +10 phụ kiện = 30).
-- Model v7 tỉ lệ bán thực theo 2 ảnh RPG sheet user gửi (đầu 1/3, có cổ, chân dài,
-  đi bộ nhấc chân) — vẽ lại body + neo lại TOÀN BỘ tóc/mặt/phụ kiện/tủ đồ + đạo cụ scene.
-- Fix: body phải nhuộm cả cờ áo (trước đó ngực hiện màu flag xanh lá ở creator).
-- Runtime: charsheet v7 (7 sheet + normalizeAv), palette (tên/nhóm/màu khoác), creator
-  tab ĐỒ 6 nhóm, NPC + DEFAULTS avatar sang field mới, xoá outfit-sheet.png.
-- Đã verify bằng render: preview 12 tổ hợp, gallery 90 ô (30 tóc đứng + 30 tóc ngồi
-  nghiêng + 30 phụ kiện), cả 8 cảnh — tất cả thẳng hàng; node --check sạch.
+1. `git clone https://github.com/PhanKhaiDIen/cobie-project.git` → `git switch feat/tu-do-v9` (= main).
+2. **Skill đã nằm trong repo**: `.claude/skills/` (generate2dsprite, generate2dmap, generate2dmedia,
+   video2dsprite, codeart2d, game-development, sprite-lean) — Claude Code TỰ NẠP khi mở dự án, không cần cài.
+   Xem `.claude/skills/README.md` (nguồn + giấy phép).
+3. Chạy `powershell -ExecutionPolicy Bypass -File tools\setup-may-moi.ps1` (Windows) hoặc
+   `bash tools/setup-may-moi.sh`: kiểm tra git/node/python, cài numpy+Pillow+scipy, chép skill sang
+   `~/.codex/skills` cho Codex CLI. Chỉ sửa code/cảnh thì cần **Node** là đủ.
+4. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → chọn thư mục repo.
+5. **Dữ liệu extension** (nhân vật, số liệu, lịch sử, sổ sưu tầm, bạn bè) nằm trong Chrome từng máy:
+   máy cũ ✎ → THÔNG TIN → **⬇ XUẤT DỮ LIỆU** (file .json) → máy mới **⬆ NHẬP**. (Chỉ cần ngoại hình thì dùng MÃ NHÂN VẬT.)
+6. Sinh ảnh mới: user tự tạo bằng app ChatGPT/Gemini theo `design/forge/gemini-*/HUONG-DAN.txt`.
+   Codex tự động (tuỳ chọn): `npm i -g @openai/codex` + `codex login`.
+7. KHÔNG có trong repo (không bắt buộc): `design/forge/refs/style-ref.png` (ảnh mẫu stock có watermark),
+   `design/forge/build/`, `.forge/`, thư mục lượt Codex lỗi, `.claude/settings.local.json`, bộ nhớ Claude
+   (`~/.claude/projects/…/memory` — 2 quy tắc trong đó đã chép vào mục "Quy tắc bắt buộc").
 
-**VIỆC CHỜ LÀM** (user đã duyệt ý tưởng, bị gác lại vì tủ đồ/model ưu tiên hơn):
-- Batch sự kiện GenZ: sale 11/11, lễ Tết theo ngày thật, "17:00 đứng dậy đi về",
-  capybara, câu thoại trộn slang GenZ.
-- Test thật trong Chrome sau reload (user tự làm): đóng mở lại cửa sổ bar, soát creator.
+## Tình trạng hiện tại (cập nhật 11/11/2026, cuối ngày)
+
+**ĐÃ XONG, ĐÃ MERGE VÀO main + push** (nhánh làm việc `feat/tu-do-v9` = main):
+- Sprite v9 2 lớp (thân + đầu): 8 bộ đồ × 10 kiểu tóc mỗi giới, 13 tư thế (đi ngang 4 nhịp).
+- NPC model riêng: sếp (`boss`), cô lao công (`cleaner`) — ảnh Gemini/ChatGPT → `build-npc.py`.
+- Cảnh sếp la um sùm, lao công lau nhà, nội thất mọi phòng (vẽ bằng code).
+- Sửa: lưu nhân vật mở thêm thanh; logic phát hiện trạng thái từ tab (+ lý do khi rê chuột vào nhãn);
+  nhắc nghỉ chỉ 10 giây mỗi 3 phút.
+- Tính năng viral: thẻ tổng kết 🏆 + sổ sưu tầm, sự kiện theo ngày giờ thật, phản ứng hành vi thật,
+  mã nhân vật, câu thoại theo ngành.
+- Công cụ: `tools/ctx.js`, `tools/peek.js`, `docs/scene-card.md`, `AGENTS.md`.
+
+**CÒN LẠI (không gấp):**
+- Cardigan nữ (female-o07) chưa có dáng đi ngang: cần 2 ảnh sải bước + 1 ảnh khép chân (ChatGPT).
+- NPC khác (shipper, IT, văn thư) có thể làm model riêng như sếp: thêm vào `MODELS` (build-npc.py)
+  + `NPC_MODELS` (charsheet.js) + `model: "<tên>"` trong scenes.
+- Dashboard 🧪 chưa có nút ép ngày (FORCE_DATE) và capybara — hiện thử bằng `tools/peek.js`.
+- Mặt theo tâm trạng (cười khi nhảy, cúi nhìn điện thoại) đã mất từ v9; tóc dựng/búi chạm mép khung.
+- Thẻ tổng kết + màn THÔNG TIN mới chỉ được user thử nhanh trong Chrome, chưa soát kỹ từng nút.

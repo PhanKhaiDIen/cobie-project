@@ -12,3 +12,5 @@ __pycache__/
 design/forge/build/
 # anh soat tools/peek.js
 preview/
+# cau hinh quyen rieng tung may
+.claude/settings.local.json
