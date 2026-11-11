@@ -191,6 +191,25 @@ function loop(t) {
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
   trackEvent(state, t);
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
+  placeSpeech(t);
+}
+
+// BONG BÓNG THOẠI bám trên đầu nhân vật của mình (scenes ghi PLAYER_POS), hiện ~4.5 giây mỗi lượt 6 giây
+// rồi tự ẩn, và nhường chỗ khi cảnh đang có bong bóng riêng (SCENE_BUBBLE: sếp nói, mẹ gọi, 17:00…).
+// Trước đây bong bóng dính cứng giữa đỉnh dải cảnh và hiện suốt → che sự kiện ngoài kính, màn hình họp.
+const SPEECH_SHOW_MS = 4500;
+function placeSpeech(t) {
+  const sp = $("#speech"), pos = globalThis.PLAYER_POS;
+  const show = !!pos && !globalThis.SCENE_BUBBLE && t - speechTimer < SPEECH_SHOW_MS && !!sp.textContent;
+  sp.style.visibility = show ? "visible" : "hidden";
+  if (!show) return;
+  const wrap = $("#stripWrap").getBoundingClientRect(), r = cv.getBoundingClientRect();
+  const k = r.width / cv.width;                                    // pixel canvas → px CSS
+  const half = sp.offsetWidth / 2;
+  const x = Math.max(half + 4, Math.min(wrap.width - half - 4, r.left - wrap.left + (pos.x + 24) * k));  // giữa đầu (sprite rộng 48)
+  const y = Math.max(sp.offsetHeight + 3, r.top - wrap.top + (pos.y + 2) * k);                          // đáy bong bóng chạm tóc
+  sp.style.left = Math.round(x) + "px";
+  sp.style.top = Math.round(y) + "px";
 }
 
 // SỔ SƯU TẦM: mỗi lần một sự kiện văn phòng BẮT ĐẦU thì ghi nhận (chỉ ở trạng thái thật, không tính XEM THỬ)

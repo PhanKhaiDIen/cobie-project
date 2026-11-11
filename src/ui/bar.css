@@ -78,8 +78,13 @@ button, input { font-family: inherit; font-size: inherit; }
   padding: var(--u) calc(var(--u) * 2); max-width: 260px; white-space: nowrap;
   box-shadow: var(--out);
 }
-.speech.pop { animation: pop .25s steps(3); }
-@keyframes pop { from { transform: translateX(-50%) scale(.6); } }
+.speech::after {                                   /* đuôi bong bóng chỉ xuống đầu nhân vật */
+  content: ""; position: absolute; left: 50%; bottom: calc(var(--u) * -2.3);
+  width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); margin-left: calc(var(--u) * -0.8);
+  background: var(--paper-lt); box-shadow: var(--p) var(--p) 0 var(--line), calc(var(--p) * -1) var(--p) 0 var(--line);
+}
+.speech.pop { animation: pop .25s steps(3); transform-origin: 50% 100%; }
+@keyframes pop { from { transform: translate(-50%, -100%) scale(.6); } }
 
 .idcard { flex: 1; min-width: 0; display: flex; align-items: stretch; }
 .id-side {

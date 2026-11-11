@@ -1283,6 +1283,7 @@ function officeHigh(ctx, av, f, W, H, night, t) {
   }
   const pxs = (W * SLOTS[PLAYER]) | 0;
   const bubble = (msg, bx, col) => {                                // bong bóng chữ nhỏ phía trên chỗ ngồi
+    globalThis.SCENE_BUBBLE = true;
     const bw = msg.length * 5 + 8, x0 = Math.max(2, Math.min(bx, W - bw - 2));
     px(ctx, x0 - 1, 1, bw + 2, 13, "#1E1826"); px(ctx, x0, 2, bw, 11, "#FFFFFF");
     px(ctx, x0 + 6, 13, 4, 2, "#1E1826"); px(ctx, x0 + 7, 13, 2, 1, "#FFFFFF");
@@ -1467,6 +1468,7 @@ function sceneMeet(ctx, av, f, W, H) {
   }
   if (f % 18 < 7) {                                          // sếp nói
     const msg = MEET_LINES[Math.floor(f / 18) % MEET_LINES.length], bw = msg.length * 5 + 8;
+    globalThis.SCENE_BUBBLE = true;
     const x0 = Math.max(2, Math.min(bx - bw + 30, W - bw - 2));
     px(ctx, x0 - 1, 1, bw + 2, 13, "#1E1826"); px(ctx, x0, 2, bw, 11, "#FFFFFF");
     px(ctx, bx + 20, 13, 4, 3, "#1E1826"); px(ctx, bx + 21, 13, 2, 2, "#FFFFFF");
@@ -1733,6 +1735,9 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   const W = Math.floor(Wr / SCENE_SCALE), H = Math.floor(Hr / SCENE_SCALE);
   const ctx = scaledCtx(ctxReal, SCENE_SCALE, W, H, Wr, Hr);
   CUR_H = H;
+  // bar.js đọc sau mỗi khung: PLAYER_POS (drawChar ghi) để đặt bong bóng thoại; SCENE_BUBBLE = cảnh đang có
+  // bong bóng riêng (sếp nói, mẹ gọi…) → bong bóng của player nhường chỗ
+  globalThis.__PLAYER_AV = av; globalThis.PLAYER_POS = null; globalThis.SCENE_BUBBLE = false;
   const f = Math.floor(t / 280);
   ctx.clearRect(0, 0, W, H);
   switch (state) {
