@@ -1,0 +1,23 @@
+THEM KHUNG KHEP CHAN (chuyen chan) CHO DANG DI NGANG — tu lam bang ChatGPT (chatgpt.com) hoac Gemini, moi bo do 1 anh
+
+Moi thu muc con = 1 bo do con thieu khung khep chan:
+  male-o07     (nam: gile + so mi)
+  female-o01   (nu: ao thun + jeans)
+  female-o02   (nu: len + vay xep ly)
+  female-o03   (nu: hoodie)
+  female-o04   (nu: vest quan au)
+  female-o05   (nu: dam cong so)
+  female-o06   (nu: ao dai)
+
+VOI TUNG THU MUC:
+  1. chatgpt.com (hoac gemini.google.com) -> chat MOI
+  2. Dinh kem 3 anh trong thu muc THEO THU TU: 1-buoc-1.png, 2-buoc-2.png, 3-dang-khep-chan.png
+  3. Dan toan bo noi dung PROMPT.txt (dung chung cho moi bo), gui
+  4. Tai anh ve, luu vao CHINH thu muc do voi ten:  ket-qua.png
+
+KIEM TRA: nhan vat nhin nghieng sang PHAI; hai chan KHEP duoi than, mot chan nhac len; quan ao + toc
+giong anh 1-2 (KHONG giong anh 3); nen hong tim phang #FF00FF, khong bong do.
+(Toc trong anh khong quan trong: game thay lop dau bang kieu toc nguoi choi chon.)
+
+XONG: bao Claude, hoac tu chay (mat ~15 phut):  python design/forge/build-wardrobe.py
+Bo nao chua co ket-qua.png thi game van di bang 2 khung sai buoc, khong loi.
