@@ -194,7 +194,20 @@ $("#editBtn").addEventListener("click", () => {
   chrome.runtime.sendMessage("open-creator");
 });
 
-$("#recapBtn").addEventListener("click", () => chrome.runtime.sendMessage("open-recap"));
+// 🏆 mở TRỰC TIẾP từ thanh (không nhờ background: service worker ngủ/đổi phiên là bấm không ra gì),
+// cửa sổ vừa màn hình; đang mở sẵn thì chỉ đưa lên trước.
+$("#recapBtn").addEventListener("click", async () => {
+  const url = chrome.runtime.getURL("src/ui/recap.html");
+  try {
+    const [tab] = await chrome.tabs.query({ url });
+    if (tab) { await chrome.windows.update(tab.windowId, { focused: true }); return; }
+  } catch { /* không tìm được thì mở mới */ }
+  const h = Math.min(860, Math.max(480, screen.availHeight - 30)), w = 470;
+  await chrome.windows.create({
+    url, type: "popup", width: w, height: h, focused: true,
+    left: Math.max(0, Math.round((screen.availWidth - w) / 2)), top: Math.max(0, Math.round((screen.availHeight - h) / 2)),
+  });
+});
 
 $("#devBtn").addEventListener("click", async () => {
   // mở trực tiếp, không đi qua background (tránh trường hợp context cũ bị vô hiệu)
