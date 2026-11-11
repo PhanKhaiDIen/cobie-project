@@ -133,6 +133,12 @@ docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC
 
 ## Dải cảnh (scenes-strip.js)
 
+- **Nội thất (vẽ bằng code, KHÔNG dùng Codex)**: `officeDecor()` bày đồ vào khoảng trống giữa 2 bàn
+  (tủ hồ sơ, máy in, cây nước, bảng trắng, kệ sách, máy photocopy, cây…) — khoảng trống đổi theo W nên
+  chỉ đặt món còn vừa; ban đêm phủ lớp tối. Phòng họp / pantry / góc chill thêm đồ + NPC khi `W > 560`
+  (W logic). Đạo cụ mới đặt tên `sp*`, soát bằng `node tools/peek.js <cảnh> --w 1160 --h 128`
+  (bề rộng thanh thật) VÀ `--w 640` (hẹp) để chắc không đè nhau.
+
 - **Canvas pixel-perfect**: bar.js `fitCanvas()` tính theo devicePixelRatio, chọn zoom
   NGUYÊN (pixel game = N pixel thiết bị), cao canvas 64–80 tuỳ DPI → cảnh phải
   **co giãn theo H**: `fy = H - 10`, nhân vật đứng `cy = fy - 48`, tường kính đáy

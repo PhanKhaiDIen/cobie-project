@@ -414,6 +414,146 @@ function spCoolerM(ctx, x, fy, f) {           // cây nước hiện đại
   if (f % 4 === 0) px(ctx, x + 7, fy - 30, 2, 2, "#E8F6FB");
   px(ctx, x + 4, fy - 17, 3, 2, "#9ED4E8"); px(ctx, x + 9, fy - 17, 3, 2, "#B5382F");
 }
+/* ---------- NỘI THẤT VĂN PHÒNG (v9) — đồ đặt sát vách kính, SAU dãy bàn ---------- */
+function spPrinterStand(ctx, x, fy, f) {       // máy in trên kệ thấp (24 rộng)
+  px(ctx, x, fy - 14, 24, 14, "#8F7A66"); px(ctx, x, fy - 14, 24, 1, "#B39A82");       // kệ gỗ
+  px(ctx, x + 2, fy - 10, 9, 8, "#7A6756"); px(ctx, x + 13, fy - 10, 9, 8, "#7A6756");  // 2 cánh tủ
+  px(ctx, x + 9, fy - 7, 1, 2, "#D9C9B0"); px(ctx, x + 14, fy - 7, 1, 2, "#D9C9B0");
+  px(ctx, x + 3, fy - 23, 18, 9, "#E3E0D8"); px(ctx, x + 3, fy - 23, 18, 2, "#F5F3EE"); // thân máy in
+  px(ctx, x + 5, fy - 17, 14, 2, "#3A3E50");                                            // khe giấy ra
+  px(ctx, x + 7, fy - 16, 10, 3, "#FFFFFF");                                            // tờ giấy vừa in
+  px(ctx, x + 6, fy - 27, 12, 4, "#F5EFDD"); px(ctx, x + 6, fy - 27, 12, 1, "#FFFFFF"); // khay giấy trên
+  px(ctx, x + 18, fy - 21, 2, 1, f % 4 < 2 ? "#4EC9A8" : "#2C6A5E");                    // đèn nháy
+}
+function spBookshelf(ctx, x, fy) {             // kệ sách hồ sơ 4 tầng (26 rộng)
+  px(ctx, x, fy - 42, 26, 42, "#6B4A33"); px(ctx, x + 1, fy - 41, 24, 40, "#3A2B20");
+  const BK = ["#C8584E", "#4F6BD8", "#E0A23C", "#3E8E7E", "#7D5BC4", "#E8E4DA", "#D9718F"];
+  for (let r = 0; r < 4; r++) {
+    const by = fy - 41 + r * 10;
+    px(ctx, x + 1, by + 9, 24, 1, "#8F6A4B");                                           // đợt kệ
+    let bx = x + 2;
+    for (let i = 0; bx < x + 22; i++) {
+      const w = 2 + ((i + r) % 2), h = 6 + ((i * 3 + r) % 3);
+      px(ctx, bx, by + 9 - h, w, h, BK[(i + r * 2) % BK.length]);
+      bx += w + ((i + r) % 4 === 3 ? 2 : 0);
+    }
+  }
+  px(ctx, x + 17, fy - 37, 6, 5, "#B5AE9C"); px(ctx, x + 18, fy - 36, 4, 3, "#F5EFDD"); // hộp hồ sơ tầng trên
+}
+function spWhiteboard(ctx, x, fy, f) {         // bảng trắng có chân (36 rộng)
+  px(ctx, x + 3, fy - 20, 2, 20, "#8A8FA0"); px(ctx, x + 31, fy - 20, 2, 20, "#8A8FA0"); // chân
+  px(ctx, x, fy - 2, 8, 2, "#565C6B"); px(ctx, x + 28, fy - 2, 8, 2, "#565C6B");
+  px(ctx, x, fy - 46, 36, 27, "#8A8FA0"); px(ctx, x + 1, fy - 45, 34, 25, "#F5F7FA");    // mặt bảng
+  px(ctx, x + 3, fy - 42, 12, 1, "#3A4466"); px(ctx, x + 3, fy - 39, 9, 1, "#8B93AD");   // tiêu đề + gạch đầu dòng
+  px(ctx, x + 3, fy - 36, 11, 1, "#8B93AD"); px(ctx, x + 3, fy - 33, 7, 1, "#8B93AD");
+  [[18, 5, "#4EC9A8"], [22, 9, "#4F6BD8"], [26, 7, "#E0A23C"], [30, 12, "#C8584E"]]      // biểu đồ cột
+    .forEach(([dx, h, c]) => px(ctx, x + dx, fy - 24 - h, 3, h, c));
+  px(ctx, x + 17, fy - 24, 17, 1, "#3A4466");
+  px(ctx, x + 4, fy - 29, 5, 5, "#F2C14E"); px(ctx, x + 10, fy - 29, 5, 5, "#F8A8C0");   // giấy nhớ
+  px(ctx, x + 2, fy - 20, 32, 2, "#B5BAC8");                                             // khay bút
+  px(ctx, x + 6, fy - 21, 5, 1, "#C8584E"); px(ctx, x + 13, fy - 21, 5, 1, "#3A4466");
+  if (f % 8 < 4) px(ctx, x + 31, fy - 43, 2, 2, "#C8584E");                              // nam châm đỏ nháy
+}
+function spCopier(ctx, x, fy, f) {             // máy photocopy đứng (24 rộng)
+  px(ctx, x, fy - 30, 24, 30, "#D8D4CC"); px(ctx, x, fy - 30, 24, 2, "#F2EFE8");
+  px(ctx, x + 1, fy - 34, 22, 4, "#B5B0A4"); px(ctx, x + 1, fy - 34, 22, 1, "#C9C4B8");  // nắp kính
+  px(ctx, x + 15, fy - 26, 7, 4, "#2A2E3E"); px(ctx, x + 16, fy - 25, 3, 2, f % 6 < 3 ? "#6FA8DC" : "#3E6E9E"); // màn điều khiển
+  px(ctx, x + 2, fy - 26, 10, 2, "#3A3E50");                                             // khe giấy
+  px(ctx, x + 2, fy - 20, 20, 1, "#A8A398"); px(ctx, x + 2, fy - 12, 20, 1, "#A8A398");  // 2 khay giấy
+  px(ctx, x + 9, fy - 17, 6, 1, "#8A8FA0"); px(ctx, x + 9, fy - 9, 6, 1, "#8A8FA0");
+  px(ctx, x - 3, fy - 22, 4, 2, "#C9C4B8"); px(ctx, x - 3, fy - 23, 4, 1, "#FFFFFF");    // khay ra giấy bên hông
+  px(ctx, x + 1, fy - 2, 3, 2, "#3A3E50"); px(ctx, x + 20, fy - 2, 3, 2, "#3A3E50");     // bánh xe
+}
+function spPalm(ctx, x, fy) {                  // chậu cây cao lá xoè (20 rộng)
+  px(ctx, x + 5, fy - 11, 10, 11, "#E8E4DA"); px(ctx, x + 5, fy - 11, 10, 2, "#C4BFB2"); // chậu trắng
+  px(ctx, x + 9, fy - 30, 2, 19, "#6B4A33");                                             // thân
+  [[0, -34, 9, 3], [11, -36, 9, 3], [2, -40, 7, 3], [10, -42, 8, 3], [6, -46, 8, 4],
+   [-1, -29, 8, 3], [13, -30, 8, 3]].forEach(([dx, dy, w, h], i) =>
+    px(ctx, x + dx, fy + dy, w, h, i % 2 ? "#4E9B6F" : "#3E7A4E"));
+  px(ctx, x + 8, fy - 38, 4, 5, "#3E7A4E");
+}
+function spBin(ctx, x, fy) {                   // thùng rác lưới (9 rộng)
+  px(ctx, x, fy - 10, 9, 10, "#565C6B"); px(ctx, x, fy - 10, 9, 1, "#8A8FA0");
+  px(ctx, x + 2, fy - 8, 1, 7, "#3A3E50"); px(ctx, x + 5, fy - 8, 1, 7, "#3A3E50");
+  px(ctx, x + 2, fy - 12, 4, 3, "#F5EFDD");                                              // giấy vo tròn
+}
+function spCeilingAC(ctx, x, night) {          // máy lạnh âm trần (28 rộng)
+  px(ctx, x, 0, 28, 5, night ? "#3A3E50" : "#C9CEDA");
+  px(ctx, x + 2, 3, 24, 1, night ? "#232736" : "#8A8FA0");
+  px(ctx, x + 2, 5, 24, 1, night ? "#2A2E3E" : "#AEB4C2");
+  px(ctx, x + 24, 1, 2, 1, "#4EC9A8");
+}
+function spExitSign(ctx, x, y, f) {            // biển EXIT xanh trên cửa
+  px(ctx, x, y, 16, 7, "#1E5E3A"); px(ctx, x + 1, y + 1, 14, 5, f % 6 ? "#3ECF7A" : "#2FA85F");
+  px(ctx, x + 3, y + 2, 2, 3, "#FFFFFF"); px(ctx, x + 6, y + 3, 5, 1, "#FFFFFF");        // người chạy + mũi tên
+  px(ctx, x + 10, y + 2, 1, 3, "#FFFFFF"); px(ctx, x + 11, y + 3, 2, 1, "#FFFFFF");
+}
+function spVending(ctx, x, fy, body) {          // máy bán nước/snack tự động (26 rộng) — body = màu vỏ
+  px(ctx, x, fy - 44, 26, 44, body);
+  px(ctx, x + 3, fy - 40, 15, 26, "#1A2238");
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++)
+    px(ctx, x + 4 + c * 5, fy - 38 + r * 6, 4, 5, ["#E0588A", "#F2C14E", "#4EC9A8"][(r + c) % 3]);
+  px(ctx, x + 20, fy - 38, 4, 9, "#9ED4E8");
+  px(ctx, x + 4, fy - 10, 13, 5, "#10141E");                                             // khay lấy hàng
+}
+function spArcade(ctx, x, fy, f) {             // máy game thùng (22 rộng)
+  px(ctx, x, fy - 46, 22, 46, "#7D5BC4"); px(ctx, x, fy - 46, 22, 2, "#9B7FD8");
+  px(ctx, x + 2, fy - 43, 18, 6, "#F2C14E"); px(ctx, x + 4, fy - 41, 14, 2, "#B5382F");  // biển tên
+  px(ctx, x + 3, fy - 35, 16, 13, "#10141E");                                            // màn hình
+  const c = ["#4EC9A8", "#E0588A", "#F2C14E", "#6FA8DC"][f % 4];
+  px(ctx, x + 5 + (f % 3) * 3, fy - 32, 3, 3, c); px(ctx, x + 12, fy - 28 + (f % 2), 4, 2, "#E8F6FB");
+  px(ctx, x + 5, fy - 25, 10, 1, "#3E6E9E");
+  px(ctx, x - 1, fy - 22, 24, 5, "#5E429C");                                             // bàn điều khiển
+  px(ctx, x + 4, fy - 25, 2, 4, "#1E1826"); px(ctx, x + 3, fy - 26, 4, 2, "#C8584E");    // cần gạt
+  px(ctx, x + 12, fy - 21, 2, 2, "#F2C14E"); px(ctx, x + 16, fy - 21, 2, 2, "#4EC9A8");  // nút
+  px(ctx, x + 6, fy - 12, 10, 8, "#5E429C"); px(ctx, x + 9, fy - 9, 4, 1, "#F2C14E");    // khe xu
+}
+function spBeanbag(ctx, x, fy, c, cDk) {       // ghế lười (26 rộng)
+  px(ctx, x + 3, fy - 15, 20, 4, c); px(ctx, x + 1, fy - 12, 24, 9, c); px(ctx, x, fy - 6, 26, 6, cDk);
+  px(ctx, x + 6, fy - 18, 12, 4, c); px(ctx, x + 8, fy - 11, 10, 3, cDk);
+}
+function spFloorLamp(ctx, x, fy, on) {         // đèn cây (14 rộng)
+  px(ctx, x + 6, fy - 36, 2, 34, "#8A8FA0"); px(ctx, x + 2, fy - 2, 10, 2, "#565C6B");
+  px(ctx, x, fy - 46, 14, 10, on ? "#F8E3A8" : "#B5AE9C"); px(ctx, x + 1, fy - 46, 12, 1, "#FFFFFF");
+  if (on) dither(ctx, x - 6, fy - 36, 26, 22, "#F8E3A8", 3);
+}
+function spFrame(ctx, x, y, a, b) {            // tranh treo tường (16×12)
+  px(ctx, x, y, 16, 12, "#1E1826"); px(ctx, x + 1, y + 1, 14, 10, a);
+  px(ctx, x + 2, y + 6, 12, 5, b); px(ctx, x + 10, y + 2, 3, 3, "#FFF3D6");
+}
+// Bày đồ vào các KHOẢNG TRỐNG giữa 2 bàn liền nhau: bề rộng khoảng trống thay đổi theo W nên chỉ đặt
+// những món còn vừa (canvas hẹp → ít đồ, không bao giờ đè lên bàn/ghế). Ban đêm phủ lớp tối lên đồ.
+function officeDecor(ctx, W, fy, P, night, f, SLOTS) {
+  const SETS = [
+    [["cab", 20], ["printer", 24]],
+    [["cooler", 16], ["bin", 9], ["palm", 20]],
+    [["board", 36], ["bin", 9]],
+    [["shelf", 26], ["bin", 9]],
+    [["copier", 24], ["ficus", 21]],          // sau bàn cuối, trước mảng tường có cửa
+  ];
+  const DRAW = {
+    cab: (x) => spCabinetM(ctx, x, fy, P), printer: (x) => spPrinterStand(ctx, x, fy, f),
+    cooler: (x) => spCoolerM(ctx, x, fy, f), bin: (x) => spBin(ctx, x, fy), palm: (x) => spPalm(ctx, x, fy),
+    shelf: (x) => spBookshelf(ctx, x, fy), board: (x) => spWhiteboard(ctx, x, fy, f),
+    copier: (x) => spCopier(ctx, x, fy, f), ficus: (x) => spFicus(ctx, x, fy),
+  };
+  for (let i = 0; i < SETS.length; i++) {
+    const x0 = ((W * SLOTS[i]) | 0) + 78;                                      // sau mép bàn → trước ghế kế
+    const x1 = i + 1 < SLOTS.length ? ((W * SLOTS[i + 1]) | 0) - 8 : W - 52;
+    const fit = []; let need = 0;
+    for (const it of SETS[i]) {
+      const add = it[1] + (fit.length ? 5 : 0);
+      if (need + add <= x1 - x0) { fit.push(it); need += add; }
+    }
+    let x = x0 + ((x1 - x0 - need) >> 1);
+    for (const [k, w] of fit) {
+      DRAW[k](x);
+      if (night) { ctx.fillStyle = "rgba(16,18,34,0.5)"; ctx.fillRect(x - 3, fy - 47, w + 6, 47); }
+      x += w + 5;
+    }
+  }
+}
+
 function officeHigh(ctx, av, f, W, H, night, t) {
   const P = night ? HI_NIGHT : HI_DAY;
   const fy = H - 10, cy = fy - 48;
@@ -467,6 +607,9 @@ function officeHigh(ctx, av, f, W, H, night, t) {
   const evSlot = evIn && SLOT_EVENTS.indexOf(evIn.type) >= 0
     ? (((W * SLOTS[3]) | 0) + 66 < wr ? 3 : 1) : -1;
   const doorX = W - 46;
+  officeDecor(ctx, W, fy, P, night, f, SLOTS);                      // nội thất sát vách kính, sau dãy bàn
+  spExitSign(ctx, W - 26, fy - 49, f);
+  [0.32, 0.60].forEach((q) => { if (W > 500) spCeilingAC(ctx, (W * q) | 0, night); });
 
   // --- thống kê làm việc THẬT của người chơi (bar.js bơm vào) ---
   const stats = (typeof globalThis !== "undefined" && globalThis.WORK_STATS) || {};
@@ -807,6 +950,11 @@ function sceneMeet(ctx, av, f, W, H) {
   const t0 = (W * 0.10) | 0, t1 = (W * 0.54) | 0;
   drawChar(ctx, NPC1, BODY_STAND, "focus", (W * 0.16) | 0, cy + 8, 2.0);
   drawChar(ctx, NPC2, BODY_STAND, f % 4 >= 2 ? "happy" : "focus", (W * 0.33) | 0, cy + 8, 2.0);
+  const wide = W > 560;                                     // canvas rộng → thêm người dự họp + nội thất
+  if (wide) {
+    drawChar(ctx, STAFF[2], BODY_STAND, f % 6 >= 3 ? "tired" : "focus", (W * 0.245) | 0, cy + 8, 2.0);
+    drawChar(ctx, STAFF[3], BODY_STAND, "focus", (W * 0.415) | 0, cy + 8, 2.0);
+  }
   px(ctx, t0, fy - 22, t1 - t0, 4, "#9C6239");              // mặt bàn
   px(ctx, t0, fy - 22, t1 - t0, 1, "#C98B52");
   px(ctx, t0 + 2, fy - 18, t1 - t0 - 4, 18, "#7A4C2B");     // tấm chắn trước
@@ -823,6 +971,13 @@ function sceneMeet(ctx, av, f, W, H) {
   px(ctx, sx, 6, 56, 34, "#FFFFFF");
   [9, 16, 12, f % 2 ? 24 : 15].forEach((h, i) =>
     px(ctx, sx + 6 + i * 13, 36 - h, 9, h, i === 3 ? "#B5382F" : "#3E8E7E"));
+  if (wide) {                                               // góc phải: bảng trắng, cây nước, cây xanh, đồng hồ
+    spWhiteboard(ctx, (W * 0.76) | 0, fy, f);
+    spCoolerM(ctx, (W * 0.865) | 0, fy, f);
+    spPalm(ctx, (W * 0.925) | 0, fy);
+    spClock(ctx, Math.max((W * 0.715) | 0, sx + 64), 6, f);
+    spFicus(ctx, 0, fy);
+  }
   const pxr = (W * 0.52) | 0;
   drawChar(ctx, av, BODY_STAND, "focus", pxr, cy, 2.0);
   px(ctx, pxr + 27, cy + 26, 12, 2, "#E0A23C");             // que chỉ (tay v7 ở hàng 25-27)
@@ -851,6 +1006,20 @@ function sceneBreakRoom(ctx, av, f, W, H) {
   if (f % 2) px(ctx, q0 + 13, fy - 36, 1, 4, "#6B4A33");
   px(ctx, q0 + 30, fy - 34, 13, 10, "#C9D2DC");             // ấm nước
   [0, 9, 18].forEach((dx) => px(ctx, q0 + 50 + dx, fy - 32, 6, 8, "#F2C14E")); // ly trên quầy
+  const wide = W > 560;
+  if (wide) {
+    if (qw > 118) {                                         // lò vi sóng trên quầy
+      px(ctx, q0 + 84, fy - 37, 24, 13, "#C9D2DC"); px(ctx, q0 + 86, fy - 35, 14, 9, "#1E1826");
+      px(ctx, q0 + 87, fy - 34, 12, 7, f % 8 < 4 ? "#3A2E22" : "#5C4332"); px(ctx, q0 + 102, fy - 34, 4, 2, "#4EC9A8");
+      px(ctx, q0 + 102, fy - 30, 4, 4, "#8B93AD");
+    }
+    px(ctx, q0, 4, qw, 17, "#7A4C2B"); px(ctx, q0, 4, qw, 1, "#9C6239");               // tủ bếp treo
+    for (let x = q0 + 2; x < q0 + qw - 20; x += 24) { px(ctx, x, 6, 22, 13, "#8F5E31"); px(ctx, x + 18, 12, 2, 3, "#D9C49A"); }
+    spFrame(ctx, (W * 0.585) | 0, 7, "#F5EFDD", "#C98B52");                              // tranh cà phê
+    spVending(ctx, (W * 0.575) | 0, fy, "#C8584E");                                      // máy bán snack
+    spBin(ctx, (W * 0.455) | 0, fy);
+    spPalm(ctx, (W * 0.955) | 0, fy);
+  }
 
   // tủ lạnh + cây nước + bàn donut
   const fx = (W * 0.40) | 0;
@@ -865,6 +1034,11 @@ function sceneBreakRoom(ctx, av, f, W, H) {
   const bx = (W * 0.82) | 0;
   px(ctx, bx, fy - 20, 32, 3, "#9C6239"); px(ctx, bx + 14, fy - 17, 5, 17, "#7A4C2B");
   px(ctx, bx + 9, fy - 26, 11, 5, "#F2C14E"); px(ctx, bx + 13, fy - 24, 3, 2, "#B5382F"); // donut
+  if (wide) {                                               // 2 đồng nghiệp đứng tám chuyện cạnh bàn donut
+    drawChar(ctx, STAFF[1], BODY_COFFEE, "happy", bx + 36, cy, 2.0);
+    drawChar(ctx, STAFF[0], BODY_PHONE, "happy", bx - 34, cy, 2.0);
+    if (f % 6 < 3) { ctx.fillStyle = "#F2C14E"; ctx.font = "bold 8px monospace"; ctx.fillText("♪", bx + 14, fy - 34); }
+  }
 
   drawChar(ctx, av, BODY_COFFEE, "happy", cx, cy, 2.0);
   // sprite v8 tự cầm cốc (bên trái thân, logic cột 7-12 hàng 21-29) → chỉ vẽ hơi nóng
@@ -894,12 +1068,18 @@ function sceneChill(ctx, av, f, W, H) {
   px(ctx, cx - 22, fy - 3, 76, 3, "#4A3458"); px(ctx, cx - 15, fy - 5, 62, 2, "#4A3458"); // thảm
   // máy bán nước
   const vx = (W * 0.76) | 0;
-  px(ctx, vx, fy - 44, 26, 44, "#4F6BD8");
-  px(ctx, vx + 3, fy - 40, 15, 26, "#1A2238");
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++)
-    px(ctx, vx + 4 + c * 5, fy - 38 + r * 6, 4, 5, ["#E0588A", "#F2C14E", "#4EC9A8"][(r + c) % 3]);
-  px(ctx, vx + 20, fy - 38, 4, 9, "#9ED4E8");
+  spVending(ctx, vx, fy, "#4F6BD8");
   dither(ctx, vx - 5, fy - 38, 36, 30, "#AFC6FF", 2);
+  if (W > 560) {                                            // canvas rộng: máy game, ghế lười, đèn cây, tranh
+    spArcade(ctx, (W * 0.865) | 0, fy, f);
+    drawChar(ctx, STAFF[0], BODY_TYPE1, "happy", ((W * 0.865) | 0) - 26, cy, 2.0);      // đồng nghiệp đứng chơi game
+    spBeanbag(ctx, (W * 0.27) | 0, fy, "#E0A23C", "#B87E24");
+    spBeanbag(ctx, (W * 0.325) | 0, fy, "#D9718F", "#AE4E6C");
+    spFloorLamp(ctx, (W * 0.035) | 0, fy, true);
+    spFrame(ctx, (W * 0.2) | 0, 16, "#4F6BD8", "#3E8E7E"); spFrame(ctx, (W * 0.245) | 0, 19, "#E0588A", "#7D5BC4");
+    spFrame(ctx, (W * 0.66) | 0, 16, "#F2C14E", "#C8584E");
+    spPalm(ctx, (W * 0.95) | 0, fy);
+  }
   if ((W * 0.60) | 0 > sx + 70) spFicus(ctx, (W * 0.60) | 0, fy);
 
   drawChar(ctx, av, BODY_PHONE, "sneaky", cx, cy, 2.0);
