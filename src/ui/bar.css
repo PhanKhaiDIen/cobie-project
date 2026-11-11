@@ -44,6 +44,7 @@ body.bar-mode #life {
 .state-pill[data-state="home"]     { background: #4F6BD8; color: #fff; }
 #editBtn { margin-left: auto; border: none; background: none; font-size: 13px; cursor: pointer; color: var(--soft); }
 #devBtn { border: none; background: none; font-size: 12px; cursor: pointer; color: var(--soft); }
+#recapBtn { border: none; background: none; font-size: 13px; cursor: pointer; }
 
 .meters { display: flex; gap: 12px; }
 .meter { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }

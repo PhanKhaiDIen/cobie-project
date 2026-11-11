@@ -65,15 +65,17 @@ function drawCard() {
     90, 35, 5.2, "#8B86A8", "center");
 
   // khung cảnh văn phòng thật (đúng nhân vật + trạng thái hiện tại)
-  const strip = document.createElement("canvas");
-  strip.width = 336; strip.height = 128;
-  renderStrip(strip.getContext("2d"), cfg.avatar || {}, "working", 4000, 336, 128);
   R(13, 43, 154, 61, "#3E3A58");
-  g.drawImage(strip, 15 * U, 45 * U, 150 * U, 57 * U);
+  try {                                        // cảnh lỗi cũng không được làm hỏng cả thẻ
+    const strip = document.createElement("canvas");
+    strip.width = 336; strip.height = 128;
+    renderStrip(strip.getContext("2d"), cfg.avatar || {}, "working", 4000, 336, 128);
+    g.drawImage(strip, 15 * U, 45 * U, 150 * U, 57 * U);
+  } catch (e) { fail(e); }
 
   // nhân vật to + tên
   R(60, 110, 60, 78, "#2E2A45"); R(60, 186, 60, 2, "#F2C14E");
-  drawCharSprite(g, 7, 0, cfg.avatar || {}, 66 * U, 114 * U, U);
+  if (Sheets.ready) drawCharSprite(g, 7, 0, cfg.avatar || {}, 66 * U, 114 * U, U);
   T((cfg.name || "Bé Na").toUpperCase(), 90, 200, 7, "#EDEAF7", "center");
 
   // danh hiệu
@@ -113,11 +115,16 @@ function drawBook() {
   });
 }
 
+// lỗi hiện NGAY TRÊN TRANG (trang trắng trơn thì không biết đường nào sửa)
+function fail(e) { $("#err").textContent = "Lỗi: " + (e && (e.stack || e.message) || e); console.error(e); }
+window.addEventListener("error", (ev) => fail(ev.error || ev.message));
+window.addEventListener("unhandledrejection", (ev) => fail(ev.reason));
+
 function show(tab) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   $("#cardPane").hidden = tab === "book";
   $("#bookPane").hidden = tab !== "book";
-  if (tab === "book") drawBook(); else { mode = tab; drawCard(); }
+  try { if (tab === "book") drawBook(); else { mode = tab; drawCard(); } } catch (e) { fail(e); }
 }
 document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
 
@@ -138,10 +145,11 @@ $("#copyBtn").onclick = () => cv.toBlob(async (blob) => {
 }, "image/png");
 
 (async () => {
-  cfg = await chrome.storage.local.get(null);
-  // chờ sprite sheet nạp xong rồi mới vẽ (tối đa ~3 giây)
+  try { cfg = (await chrome.storage.local.get(null)) || {}; } catch (e) { fail(e); }
+  show("day");                                  // vẽ ngay phần chữ + số liệu
+  // sprite sheet nạp xong (tối đa ~3 giây) thì vẽ lại để có nhân vật + cảnh
   for (let i = 0; i < 60 && !Sheets.ready; i++) await new Promise((r) => setTimeout(r, 50));
   globalThis.FRIENDS = cfg.friends || [];
-  show("day");
+  show(mode);
   chrome.storage.onChanged.addListener((ch) => { for (const k in ch) cfg[k] = ch[k].newValue; });
 })();
