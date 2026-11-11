@@ -1,0 +1,11 @@
+Create exactly ONE square image (1024x1024).
+
+Style: premium 16-bit pixel art (SNES era) for for a cosy office-life desktop pet game, crisp visible chunky pixels, limited palette, strong dark outline, 3-tone cel shading, no smooth gradients, no blur. No text, no letters, no numbers, no logo, no watermark, no signature, no UI, no border, no frame, no grid, no chair, no desk, no keyboard, no second figure, no watermark.
+
+Reference image: the attached image is the approved master still of this exact character; copy his or her face, hair, head size, body proportions, outfit, colours, outline weight and chunky pixel style exactly.
+
+Subject: the same office worker character, full body, straight front view, clearly FACING THE VIEWER: his face, gaze and chest turn straight toward the viewer; forward is out of the picture and his back is never visible. Young Vietnamese male office worker, full body, chibi office-sim proportions (big square head about one third of the body height with a clear neck, light warm skin, short neat dark-brown hair with a soft side part, small solid black square eyes, short thin eyebrows, tiny calm mouth, small ears; slim body; white long-sleeve office shirt with a collar, a thin red necktie, sleeves ending at the wrists, hands bare and skin-coloured; straight mid-grey dress trousers; dark brown leather shoes. Clean flat colour blocks with simple 2-3 tone shading per material. No bag, no badge, no glasses, no hat, nothing in the hands). Standing relaxed, the right hand raises a small white coffee mug to chest height, the left arm relaxed down at the side.
+
+Size and position: one single figure, the top of the figure (including hair, headgear, raised weapons and effects) about 14 percent below the top edge of the canvas and its lowest point about 14 percent above the bottom edge (the figure about 72 percent of the canvas height), centred horizontally, generous empty magenta margin on every side, nothing touching or crossing the edges. The whole figure is drawn with solid, fully opaque pixels: no transparency, no semi-transparent glow, no soft aura, nothing blended with the background.
+
+Background: solid flat pure magenta #FF00FF everywhere outside the character, no shadow, no ground, no glow on the background.

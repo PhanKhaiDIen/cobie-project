@@ -11,12 +11,12 @@ let currentState = null;
 let speechTimer = 0;
 let applying = false;   // đang tự chỉnh kích thước → bỏ qua sự kiện resize do chính mình gây ra
 
-const STRIP_INNER = 128;  // chiều cao vùng dải (px hiển thị) — nhân vật 32×48 cần canvas cao 64
+const STRIP_INNER = 128;  // chiều cao vùng dải (px hiển thị) — nhân vật v8 48×72 cần canvas cao ≥ 96
 
 // PIXEL CHUẨN TUYỆT ĐỐI: tính theo pixel THIẾT BỊ (devicePixelRatio) và hiển thị
 // đúng BỘI SỐ NGUYÊN — mỗi pixel game = đúng N pixel màn hình, hết pixel lệch
 // trên máy có Windows scaling 125%/150%.
-const SCENE_MIN_H = 64;   // chiều cao logic tối thiểu của cảnh
+const SCENE_MIN_H = 96;   // chiều cao canvas tối thiểu (= 64 logic × SCENE_SCALE 1.5)
 function fitCanvas() {
   const wrap = $("#stripWrap");
   const dpr = window.devicePixelRatio || 1;

@@ -586,7 +586,7 @@ function officeHigh(ctx, av, f, W, H, night, t) {
       } else if (milktea) {                                         // cả phòng uống trà sữa
         occupied.push(sx);
         drawChar(ctx, who, BODY_COFFEE, "happy", sx - 6, cy, 2.0);
-        cupTraSua(sx + 18);
+        cupTraSua(sx - 1);                                          // đè lên cốc trắng trong tay sprite v8
       } else if (evIn && evIn.type === 14 && walker) {              // sếp đi tuần: gần sếp là cày gấp
         occupied.push(sx);
         if (Math.abs(walker.x - sx) < 80) {
@@ -817,10 +817,9 @@ function sceneBreakRoom(ctx, av, f, W, H) {
   px(ctx, bx + 9, fy - 26, 11, 5, "#F2C14E"); px(ctx, bx + 13, fy - 24, 3, 2, "#B5382F"); // donut
 
   drawChar(ctx, av, BODY_COFFEE, "happy", cx, cy, 2.0);
-  // cốc trong tay phải (tay nâng ở hàng 17-18 thân v7)
-  px(ctx, cx + 23, cy + 12, 7, 6, "#FFFFFF"); px(ctx, cx + 30, cy + 13, 3, 4, "#FFFFFF");
-  if (f % 2) { px(ctx, cx + 24, cy + 6, 2, 4, "#C9D8D2"); px(ctx, cx + 28, cy + 2, 2, 4, "#C9D8D2"); }
-  else px(ctx, cx + 26, cy + 4, 2, 4, "#C9D8D2");
+  // sprite v8 tự cầm cốc (bên trái thân, logic cột 7-12 hàng 21-29) → chỉ vẽ hơi nóng
+  if (f % 2) { px(ctx, cx + 7, cy + 15, 1, 3, "#C9D8D2"); px(ctx, cx + 10, cy + 12, 1, 3, "#C9D8D2"); }
+  else px(ctx, cx + 9, cy + 14, 1, 3, "#C9D8D2");
 }
 
 /* ================= LƯỚT MẠNG — góc chill ================= */
@@ -854,9 +853,7 @@ function sceneChill(ctx, av, f, W, H) {
   if ((W * 0.60) | 0 > sx + 70) spFicus(ctx, (W * 0.60) | 0, fy);
 
   drawChar(ctx, av, BODY_PHONE, "sneaky", cx, cy, 2.0);
-  px(ctx, cx + 12, cy + 18, 8, 10, "#241F1C");              // điện thoại (tay ở hàng 21-23 thân v7)
-  px(ctx, cx + 13, cy + 19, 6, 8, "#F8C8DC");
-  if (f % 2) px(ctx, cx + 14, cy + 21, 4, 3, "#E0588A");
+  // sprite v8 tự cầm điện thoại trước ngực — không vẽ thêm
 }
 
 /* ================= NGÀY LƯƠNG — sân khấu ăn mừng ================= */
@@ -948,8 +945,38 @@ function sceneSleep(ctx, f, W, H) {
 }
 
 /* ================= DISPATCH ================= */
-function renderStrip(ctx, av, state, t, W, H) {
-  W = W | 0; H = H | 0;
+/* ---------- lớp co giãn v8 ----------
+   Nhân vật v8 là 48×72 nhưng toàn bộ cảnh viết theo hộp nhân vật 32×48 → cảnh vẽ bằng
+   toạ độ LOGIC rồi nhân SCENE_SCALE khi ra canvas. Mỗi cạnh hình chữ nhật được làm tròn
+   riêng nên khối vẫn khít lưới pixel (nét 1px logic thành 1-2px thật). Đáy cảnh neo
+   đúng đáy canvas; drawChar (sprites.js) nhận ra proxy qua __real và vẽ sprite 1:1. */
+const SCENE_SCALE = 1.5;
+function scaledCtx(ctx, S, Wl, Hl, Wr, Hr) {
+  const oy = Hr - Math.round(Hl * S);
+  const X = (x) => (x >= Wl ? Wr : Math.round(x * S));
+  const Y = (y) => (y <= 0 ? 0 : y >= Hl ? Hr : Math.round(y * S) + oy);
+  return {
+    __real: ctx, __X: X, __Y: Y,
+    get fillStyle() { return ctx.fillStyle; }, set fillStyle(v) { ctx.fillStyle = v; },
+    get textAlign() { return ctx.textAlign; }, set textAlign(v) { ctx.textAlign = v; },
+    get font() { return ctx.font; },
+    set font(v) { ctx.font = v.replace(/(\d+(?:\.\d+)?)px/, (m, n) => Math.round(n * S) + "px"); },
+    get imageSmoothingEnabled() { return ctx.imageSmoothingEnabled; },
+    set imageSmoothingEnabled(v) { ctx.imageSmoothingEnabled = v; },
+    fillRect(x, y, w, h) {
+      if (w <= 0 || h <= 0) return;
+      const x0 = X(x), y0 = Y(y);
+      ctx.fillRect(x0, y0, Math.max(1, X(x + w) - x0), Math.max(1, Y(y + h) - y0));
+    },
+    clearRect() { ctx.clearRect(0, 0, Wr, Hr); },
+    fillText(s, x, y) { ctx.fillText(s, Math.round(x * S), Y(y)); },
+  };
+}
+
+function renderStrip(ctxReal, av, state, t, Wr, Hr) {
+  Wr = Wr | 0; Hr = Hr | 0;
+  const W = Math.floor(Wr / SCENE_SCALE), H = Math.floor(Hr / SCENE_SCALE);
+  const ctx = scaledCtx(ctxReal, SCENE_SCALE, W, H, Wr, Hr);
   CUR_H = H;
   const f = Math.floor(t / 280);
   ctx.clearRect(0, 0, W, H);

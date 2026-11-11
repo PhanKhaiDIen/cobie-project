@@ -96,7 +96,7 @@ function fitCanvas() {
   const r = wrap.getBoundingClientRect();
   const devW = Math.max(480, Math.round(r.width * dpr));
   const devH = Math.max(96, Math.round(r.height * dpr));
-  const zoom = Math.max(1, Math.floor(devH / 64));
+  const zoom = Math.max(1, Math.floor(devH / 96));   // canvas ≥ 96 = 64 logic × 1.5 (v8)
   const w = Math.floor(devW / zoom);
   const h = Math.floor(devH / zoom);
   if (cv.width !== w || cv.height !== h) {

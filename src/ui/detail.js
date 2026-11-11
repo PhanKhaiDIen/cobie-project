@@ -1,4 +1,4 @@
-// Màn TẠO NHÂN VẬT — chia TAB vì nhiều lựa chọn (20 tóc, 20 phụ kiện...).
+// Màn TẠO NHÂN VẬT — v8: giới tính + màu da/tóc/áo (nhân vật vẽ sẵn) và tab thông tin.
 // Panel trạng thái + dải cảnh nằm chung trong bar.html.
 const $ = (s) => document.querySelector(s);
 
@@ -13,7 +13,7 @@ async function load() {
 function showCreator() {
   if (rafId) cancelAnimationFrame(rafId);
 
-  // normalizeAv (charsheet.js): av cũ chỉ có outfit 0-5 → tự đổi sang top/bottom/jacket v6
+  // normalizeAv (charsheet.js) điền mặc định; field cũ (hair/top/acc...) giữ nguyên cho tương thích
   const av = normalizeAv({ gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false,
                            outfit: 1, acc: -1, ...(cfg.avatar || {}) });
   const cv = $("#previewCv");
@@ -21,14 +21,15 @@ function showCreator() {
   ctx.imageSmoothingEnabled = false;
   // hiển thị theo bội số nguyên pixel thiết bị → preview luôn sắc nét
   const dpr = window.devicePixelRatio || 1;
-  const pz = Math.max(2, Math.floor(2 * dpr));
+  const pz = Math.max(3, Math.floor(3 * dpr));
   cv.style.width = (cv.width * pz / dpr) + "px";
   cv.style.height = (cv.height * pz / dpr) + "px";
 
   const renderPreview = (t = 0) => {
     ctx.clearRect(0, 0, cv.width, cv.height);
     const f = Math.floor(t / 400) % 2;
-    drawChar(ctx, av, f ? BODY_STAND : BODY_WALK1, "happy", 6, 5, 4 / 1.0);
+    // thân 48×72 vẽ 1:1 (px 4 → scale 1), khung sheet dư 8px mỗi bên
+    drawChar(ctx, av, f ? BODY_STAND : BODY_WALK1, "happy", 8, 2, 4);
   };
   const previewLoop = (t) => {
     renderPreview(t);
@@ -76,22 +77,12 @@ function showCreator() {
     (chipGroups[key] = chipGroups[key] || []).push(render);
     render();
   };
-  const withNames = (indices, names) => indices.map((i) => [i, names[i]]);
 
   const GENDERS = ["Nam", "Nữ"];
   makeChips($("#genderSt"), GENDERS.map((n, i) => [i, n]), "gender");
   makeSwatches($("#skinSw"), SKINS, "skin");
   makeSwatches($("#hairSw"), HAIR_COLORS, "hairColor");
   makeSwatches($("#shirtSw"), SHIRTS, "shirt");
-  makeChips($("#hairSt"), HAIR_STYLES.map((n, i) => [i, n]), "hair");
-  // tủ đồ v6: áo (2 nhóm) + quần/váy (2 nhóm) + khoác (có "Không") + màu khoác
-  makeChips($("#topShortSt"), withNames(TOP_SHORT, TOP_NAMES), "top");
-  makeChips($("#topLongSt"), withNames(TOP_LONG, TOP_NAMES), "top");
-  makeChips($("#botLongSt"), withNames(BOTTOM_LONG, BOTTOM_NAMES), "bottom");
-  makeChips($("#botShortSt"), withNames(BOTTOM_SHORT, BOTTOM_NAMES), "bottom");
-  makeChips($("#jacketSt"), [[-1, "Không"], ...JACKET_NAMES.map((n, i) => [i, n])], "jacket");
-  makeSwatches($("#jacketSw"), JACKET_COLORS, "jacketColor");
-  makeChips($("#accSt"), [[-1, "Không"], ...ACC_NAMES.map((n, i) => [i, n])], "acc");
 
   if (cfg.name) $("#nameInput").value = cfg.name;
   if (cfg.workStart) $("#startInput").value = cfg.workStart;

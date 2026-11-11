@@ -55,7 +55,26 @@ docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC
                               mở chậm hơn đóng, mỗi màn một "moment")
 ```
 
-## Hệ sprite v7 (hợp đồng — xem docs/DOC-SPRITE-V2.md)
+## Hệ sprite v8 — ĐANG DÙNG (nhân vật vẽ bằng Codex qua agent-sprite-forge)
+
+- 1 sheet `src/art/assets/char-sheet.png` 640×144: 10 tư thế (cùng thứ tự v7) × khung
+  **64×72** (thân danh nghĩa 48×72, dư 8px mỗi bên cho tay dang) × 2 hàng (0 nam / 1 nữ).
+- Pipeline (design/forge/, cần Python 3.12 + numpy/Pillow/scipy, Codex đã login):
+  `specs/*.json` → master (`master_still.py`, đã duyệt nam take 3 / nữ take 2) →
+  `gen-poses.sh` (10 tư thế, identity_ref = master) → `build-sheet.py` (tách magenta,
+  majority-vote thu nhỏ 70px cao, ưu tiên nét viền tối) → `encode-sheet.py` + `materials.json`
+  (gán vật liệu) → char-sheet.png. Ảnh mẫu style-ref là stock có watermark — chỉ tham chiếu style.
+- Nhuộm theo ĐỘ SÁNG: da (v,0,v) · tóc (0,v,v) · áo (0,v,0); runtime màu = tông × v/160
+  (charsheet.js recolorSheet). Tóc gán theo VỊ TRÍ (họ nâu trong vùng đầu), cốc cà phê loại trừ.
+- Chỉ còn tuỳ biến gender + skin + hairColor + shirt (creator 2 tab). Field cũ trong av giữ
+  nguyên cho tương thích nhưng bị bỏ qua. Chưa có mặt theo tâm trạng (moodIdx bỏ qua).
+- Sprite tự cầm cốc (tư thế 6) + điện thoại (5) → scenes KHÔNG vẽ thêm (chỉ hơi nóng/ly trà sữa đè).
+- **Cảnh co giãn ×1.5**: `renderStrip` bọc ctx bằng `scaledCtx` (SCENE_SCALE) — scenes vẫn viết
+  theo hộp 32×48 logic, mỗi cạnh rect làm tròn riêng; drawChar nhận proxy qua `ctx.__real`
+  và vẽ sprite 1:1. Canvas thật tối thiểu 96 (SCENE_MIN_H bar.js, dashboard.js).
+- Hệ v7 bên dưới + gen-sheets.js + 7 sheet cũ: KHÔNG còn được runtime dùng (giữ tham khảo).
+
+## Hệ sprite v7 — CŨ, không dùng (hợp đồng — xem docs/DOC-SPRITE-V2.md)
 
 - Khung **32×48**, TỈ LỆ BÁN THỰC kiểu RPG sheet (đầu ≈ 1/3, có cổ, chân dài).
   7 lớp vẽ chồng: body → **bottom → top → jacket** → hair → face → acc.

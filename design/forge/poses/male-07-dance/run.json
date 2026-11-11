@@ -1,0 +1,73 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "generate",
+  "created": "2026-11-11T04:13:56.519Z",
+  "name": "male-07-dance",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "41fce5c4722d677867c0206399aa8225e33c0ec1b13bd08a6d087c9742d74263",
+    "bytes": 2264
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "5952b5c21fafafc07233736767ea112f55daba4c6d322f4fe77d5eff19d2e38c",
+    "bytes": 1659
+  },
+  "references": [
+    {
+      "role": "identity",
+      "ordinal": "FIRST",
+      "path": "../../master/male/master.png",
+      "sha256": "b596220c288feec07e667d75a9a9ab0c1a67b450e908975d08e4219d0744feda",
+      "bytes": 196123
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 44.391,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "de38a97f46edaf6e7af57e847a461a09c14b7afe6c65b47ecf21246e93387889",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "de38a97f46edaf6e7af57e847a461a09c14b7afe6c65b47ecf21246e93387889",
+        "bytes": 1262477,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "warnings": []
+}

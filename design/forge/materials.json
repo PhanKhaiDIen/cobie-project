@@ -1,0 +1,5 @@
+{
+ "_doc": "Gán chỉ số palette (build/palette.json) vào vật liệu nhuộm được. Màu không liệt kê = cố định (viền, cà vạt, quần, váy, giày, miệng). Tóc xác định theo vị trí trong encode-sheet.py.",
+ "male":   { "skin": [4, 5, 7, 10, 8, 11, 6], "shirt": [0, 2, 1, 3], "shirt_above_waist": [9, 16], "waist": 46 },
+ "female": { "skin": [1, 4, 7, 0, 5], "shirt": [3, 2, 6, 9] }
+}
