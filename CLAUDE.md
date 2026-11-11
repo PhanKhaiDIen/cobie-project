@@ -184,6 +184,12 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   `skyB = H - 26`, sự kiện ngoài trời đọc biến module `CUR_H`.
 - 8 cảnh: working/overtime (văn phòng lầu cao tường kính — officeHigh), meeting,
   break (pantry), slacking (góc chill), salary (sân khấu), home (phố đêm), off (phòng ngủ).
+- **Góc chill / lướt mạng** (`sceneChill`, 11/2026): player ngồi ghế gaming gõ laptop bên bàn café; khung PHÓNG TO
+  bên phải bàn vẽ lại giao diện trang đang xem: background lưu `slackHost` (CHỈ tên miền, xoá khi hết lướt) →
+  bar.js `SLACK_SITE` → `siteSkin(host)` → `spSitePage` (youtube/tiktok/facebook/insta/shop/movie/twitch/music/
+  social/news, + `excel` khi sếp thò vào = alt-tab giả vờ làm việc). XEM THỬ "Lướt" lần lượt mọi loại (`SITE_DEMO`).
+  Thêm loại trang: 1 dòng `SITE_SKINS` + 1 nhánh trong `spSitePage` (R() tự cắt trong khung).
+  Soát: `SITE=tiktok.com node tools/peek.js slacking --t 5000`.
 - **Phòng họp** (`sceneMeet`, làm lại 11/2026 theo ảnh mẫu người dùng): tông xanh, cửa sổ hắt nắng xiên, màn hình
   phát sáng `spMeetScreen` (3 slide: biểu đồ / ảnh + gạch đầu dòng / KPI), SẾP (`BOSS`) thuyết trình: que chỉ
   vào màn hình, mỗi ~3s quay sang khua tay (BODY_SCOLD1 lật), bong bóng câu `MEET_LINES` xen với đồng hồ

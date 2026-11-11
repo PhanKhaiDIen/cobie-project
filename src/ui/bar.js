@@ -186,6 +186,9 @@ function loop(t) {
     workEnd: cfg && cfg.workEnd != null ? Number(cfg.workEnd) : 18,   // tan đúng giờ → pháo hoa
   };
   globalThis.FRIENDS = (cfg && cfg.friends) || [];       // đồng nghiệp thêm bằng mã nhân vật
+  // cảnh lướt mạng: laptop hiện giao diện trang đang xem (chỉ tên miền); XEM THỬ thì lần lượt mọi loại trang
+  globalThis.SLACK_SITE = demoState ? "" : (cfg && cfg.slackHost) || "";
+  globalThis.SLACK_DEMO = demoState === "slacking";
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
