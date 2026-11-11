@@ -18,8 +18,10 @@ const WORK_HOSTS = [
   "notion.so", "notion.site", "atlassian.net", "jira.com",
   "trello.com", "asana.com", "monday.com", "clickup.com",
   "slack.com", "figma.com", "canva.com", "github.com",
-  "gitlab.com", "stackoverflow.com", "chat.openai.com",
-  "claude.ai", "base.vn", "misa.vn", "fast.com.vn",
+  "gitlab.com", "stackoverflow.com", "chat.openai.com", "chatgpt.com",
+  "claude.ai", "gemini.google.com", "copilot.microsoft.com",
+  "office.com", "sharepoint.com", "onedrive.live.com", "live.com",
+  "base.vn", "misa.vn", "fast.com.vn",
   "larksuite.com", "feishu.cn"
 ];
 
@@ -45,6 +47,7 @@ const DEFAULTS = {
   workMinutesToday: 0,
   continuousWork: 0,   // phút làm LIÊN TỤC (reset khi nghỉ) — để nhắc nghỉ kiểu Pomodoro
   dayKey: "",
+  reason: "",          // lý do của trạng thái hiện tại (chẩn đoán)
   salaryShownFor: ""   // "YYYY-MM" đã bắn sự kiện lương
 };
 
@@ -86,16 +89,28 @@ async function detect(countMinutes = false) {
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const isSalaryDay = now.getDate() === Math.min(Number(data.salaryDay), daysInMonth);
 
-  // --- Đang họp? Bất kỳ tab nào mở trang họp và đang phát tiếng,
-  //     hoặc tab họp đang là tab active ---
+  // --- Tab đang nhìn = tab active của cửa sổ trình duyệt THƯỜNG được dùng gần nhất.
+  //     Bỏ qua cửa sổ popup của chính extension (thanh dưới, tạo nhân vật, dashboard): trước đây
+  //     bấm vào thanh là "tab đang nhìn" thành trang extension → tính sai trạng thái. ---
+  let activeTab = null, chromeFocused = false;
+  try {
+    const win = await chrome.windows.getLastFocused({ populate: true, windowTypes: ["normal"] });
+    activeTab = (win.tabs || []).find((t) => t.active) || null;
+    chromeFocused = !!win.focused;
+  } catch { /* không có cửa sổ thường nào */ }
+  const activeUrl = activeTab && activeTab.url ? activeTab.url : "";
+  // cửa sổ của extension đang được focus cũng tính là "đang ở Chrome"
+  if (!chromeFocused) {
+    try { chromeFocused = !!(await chrome.windows.getLastFocused()).focused; } catch { /* bỏ qua */ }
+  }
+
+  // --- Đang họp? Tab trang họp đang PHÁT TIẾNG (ở bất kỳ đâu), hoặc chính là tab đang nhìn.
+  //     (Trước đây tab họp chỉ cần "active" trong MỘT cửa sổ nền bất kỳ là dính "họp" suốt.) ---
   const allTabs = await chrome.tabs.query({});
   const meetingTab = allTabs.find(
-    (t) => t.url && hostMatches(t.url, MEETING_HOSTS) && (t.audible || t.active)
+    (t) => t.url && hostMatches(t.url, MEETING_HOSTS) &&
+           (t.audible || (chromeFocused && activeTab && t.id === activeTab.id))
   );
-
-  // --- Tab đang nhìn ---
-  const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  const activeUrl = activeTab && activeTab.url ? activeTab.url : "";
 
   // --- Idle? ---
   const idleState = await chrome.idle.queryState(300); // 5 phút không động
@@ -104,24 +119,31 @@ async function detect(countMinutes = false) {
   const inWorkHours = hour >= data.workStart && hour < data.workEnd;
   const afterHours = hour >= data.workEnd && hour < 24;
 
-  let state = "off";
+  const host = (() => { try { return new URL(activeUrl).hostname.replace(/^www\./, ""); } catch { return ""; } })();
+  let state = "off", reason = "";
   if (meetingTab) {
-    state = "meeting";
+    state = "meeting"; reason = "tab họp " + (meetingTab.audible ? "đang phát tiếng" : "đang mở");
     if (countMinutes) data.meetingMinutesToday += 1;
   } else if (idleState !== "active") {
-    state = inWorkHours ? "break" : "home";
+    state = inWorkHours ? "break" : "home"; reason = "máy không động 5 phút (" + idleState + ")";
+  } else if (!chromeFocused) {
+    // Đang dùng ỨNG DỤNG KHÁC (Word, Excel, app chat…): Chrome không được focus nên tab cũ không nói
+    // lên điều gì — trước đây để YouTube mở ở Chrome rồi sang Word làm việc vẫn bị tính "lướt web".
+    state = inWorkHours ? "working" : afterHours ? "overtime" : "home"; reason = "đang dùng ứng dụng ngoài Chrome";
+    if (state !== "home" && countMinutes) data.workMinutesToday += 1;
   } else if (hostMatches(activeUrl, SLACK_HOSTS)) {
-    state = "slacking";
+    state = "slacking"; reason = "trang giải trí: " + host;
   } else if (hostMatches(activeUrl, WORK_HOSTS)) {
-    state = afterHours ? "overtime" : "working";
+    state = afterHours ? "overtime" : "working"; reason = "trang công việc: " + host;
     if (countMinutes) data.workMinutesToday += 1;
   } else if (activeUrl) {
     // trang khác: coi là làm việc nhẹ trong giờ, ngoài giờ coi như lướt web
-    state = inWorkHours ? "working" : afterHours ? "overtime" : "home";
+    state = inWorkHours ? "working" : afterHours ? "overtime" : "home"; reason = "trang khác: " + (host || activeUrl.slice(0, 30));
     if (state !== "home" && countMinutes) data.workMinutesToday += 1;
   } else {
-    state = inWorkHours ? "break" : "home";
+    state = inWorkHours ? "break" : "home"; reason = "không có tab nào đang mở";
   }
+  if (!inWorkHours) reason += ` · ngoài giờ làm ${data.workStart}h-${data.workEnd}h`;
 
   // Phút làm LIÊN TỤC: cộng khi đang làm/họp/OT, reset khi nghỉ thật sự
   if (countMinutes) {
@@ -135,9 +157,10 @@ async function detect(countMinutes = false) {
   // Ngày lương đè lên mọi trạng thái trong cả ngày hôm đó
   // (bộ đếm phút họp/làm ở trên vẫn chạy bình thường).
   if (isSalaryDay) {
-    state = "salary";
+    state = "salary"; reason = "hôm nay là ngày lương (" + data.salaryDay + ")";
     data.salaryShownFor = monthKey;
   }
+  data.reason = reason;      // vì sao ra trạng thái này — thanh dưới hiện khi rê chuột vào nhãn trạng thái
 
   data.state = state;
   data.lastActive = Date.now();
@@ -175,8 +198,9 @@ chrome.alarms.onAlarm.addListener((a) => {
   if (a.name === "tick") detect(true);
 });
 
-// Phản ứng nhanh khi người dùng chuyển tab
+// Phản ứng nhanh khi người dùng chuyển tab / chuyển cửa sổ (kể cả rời Chrome sang ứng dụng khác)
 chrome.tabs.onActivated.addListener(() => detect());
+chrome.windows.onFocusChanged.addListener(() => detect());
 chrome.tabs.onUpdated.addListener((id, info) => {
   if (info.status === "complete" || info.audible !== undefined) detect();
 });

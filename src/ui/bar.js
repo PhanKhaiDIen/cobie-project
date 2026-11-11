@@ -108,6 +108,8 @@ function setState(state) {
   const info = STATE_LABELS[state] || STATE_LABELS.off;
   $("#tagState").textContent = info.pill;
   $("#stateLabel").textContent = info.pill;
+  // rê chuột vào nhãn trạng thái → biết VÌ SAO ra trạng thái này (background.js ghi cfg.reason)
+  $("#stateLabel").title = demoState ? "Đang XEM THỬ — bấm lại nút để về trạng thái thật" : ((cfg && cfg.reason) || "");
   $("#stateLabel").dataset.state = state;
   setSpeech(state);
   updateMeters();
@@ -156,6 +158,7 @@ chrome.storage.onChanged.addListener((changes) => {
     updateStats();
     if (currentState) updateMeters();
   }
+  if (changes.reason && !demoState) $("#stateLabel").title = cfg.reason || "";
   // changes.state: vòng lặp tự nhận ở frame kế tiếp
 });
 
