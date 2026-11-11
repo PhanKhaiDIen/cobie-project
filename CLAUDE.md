@@ -259,6 +259,9 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   `.chip` / `.tabs button` / `.demo-btns button` tự thành phím, `.on` = xanh lá. Icon: `<i data-ic="cart">` hoặc
   `pxIcon("cart")` — thêm icon = 8 chuỗi 8 ký tự trong `ICONS` (pxui.js), KHÔNG dùng emoji trong UI.
 - Chữ viết thường kiểu câu (sentence case); IN HOA chỉ cho con dấu / băng rôn.
+- Bong bóng thoại của player (`#speech`, bar.js `placeSpeech`) bám trên đầu nhân vật: drawChar ghi `PLAYER_POS`
+  khi vẽ đúng object `__PLAYER_AV` (renderStrip đặt); hiện 4.5s/lượt 6s; ẩn khi cảnh tự vẽ bong bóng — cảnh nào
+  thêm bong bóng mới phải đặt `globalThis.SCENE_BUBBLE = true`.
 - Chữ VẼ TRONG CẢNH canvas (bong bóng, băng rôn SALE, tên bạn bè) vẫn là monospace — chưa đổi sang Tiny5.
 - Soát giao diện không cần Chrome: dựng trang giả `chrome.*` rồi mở bằng server tĩnh `.claude/launch.json`
   ("static", cổng 8765) — preview/ đã gitignore.

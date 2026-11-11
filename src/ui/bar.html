@@ -29,7 +29,8 @@
   }
   #tagName { color: var(--gold-lt); text-shadow: var(--p) var(--p) 0 var(--line), calc(var(--p) * 2) calc(var(--p) * 2) 0 var(--line); }
   #tagState { color: var(--leaf-ink); background: var(--leaf); padding: 0 calc(var(--u) * 1.5); box-shadow: 0 0 0 var(--p) var(--line); }
-  #speech { position: absolute; left: 50%; transform: translateX(-50%); top: 4px; }
+  /* bar.js placeSpeech() đặt left/top = điểm giữa đỉnh đầu nhân vật; bong bóng nằm TRÊN điểm đó */
+  #speech { position: absolute; left: 50%; top: 40px; transform: translate(-50%, -100%); pointer-events: none; visibility: hidden; }
 </style>
 </head>
 <body>

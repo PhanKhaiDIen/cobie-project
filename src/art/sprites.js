@@ -228,6 +228,8 @@ const FRAME_OF = new Map([
 const MOOD_IDX = { focus: 0, happy: 1, tired: 2, sneaky: 3 };
 
 function drawChar(ctx, av, body, mood, x, y, px, flip = false) {
+  // ghi lại chỗ PLAYER đứng (pixel canvas thật) để thanh dưới đặt bong bóng thoại ngay trên đầu
+  if (ctx.__X && av === globalThis.__PLAYER_AV) globalThis.PLAYER_POS = { x: ctx.__X(x), y: ctx.__Y(y) };
   const frame = FRAME_OF.get(body) ?? 0;
   let ok = false;
   if (typeof drawCharSprite === "function") {
