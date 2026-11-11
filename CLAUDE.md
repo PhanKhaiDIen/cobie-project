@@ -219,9 +219,9 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 ## Thăng chức + xu lương + góc bàn (11/2026)
 
 - **Kinh nghiệm** = `careerMinutes` (tổng phút làm + họp, background cộng đúng phần bộ đếm vừa tăng).
-  Người dùng cũ: lần đầu tự khởi tạo từ `history` 14 ngày. 7 cấp `RANKS` theo GIỜ, mô phỏng nhịp công sở thật
-  (~6 giờ ghi nhận/ngày ≈ 130 giờ/tháng): Thực tập 0 · Nhân viên 260 (2 tháng thử việc) · Chuyên viên 1560 (1 năm) ·
-  Trưởng nhóm 3900 (2,5 năm) · Trưởng phòng 7800 (5 năm) · Giám đốc 14000 (9 năm) · Chủ tịch 23400 (15 năm).
+  Người dùng cũ: lần đầu tự khởi tạo từ `history` 14 ngày. 7 cấp `RANKS` theo GIỜ = nhịp công sở thật
+  tua nhanh ×3 (~6 giờ ghi nhận/ngày ≈ 130 giờ/tháng): Thực tập 0 · Nhân viên 88 (3 tuần) · Chuyên viên 520 (4 tháng) ·
+  Trưởng nhóm 1300 (10 tháng) · Trưởng phòng 2600 (20 tháng) · Giám đốc 4680 (3 năm) · Chủ tịch 7800 (5 năm).
   Đồ khoá theo cấp chỉ tới Chuyên viên (cúp/corgi cấp 1, mèo béo cấp 2) để người mới vẫn có mục tiêu gần.
 - **Xu**: số dư = `floor(coinPoints/6) + coinsBonus - coinsSpent` (1 giờ làm ≈ 10 xu, tăng ca ×2, ngày lương +150).
   Mỗi key chỉ MỘT nơi ghi: background (`careerMinutes coinPoints coinsBonus paydayBonusFor`), shop

@@ -15,17 +15,17 @@
 const POINTS_PER_COIN = 6;      // 1 giờ làm ≈ 10 xu, tăng ca ≈ 20 xu
 const PAYDAY_BONUS = 150;
 
-// h = số GIỜ làm + họp tích luỹ để lên cấp, theo nhịp công sở thật: extension ghi nhận ~6 giờ/ngày
-// × 22 ngày ≈ 130 giờ/tháng. t = thời gian ước tính hiện trong cửa hàng.
-// chair = màu ghế [tối, sáng], plate = màu bảng tên ("" = chưa có)
+// h = số GIỜ làm + họp tích luỹ để lên cấp: nhịp công sở thật TUA NHANH ×3 (thật: thử việc 2 tháng,
+// chuyên viên 1 năm … chủ tịch 15 năm). Extension ghi nhận ~6 giờ/ngày × 22 ngày ≈ 130 giờ/tháng.
+// t = thời gian ước tính hiện trong cửa hàng. chair = màu ghế [tối, sáng], plate = màu bảng tên ("" = chưa có)
 const RANKS = [
-  { name: "Thực tập sinh", h: 0,     t: "",            chair: ["#22262F", "#3A3E50"], plate: "" },
-  { name: "Nhân viên",     h: 260,   t: "≈ 2 tháng",   chair: ["#22262F", "#3A3E50"], plate: "#B5BAC8" },
-  { name: "Chuyên viên",   h: 1560,  t: "≈ 1 năm",     chair: ["#2E5E8C", "#4F86B8"], plate: "#B5BAC8" },
-  { name: "Trưởng nhóm",   h: 3900,  t: "≈ 2,5 năm",   chair: ["#2C6A5E", "#4EC9A8"], plate: "#C98B52" },
-  { name: "Trưởng phòng",  h: 7800,  t: "≈ 5 năm",     chair: ["#6B3E26", "#9C6440"], plate: "#C98B52" },
-  { name: "Giám đốc",      h: 14000, t: "≈ 9 năm",     chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
-  { name: "Chủ tịch",      h: 23400, t: "≈ 15 năm",    chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
+  { name: "Thực tập sinh", h: 0,    t: "",            chair: ["#22262F", "#3A3E50"], plate: "" },
+  { name: "Nhân viên",     h: 88,   t: "≈ 3 tuần",    chair: ["#22262F", "#3A3E50"], plate: "#B5BAC8" },
+  { name: "Chuyên viên",   h: 520,  t: "≈ 4 tháng",   chair: ["#2E5E8C", "#4F86B8"], plate: "#B5BAC8" },
+  { name: "Trưởng nhóm",   h: 1300, t: "≈ 10 tháng",  chair: ["#2C6A5E", "#4EC9A8"], plate: "#C98B52" },
+  { name: "Trưởng phòng",  h: 2600, t: "≈ 20 tháng",  chair: ["#6B3E26", "#9C6440"], plate: "#C98B52" },
+  { name: "Giám đốc",      h: 4680, t: "≈ 3 năm",     chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
+  { name: "Chủ tịch",      h: 7800, t: "≈ 5 năm",     chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
 ];
 // điều mở ra ở mỗi cấp (hiện trong cửa hàng)
 const RANK_PERKS = [
