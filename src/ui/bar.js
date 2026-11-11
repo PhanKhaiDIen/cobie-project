@@ -13,15 +13,26 @@ let applying = false;   // đang tự chỉnh kích thước → bỏ qua sự k
 
 const STRIP_INNER = 128;  // chiều cao vùng dải (px hiển thị) — nhân vật 32×48 cần canvas cao 64
 
-// Canvas = 1/2 kích thước vùng dải → pixel vuông, không méo
+// PIXEL CHUẨN TUYỆT ĐỐI: tính theo pixel THIẾT BỊ (devicePixelRatio) và hiển thị
+// đúng BỘI SỐ NGUYÊN — mỗi pixel game = đúng N pixel màn hình, hết pixel lệch
+// trên máy có Windows scaling 125%/150%.
+const SCENE_MIN_H = 64;   // chiều cao logic tối thiểu của cảnh
 function fitCanvas() {
   const wrap = $("#stripWrap");
-  const w = Math.max(240, Math.floor(wrap.clientWidth / 2));
-  const h = Math.max(40, Math.floor(wrap.clientHeight / 2));
+  const dpr = window.devicePixelRatio || 1;
+  const r = wrap.getBoundingClientRect();
+  const devW = Math.max(480, Math.round(r.width * dpr));
+  const devH = Math.max(96, Math.round(r.height * dpr));
+  const zoom = Math.max(1, Math.floor(devH / SCENE_MIN_H)); // pixel thiết bị / pixel game
+  const w = Math.floor(devW / zoom);
+  const h = Math.floor(devH / zoom);                        // ≥ 64, cảnh tự giãn theo
   if (cv.width !== w || cv.height !== h) {
     cv.width = w; cv.height = h;
     ctx.imageSmoothingEnabled = false;
   }
+  // kích thước hiển thị = bội số nguyên chính xác của pixel thiết bị
+  cv.style.width = (w * zoom / dpr) + "px";
+  cv.style.height = (h * zoom / dpr) + "px";
 }
 
 // Bố cục KHOÁ CỨNG: panel + dải luôn hiển thị cùng nhau, cửa sổ luôn đúng
@@ -105,7 +116,15 @@ function setState(state) {
 /* ---------------- vòng lặp ---------------- */
 const BREAK_LINES = ["Ngồi 50' rồi, nghỉ chút đi!", "Đi rót nước đi sếp ơi ☕", "Duỗi lưng cái đã~", "Mắt mỏi rồi, nhìn xa 20 giây!"];
 
+// Vệ sinh game-loop cho widget chạy 24/7: cap ~30fps (nhịp anim pixel là 280ms,
+// 60fps là thừa) + không vẽ khi cửa sổ ẩn → tiết kiệm CPU/pin.
+let lastFrame = 0;
+const FRAME_MS = 33;
 function loop(t) {
+  requestAnimationFrame(loop);
+  if (document.hidden) return;
+  if (t - lastFrame < FRAME_MS) return;
+  lastFrame = t;
   fitCanvas();
   const state = demoState || (cfg && cfg.state) || "off";
   if (state !== currentState) setState(state);
@@ -116,7 +135,6 @@ function loop(t) {
     continuous: (cfg && cfg.continuousWork) || 0,
   };
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
-  requestAnimationFrame(loop);
 }
 
 async function init() {

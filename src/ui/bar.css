@@ -82,6 +82,7 @@ body.creator-mode #creator { padding: 14px 16px; }
 .tab-pane::-webkit-scrollbar-thumb { background: var(--line); }
 .chip-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .chip-grid .chip { flex: 0 0 auto; }
+.grp-lbl { display: block; font-size: 9px; letter-spacing: 1px; color: var(--gold); margin-top: 10px; }
 h1 { font-size: 15px; letter-spacing: 2px; color: var(--gold); }
 .sub { font-size: 11px; color: var(--soft); margin-top: 3px; }
 .preview-wrap {

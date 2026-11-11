@@ -3,12 +3,14 @@
    renderStrip(ctx, av, state, t, W, H). Nhân vật 32×48 trên canvas (drawChar px=2).
    Sàn dày 10px: fy = H - 10; nhân vật đứng tại cy = fy - 48. */
 
+let CUR_H = 64; // chiều cao canvas hiện tại — renderStrip cập nhật, các sự kiện ngoài trời bám theo
+
 /* ---------- đội ngũ đồng nghiệp NPC ---------- */
 const STAFF = [
-  { gender: 0, skin: 2, hair: 4, hairColor: 1, shirt: 0, outfit: 3, acc: -1 },  // nam spiky + hoodie
-  { gender: 1, skin: 0, hair: 12, hairColor: 5, shirt: 3, outfit: 1, acc: 1 },  // nữ bob hồng + sơ mi + kính
-  { gender: 0, skin: 1, hair: 1, hairColor: 0, shirt: 6, outfit: 2, acc: 0 },   // nam vuốt ngược + vest + kính
-  { gender: 1, skin: 3, hair: 16, hairColor: 3, shirt: 4, outfit: 4, acc: 16 }, // nữ đuôi ngựa + len + ngọc trai
+  { gender: 0, skin: 2, hair: 4, hairColor: 1, shirt: 0, top: 8, bottom: 1, jacket: -1, jacketColor: 0, acc: -1 },  // nam spiky + hoodie + jeans
+  { gender: 1, skin: 0, hair: 12, hairColor: 5, shirt: 3, top: 6, bottom: 6, jacket: -1, jacketColor: 0, acc: 1 },  // nữ bob hồng + sơ mi nơ + váy bút chì + kính
+  { gender: 0, skin: 1, hair: 1, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 0, jacketColor: 0, acc: 0 },    // nam vuốt ngược + sơ mi + blazer + kính
+  { gender: 1, skin: 3, hair: 16, hairColor: 3, shirt: 4, top: 7, bottom: 7, jacket: -1, jacketColor: 0, acc: 16 }, // nữ đuôi ngựa + len cổ lọ + váy chữ A + ngọc trai
 ];
 const NPC1 = STAFF[0], NPC2 = STAFF[1];
 // Hành vi của mỗi nhân viên — đổi ngẫu nhiên (deterministic) mỗi ~9 giây, lệch pha nhau.
@@ -162,11 +164,11 @@ function skyReal(ctx, W, y0, y1, f) {
    0 Người Nhện đu qua · 1 máy bay bay ngang · 2 người lau kính (ngoài cửa kính)
    3 sếp la nhân viên ngủ gật · 4 người rời văn phòng · 5 đứng uống nước
    6 đi vệ sinh (ra cửa rồi quay lại) — ban đêm chỉ còn sự kiện ngoài trời. */
-const BOSS = { gender: 0, skin: 1, hair: 6, hairColor: 0, shirt: 6, outfit: 2, acc: 18 };    // sếp ria mép
-const COURIER = { gender: 1, skin: 1, hair: 10, hairColor: 2, shirt: 7, outfit: 1, acc: 9 }; // chị văn thư đeo thẻ
-const CLEANER = { gender: 1, skin: 2, hair: 3, hairColor: 7, shirt: 0, outfit: 0, acc: 12 }; // cô lao công băng đô
-const SHIPPER = { gender: 0, skin: 1, hair: 2, hairColor: 4, shirt: 3, outfit: 3, acc: -1 }; // shipper hoodie vàng
-const ITGUY   = { gender: 0, skin: 0, hair: 5, hairColor: 1, shirt: 1, outfit: 0, acc: 0 };  // anh IT kính vuông
+const BOSS = { gender: 0, skin: 1, hair: 6, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 1, jacketColor: 0, acc: 18 };    // sếp sơ mi + gile vest + ria mép
+const COURIER = { gender: 1, skin: 1, hair: 10, hairColor: 2, shirt: 7, top: 2, bottom: 2, jacket: -1, jacketColor: 0, acc: 9 }; // chị văn thư sơ mi ngắn + kaki + thẻ
+const CLEANER = { gender: 1, skin: 2, hair: 3, hairColor: 7, shirt: 0, top: 0, bottom: 3, jacket: -1, jacketColor: 0, acc: 12 }; // cô lao công thun + jogger + băng đô
+const SHIPPER = { gender: 0, skin: 1, hair: 2, hairColor: 4, shirt: 3, top: 8, bottom: 5, jacket: -1, jacketColor: 0, acc: 20 }; // shipper hoodie vàng + short + mũ lưỡi trai
+const ITGUY   = { gender: 0, skin: 0, hair: 5, hairColor: 1, shirt: 1, top: 1, bottom: 1, jacket: -1, jacketColor: 0, acc: 0 };  // anh IT polo + jeans + kính vuông
 
 /* 21 sự kiện:
    NGOÀI KÍNH: 0 Người Nhện · 1 máy bay · 2 lau kính · 8 bồ câu đậu bệ · 9 drone giao hàng
@@ -226,7 +228,7 @@ function evPlane(ctx, W, k, night, f) {       // máy bay bay ngang
   if (night && f % 2) px(ctx, x + 13, y, 1, 1, "#E0588A");
 }
 function evWasher(ctx, W, k, t) {             // người lau kính thả giàn
-  const gx = (W * 0.30) | 0, gy = (3 + k * 16) | 0;
+  const gx = (W * 0.30) | 0, gy = (3 + k * (CUR_H - 48)) | 0;  // tụt theo chiều cao kính
   px(ctx, gx + 3, 3, 1, gy + 9, "#565C6B");   // dây treo
   px(ctx, gx + 27, 3, 1, gy + 9, "#565C6B");
   const wob = Math.floor(t / 450) % 2;        // nhịp lau
@@ -243,10 +245,11 @@ function evWasher(ctx, W, k, t) {             // người lau kính thả giàn
 }
 function evPigeon(ctx, W, k, t) {             // bồ câu đậu bệ cửa kính (to, rõ)
   const sx = (W * 0.565) | 0;                 // khoảng kính trống giữa hai bàn — không bị che
+  const sill = CUR_H - 38;                    // đậu đúng mép bệ kính
   let x, y, fly = false;
-  if (k < 0.15) { const p = k / 0.15; x = (sx - 80 + 80 * p) | 0; y = (10 + 16 * p) | 0; fly = true; }
-  else if (k > 0.85) { const p = (k - 0.85) / 0.15; x = (sx + 90 * p) | 0; y = (26 - 20 * p) | 0; fly = true; }
-  else { x = sx; y = 26; }
+  if (k < 0.15) { const p = k / 0.15; x = (sx - 80 + 80 * p) | 0; y = (10 + (sill - 10) * p) | 0; fly = true; }
+  else if (k > 0.85) { const p = (k - 0.85) / 0.15; x = (sx + 90 * p) | 0; y = (sill - 20 * p) | 0; fly = true; }
+  else { x = sx; y = sill; }
   px(ctx, x, y + 2, 12, 7, "#9AA2B5");        // thân
   px(ctx, x + 1, y + 4, 8, 5, "#E8EDF2");     // bụng trắng
   px(ctx, x - 3, y + 2, 4, 4, "#8A8FA0");     // đuôi
@@ -287,31 +290,32 @@ function evBanner(ctx, W, k, f) {             // máy bay kéo băng rôn
   ctx.fillText("TĂNG LƯƠNG ĐI SẾP ƠI!", x + 23, y + 6);
 }
 function evRain(ctx, W, k, t) {               // mưa trên kính + chớp + cầu vồng cuối mưa
+  const glassH = CUR_H - 29;                  // chiều cao vùng kính
   if (k < 0.82) {
     ctx.fillStyle = "rgba(70,80,105,0.45)";                  // trời xám
-    ctx.fillRect(0, 3, W, 35);
+    ctx.fillRect(0, 3, W, glassH);
     for (let i = 0; i < Math.ceil(W / 14); i++) {            // giọt mưa chảy dọc kính
       const rx = (i * 15 + 6) % W;
-      const ry = 4 + ((t / 6 + i * 29) % 31);
+      const ry = 4 + ((t / 6 + i * 29) % (glassH - 4));
       px(ctx, rx, ry, 1, 4, "#C9E8F5");
       px(ctx, rx, ry + 5, 1, 1, "#9ED4E8");
     }
     const cycle = t % 6500;                                  // chớp loé
     if (cycle < 140) {
       ctx.fillStyle = cycle < 70 ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.3)";
-      ctx.fillRect(0, 3, W, 35);
+      ctx.fillRect(0, 3, W, glassH);
       const lx = (W * 0.3) | 0;
       px(ctx, lx, 4, 2, 8, "#FFF3D6"); px(ctx, lx - 3, 11, 3, 2, "#FFF3D6");
       px(ctx, lx - 4, 13, 2, 9, "#FFF3D6");
     }
   } else {                                                   // cầu vồng VÒM LỚN sau mưa
     const colors = ["#C8584E", "#E0A23C", "#F2C14E", "#3E8E7E", "#4F6BD8", "#7D5BC4"];
-    const cx = (W * 0.45) | 0;
+    const cx = (W * 0.45) | 0, base = CUR_H - 27;            // chân vòm chạm chân trời
     colors.forEach((c, i) => {
       const rr = 33 - i * 2;
       for (let a = 0; a <= 60; a++) {
-        const ang = (a / 60) * Math.PI;                      // vòm trọn từ chân trời tới chân trời
-        const yy = (37 - Math.sin(ang) * rr) | 0;
+        const ang = (a / 60) * Math.PI;
+        const yy = (base - Math.sin(ang) * rr) | 0;
         if (yy < 4) continue;
         px(ctx, (cx + Math.cos(ang) * rr * 1.6) | 0, yy, 3, 2, c);
       }
@@ -321,8 +325,9 @@ function evRain(ctx, W, k, t) {               // mưa trên kính + chớp + c�
 function evFireworks(ctx, W, k, t) {          // pháo hoa đêm
   [[0.3, 900], [0.58, 1500], [0.78, 300]].forEach(([p, off], bi) => {
     const cyc = (t + off) % 2400, bx = (W * p) | 0, by = 10 + (bi % 2) * 6;
+    const base = CUR_H - 30;                                 // pháo phóng từ chân trời
     if (cyc < 700) {                                         // pháo bay lên
-      px(ctx, bx, (34 - (cyc / 700) * (34 - by)) | 0, 1, 3, "#FBE79B");
+      px(ctx, bx, (base - (cyc / 700) * (base - by)) | 0, 1, 3, "#FBE79B");
     } else {                                                 // nổ toả tròn
       const pr = ((cyc - 700) / 1700) * 11;
       const col = ["#E0588A", "#F2C14E", "#4EC9A8", "#7290DD"][bi % 4];
@@ -353,13 +358,13 @@ function evUFO(ctx, W, k, t, f) {             // UFO — easter egg hiếm (to, 
   }
 }
 function spSeatChair(ctx, x, fy) {            // ghế xoay đen có tựa đầu (kiểu asset pack)
-  px(ctx, x - 2, fy - 38, 5, 3, "#22262F");   // tựa đầu
-  px(ctx, x - 2, fy - 34, 5, 23, "#22262F");
-  px(ctx, x - 2, fy - 34, 5, 1, "#3A3E50");
-  px(ctx, x + 2, fy - 12, 23, 3, "#22262F");  // nệm
-  px(ctx, x + 11, fy - 9, 4, 6, "#1A1D26");   // trụ
-  px(ctx, x + 3, fy - 4, 21, 2, "#1A1D26");   // chân sao
-  px(ctx, x + 2, fy - 3, 4, 3, "#14161E"); px(ctx, x + 21, fy - 3, 4, 3, "#14161E");
+  px(ctx, x - 2, fy - 38, 6, 3, "#22262F");   // tựa đầu
+  px(ctx, x - 2, fy - 34, 6, 23, "#22262F");
+  px(ctx, x - 2, fy - 34, 6, 1, "#3A3E50");
+  px(ctx, x + 3, fy - 12, 23, 3, "#22262F");  // nệm
+  px(ctx, x + 13, fy - 9, 4, 6, "#1A1D26");   // trụ — khớp trọng tâm người ngồi
+  px(ctx, x + 5, fy - 4, 21, 2, "#1A1D26");   // chân sao
+  px(ctx, x + 4, fy - 3, 4, 3, "#14161E"); px(ctx, x + 23, fy - 3, 4, 3, "#14161E");
 }
 function spDeskLamp(ctx, x, deskTop, on) {
   px(ctx, x + 3, deskTop - 10, 2, 10, "#8A6510");
@@ -419,7 +424,9 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     if (!night) dither(ctx, lx - 2, 4, 26, 8, "#F5F7FA", 3);
   });
   // TƯỜNG KÍNH nhìn ra trời THEO GIỜ THẬT (+ sự kiện ngoài trời)
-  skyReal(ctx, W, 3, 38, f);
+  // skyB = đáy khung kính, co giãn theo chiều cao canvas → mọi DPI đều cân đối
+  const skyB = H - 26;
+  skyReal(ctx, W, 3, skyB, f);
   if (evt) {
     if (evt.type === 0) evSpidey(ctx, W, evt.k);
     else if (evt.type === 1) evPlane(ctx, W, evt.k, night, f);
@@ -431,11 +438,11 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     else if (evt.type === 12) evFireworks(ctx, W, evt.k, t);
     else if (evt.type === 13) evUFO(ctx, W, evt.k, t, f);
   }
-  for (let x = 0; x <= W; x += 52) px(ctx, x, 3, 2, 35, P.frame);  // đố kính
+  for (let x = 0; x <= W; x += 52) px(ctx, x, 3, 2, skyB - 3, P.frame);  // đố kính
   px(ctx, 0, 3, W, 1, P.frame);
-  px(ctx, 0, 38, W, 3, P.sill);                                    // bệ kính
-  px(ctx, 0, 41, W, fy - 41, P.skirt);                             // vách thấp dưới kính
-  px(ctx, 0, 41, W, 1, P.wallLn);
+  px(ctx, 0, skyB, W, 3, P.sill);                                  // bệ kính
+  px(ctx, 0, skyB + 3, W, fy - skyB - 3, P.skirt);                 // vách thấp dưới kính
+  px(ctx, 0, skyB + 3, W, 1, P.wallLn);
   // mảng tường đặc bên phải (hẹp): đồng hồ nhỏ + cửa ra thang máy
   const wr = W - 48;
   px(ctx, wr, 0, 48, fy, P.wallR);
@@ -768,8 +775,8 @@ function sceneMeet(ctx, av, f, W, H) {
     px(ctx, sx + 6 + i * 13, 36 - h, 9, h, i === 3 ? "#B5382F" : "#3E8E7E"));
   const pxr = (W * 0.52) | 0;
   drawChar(ctx, av, BODY_STAND, "focus", pxr, cy, 2.0);
-  px(ctx, pxr + 29, cy + 31, 12, 2, "#E0A23C");             // que chỉ
-  px(ctx, pxr + 41, cy + 30, 3, 3, "#B5382F");
+  px(ctx, pxr + 27, cy + 26, 12, 2, "#E0A23C");             // que chỉ (tay v7 ở hàng 25-27)
+  px(ctx, pxr + 39, cy + 25, 3, 3, "#B5382F");
 }
 
 /* ================= GIẢI LAO — pantry ================= */
@@ -810,9 +817,10 @@ function sceneBreakRoom(ctx, av, f, W, H) {
   px(ctx, bx + 9, fy - 26, 11, 5, "#F2C14E"); px(ctx, bx + 13, fy - 24, 3, 2, "#B5382F"); // donut
 
   drawChar(ctx, av, BODY_COFFEE, "happy", cx, cy, 2.0);
-  px(ctx, cx + 24, cy + 20, 8, 8, "#FFFFFF"); px(ctx, cx + 32, cy + 22, 3, 4, "#FFFFFF");
-  if (f % 2) { px(ctx, cx + 25, cy + 14, 2, 4, "#C9D8D2"); px(ctx, cx + 29, cy + 10, 2, 4, "#C9D8D2"); }
-  else px(ctx, cx + 27, cy + 12, 2, 4, "#C9D8D2");
+  // cốc trong tay phải (tay nâng ở hàng 17-18 thân v7)
+  px(ctx, cx + 23, cy + 12, 7, 6, "#FFFFFF"); px(ctx, cx + 30, cy + 13, 3, 4, "#FFFFFF");
+  if (f % 2) { px(ctx, cx + 24, cy + 6, 2, 4, "#C9D8D2"); px(ctx, cx + 28, cy + 2, 2, 4, "#C9D8D2"); }
+  else px(ctx, cx + 26, cy + 4, 2, 4, "#C9D8D2");
 }
 
 /* ================= LƯỚT MẠNG — góc chill ================= */
@@ -846,9 +854,9 @@ function sceneChill(ctx, av, f, W, H) {
   if ((W * 0.60) | 0 > sx + 70) spFicus(ctx, (W * 0.60) | 0, fy);
 
   drawChar(ctx, av, BODY_PHONE, "sneaky", cx, cy, 2.0);
-  px(ctx, cx + 11, cy + 27, 10, 14, "#241F1C");             // điện thoại
-  px(ctx, cx + 12, cy + 28, 8, 12, "#F8C8DC");
-  if (f % 2) px(ctx, cx + 13, cy + 31, 6, 4, "#E0588A");
+  px(ctx, cx + 12, cy + 18, 8, 10, "#241F1C");              // điện thoại (tay ở hàng 21-23 thân v7)
+  px(ctx, cx + 13, cy + 19, 6, 8, "#F8C8DC");
+  if (f % 2) px(ctx, cx + 14, cy + 21, 4, 3, "#E0588A");
 }
 
 /* ================= NGÀY LƯƠNG — sân khấu ăn mừng ================= */
@@ -942,6 +950,7 @@ function sceneSleep(ctx, f, W, H) {
 /* ================= DISPATCH ================= */
 function renderStrip(ctx, av, state, t, W, H) {
   W = W | 0; H = H | 0;
+  CUR_H = H;
   const f = Math.floor(t / 280);
   ctx.clearRect(0, 0, W, H);
   switch (state) {

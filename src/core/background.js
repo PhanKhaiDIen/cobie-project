@@ -33,7 +33,8 @@ const SLACK_HOSTS = [
 const DEFAULTS = {
   configured: false,
   name: "Bé Na",
-  avatar: { gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false, outfit: 1, acc: -1 },
+  avatar: { gender: 0, skin: 0, hair: 0, hairColor: 0, shirt: 0, glasses: false,
+            top: 6, bottom: 0, jacket: -1, jacketColor: 0, acc: -1 },
   workStart: 9,        // giờ bắt đầu làm
   workEnd: 18,         // giờ tan làm
   salaryDay: 25,       // ngày nhận lương hàng tháng
