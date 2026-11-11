@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T08:59:03.229Z",
+  "name": "female-08-sit1",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "20142b4b9925fcc57d15b87b87999be231317b388764fd70262e958edadb8f6d",
+    "bytes": 2459
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "c352147bd152734520fa0625bb6f9017047a64e68cb4d1f2f4fc917b96f17c99",
+    "bytes": 1948
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/female-08-sit1/takes/take-01/generated.png",
+      "sha256": "994c6468dde285c6d4e2d65e89a3e5cc6f745ead446b2d174613b816cdea856e",
+      "bytes": 1252044
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../female-h09-front/takes/take-01/generated.png",
+      "sha256": "ffad06edd4aff0ad41dca1c985b01e834bd259312dfc57bf2ee20ab0aba8a826",
+      "bytes": 1260879
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 70.875,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "401d5c0adea361a263157a717f9c5df9d9996f01bc380467b40787a0ccfdd3cf",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "401d5c0adea361a263157a717f9c5df9d9996f01bc380467b40787a0ccfdd3cf",
+        "bytes": 1282447,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/female-08-sit1/takes/take-01/generated.png",
+      "sha256": "994c6468dde285c6d4e2d65e89a3e5cc6f745ead446b2d174613b816cdea856e",
+      "bytes": 1252044
+    },
+    "change": "REPLACE her hair completely with the hairstyle of the SECOND image (voluminous shoulder-length curly hair), seen from the side in profile; remove the old hair; keep the same dark brown hair colour; the face, head size, body, outfit, pose, size and position stay identical",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character with the new hairstyle in front view: copy the hairstyle and hair colour, not the pose",
+        "path": "../female-h09-front/takes/take-01/generated.png",
+        "sha256": "ffad06edd4aff0ad41dca1c985b01e834bd259312dfc57bf2ee20ab0aba8a826",
+        "bytes": 1260879
+      }
+    ],
+    "framing": "the top of the figure about 14 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 30 percent from the left edge and its right-most point about 32 percent from the right edge"
+  },
+  "warnings": []
+}

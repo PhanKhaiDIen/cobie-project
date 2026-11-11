@@ -9,7 +9,7 @@
 
 const SHEET_W = 64, SHEET_H = 72;   // khung sheet
 const BODY_W = 48;                  // bề rộng thân danh nghĩa — khung dư 8px mỗi bên cho tay dang
-const POSE_COUNT = 12, WEAR_COUNT = 8, HAIR_COUNT = 10;   // tư thế 10-11 = đi ngang (nhìn phải)
+const POSE_COUNT = 13, WEAR_COUNT = 8, HAIR_COUNT = 10;   // tư thế 10-11 = đi ngang (nhìn phải)
 const DYE_BASE = 160;
 // hàng cổ (đỉnh đầu + NECK trong build-wardrobe.py) theo [giới][chính diện, nghiêng]:
 // head-v9 phía trên vẽ đè thân, phía dưới (tóc dài) vẽ sau thân
@@ -54,7 +54,10 @@ function recolorSheet(img, skinHex, hairHex, shirtHex) {
   return c;
 }
 
-const Sheets = { ready: false };
+const Sheets = { ready: false, npc: {} };
+// NPC có model RIÊNG (av.model): sheet <model>-v9.png 7 cột do design/forge/build-npc.py dựng —
+// đứng · sải A · chuyển · sải B · chuyển · hành động 1 · hành động 2. Chưa có file → dùng model thường.
+const NPC_MODELS = ["boss", "cleaner"];
 
 function loadImg(file) {
   return new Promise((resolve, reject) => {
@@ -95,7 +98,8 @@ async function initCharSheets() {
     console.warn("Không nạp được sprite sheet, dùng sprite cũ:", e);
   }
   // model SẾP riêng (3 tư thế đứng/đi, màu cố định) — chưa có file thì sếp dùng model thường
-  loadImg("boss-v9.png").then((img) => { Sheets.boss = img; }).catch(() => {});
+  for (const m of NPC_MODELS)
+    loadImg(m + "-v9.png").then((img) => { Sheets.npc[m] = img; }).catch(() => {});
 }
 initCharSheets();
 
@@ -135,22 +139,28 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
   let dx = x - pad * scale;
   // khung 10-11 (đi ngang, nhìn sang PHẢI) chưa sinh → lùi về đi thẳng 1-2, khỏi lật
   // (sếp có sheet riêng đã gồm khung đi ngang → không lùi, vẫn lật theo hướng)
-  const isBoss = av.model === "boss" && Sheets.boss;
+  const npcSheet = av.model ? Sheets.npc[av.model] : null;
+  const isBoss = !!npcSheet;                                   // (tên cũ: mọi NPC model riêng)
   // khung 12-13 = nhịp CHUYỂN CHÂN của chu kỳ đi 4 khung; nhân viên chưa có → giữ khung sải 10-11
   // khung 14-15 = sếp LA MẮNG (chỉ sheet sếp có) → nhân vật thường đứng yên
   if (!isBoss && frame >= 14) { frame = 0; flip = false; }
-  if (!isBoss && frame >= 12) frame -= 2;
-  if (!isBoss && frame >= 10 && !Sheets.bodyHas[g][frame]) { frame -= 9; flip = false; }
+  let wear = av.wear;
+  if (!isBoss) {
+    const has = (p) => Sheets.bodyHas[g][wear * POSE_COUNT + p];
+    if (!has(0)) wear = 0;                                   // bộ đồ chưa sinh → đồ mặc định
+    // khung 12-13 = nhịp CHUYỂN CHÂN (một ô 12 dùng cho cả hai) — thiếu thì giữ khung sải 10-11
+    if (frame >= 12) frame = has(12) ? 12 : frame - 2;
+    // bộ đồ chưa có khung đi ngang → lùi về đi thẳng 1-2, khỏi lật
+    if (frame >= 10 && !has(frame)) { frame = frame === 12 ? 1 : frame - 9; flip = false; }
+  }
   ctx.imageSmoothingEnabled = false;
   // flip = đi sang TRÁI: lật gương quanh khung, mọi lớp vẽ tại x = 0 trong hệ đã lật
   if (flip) { ctx.save(); ctx.translate(dx + dw, 0); ctx.scale(-1, 1); dx = 0; }
   if (isBoss) {
     // boss-v9.png CỐ ĐỊNH 7 cột (build-boss.py): đứng · sải A · chuyển · sải B · chuyển · la 1 · la 2
     const col = { 10: 1, 12: 2, 11: 3, 13: 4, 14: 5, 15: 6 }[frame] || 0;
-    ctx.drawImage(Sheets.boss, col * SHEET_W, 0, SHEET_W, SHEET_H, dx, y, dw, dh);
+    ctx.drawImage(npcSheet, col * SHEET_W, 0, SHEET_W, SHEET_H, dx, y, dw, dh);
   } else {
-    let wear = av.wear;
-    if (!Sheets.bodyHas[g][wear * POSE_COUNT + frame]) wear = 0;
     let hair = av.hair;
     const view = frame >= 8 ? 1 : 0;
     if (!Sheets.headHas[g][hair * 2 + view]) hair = 0;

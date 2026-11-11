@@ -23,6 +23,7 @@ POSES=(
 "09-sit2|right|side view (profile)|sitting on an invisible office chair in side profile, the next keystroke: thighs horizontal, knees bent at a right angle, shins vertical, feet flat; back straight; both forearms reach forward toward the RIGHT at desk height, the hands lifted a little higher than before as if typing"
 "10-walks1|right|side view (profile)|walking to the RIGHT in side profile, mid-stride: the NEAR leg (closest to the viewer) steps forward to the right with the heel down, the FAR leg pushes off behind on its toes; the FAR arm swings forward and the NEAR arm swings back; upright posture, eyes looking ahead to the right"
 "11-walks2|right|side view (profile)|walking to the RIGHT in side profile, the opposite step: the FAR leg steps forward to the right with the heel down, the NEAR leg (closest to the viewer) pushes off behind on its toes; the NEAR arm swings forward and the FAR arm swings back; upright posture, eyes looking ahead to the right"
+"12-walkp|right|side view (profile)|walking to the RIGHT in side profile, the PASSING position between two steps: the body is upright at its highest point; the NEAR leg (closest to the viewer) is straight and vertical directly under the body with its foot flat on the ground; the FAR leg is lifted off the ground with the knee bent, its foot passing right next to the NEAR leg's shin; both arms hang close to the sides, almost vertical; the feet are close together under the body, the legs are NOT spread apart"
 )
 
 for who in "$@"; do

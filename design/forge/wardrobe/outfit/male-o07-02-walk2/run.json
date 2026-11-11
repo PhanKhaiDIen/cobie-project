@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T09:43:16.538Z",
+  "name": "male-02-walk2",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "8302ccc8ac9a56f6c4166bbe0596d223cafe4b62644bdeefbaf18d78966e1a2d",
+    "bytes": 2352
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "04a0471e04221805864c2c53eabe7e25f2354f50d377175d2c45936f8dcb22ab",
+    "bytes": 1745
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/male-02-walk2/takes/take-01/generated.png",
+      "sha256": "965edf8e2aed693b8ced0cecdfc317b9953c53fed33c1a6d07770ebff76846d1",
+      "bytes": 1240250
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../male-o07-00-stand/takes/take-01/generated.png",
+      "sha256": "4060c6dcaa4a53895a22a44612b71065a6c9bc246f0a1f88d381654db6796fd7",
+      "bytes": 1226898
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 41.547,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "1856232ffb1af4959afbaa931bc36b95029b4b0edd7b8e5b5c5c188279828fc4",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "1856232ffb1af4959afbaa931bc36b95029b4b0edd7b8e5b5c5c188279828fc4",
+        "bytes": 1250641,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/male-02-walk2/takes/take-01/generated.png",
+      "sha256": "965edf8e2aed693b8ced0cecdfc317b9953c53fed33c1a6d07770ebff76846d1",
+      "bytes": 1240250
+    },
+    "change": "only his clothes change to a buttoned waistcoat vest in bright medium green with darker green shading over a white long-sleeve shirt, dark grey trousers and black shoes; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../male-o07-00-stand/takes/take-01/generated.png",
+        "sha256": "4060c6dcaa4a53895a22a44612b71065a6c9bc246f0a1f88d381654db6796fd7",
+        "bytes": 1226898
+      }
+    ],
+    "framing": "the top of the figure about 14 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 32 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}

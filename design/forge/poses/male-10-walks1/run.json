@@ -1,0 +1,73 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "generate",
+  "created": "2026-11-11T08:52:14.600Z",
+  "name": "male-10-walks1",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "283aef6cde6047d0fde0ad65aeb0e67a3bce9aee3cbd4943acf5648c3e2b3851",
+    "bytes": 2425
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "8a6b1449d668b404ac8e3464682d1d0f931ad12fc3ba76efa205d8c0fb577715",
+    "bytes": 1824
+  },
+  "references": [
+    {
+      "role": "identity",
+      "ordinal": "FIRST",
+      "path": "../../master/male/master.png",
+      "sha256": "b596220c288feec07e667d75a9a9ab0c1a67b450e908975d08e4219d0744feda",
+      "bytes": 196123
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 45.687,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "9c92c6b34db20f111672d0c5a654887dd9ac2a5d4660a8fc471ec9b679fdf026",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "9c92c6b34db20f111672d0c5a654887dd9ac2a5d4660a8fc471ec9b679fdf026",
+        "bytes": 1249384,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "warnings": []
+}

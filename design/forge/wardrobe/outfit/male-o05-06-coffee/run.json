@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T09:11:33.763Z",
+  "name": "male-06-coffee",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "7304cb28d3d506db2e80610f874aa7badb87c22902f10d59afcd495d3705051b",
+    "bytes": 2349
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "f80bbd313d3ee77ba0fc4789c2cf01cd8f2543468e60850988014795b4eae7fb",
+    "bytes": 1664
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/male-06-coffee/takes/take-01/generated.png",
+      "sha256": "4990a89484b2c615278d0683dda11459b2d3c047a49492d4d0ff77a254603a7f",
+      "bytes": 1240520
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../male-o05-00-stand/takes/take-01/generated.png",
+      "sha256": "f77453f085b71a330d53ff561cd6c479fcad11cdc0d929c7161f25aec8768b6e",
+      "bytes": 1233509
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 44.875,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "5eb47eab042c04ddf4b7587eda12b704dedeb9ee5081c0982df5799c490a5043",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "5eb47eab042c04ddf4b7587eda12b704dedeb9ee5081c0982df5799c490a5043",
+        "bytes": 1233697,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/male-06-coffee/takes/take-01/generated.png",
+      "sha256": "4990a89484b2c615278d0683dda11459b2d3c047a49492d4d0ff77a254603a7f",
+      "bytes": 1240520
+    },
+    "change": "only his clothes change to a long-sleeve knit sweater in bright medium green with darker green shading with a white shirt collar showing, dark chinos and brown shoes; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../male-o05-00-stand/takes/take-01/generated.png",
+        "sha256": "f77453f085b71a330d53ff561cd6c479fcad11cdc0d929c7161f25aec8768b6e",
+        "bytes": 1233509
+      }
+    ],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 33 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}

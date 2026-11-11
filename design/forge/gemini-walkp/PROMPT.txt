@@ -1,0 +1,7 @@
+Create exactly ONE square image (1024x1024).
+
+The FIRST and SECOND attached images are two frames of a pixel-art character's walk cycle in side view, facing RIGHT. The THIRD attached image shows a different character in the PASSING pose (legs together, one foot lifted).
+
+Draw the character from the FIRST and SECOND images (exactly the same face, hair, clothes, shoes, colours, outline weight, chunky 16-bit pixel style, same figure height and same position on the canvas) in the POSE of the THIRD image, as the in-between frame of the walk: side view, full profile, clearly FACING RIGHT; body upright; the NEAR leg (closest to the viewer) straight and vertical directly under the body with its foot flat on the ground; the FAR leg lifted with the knee bent, its foot passing right next to the NEAR leg's shin; both arms hanging close to the sides. The feet are close together under the body, the legs are NOT spread apart. Copy ONLY the pose from the THIRD image, never its clothes or hair.
+
+No text, no letters, no watermark, no second figure. The whole figure is drawn with solid, fully opaque pixels. Background: solid flat pure magenta #FF00FF everywhere outside the character, no shadow, no ground.

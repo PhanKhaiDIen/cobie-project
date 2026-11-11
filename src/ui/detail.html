@@ -46,7 +46,13 @@
     <div class="row"><span class="lbl">NGÀY LƯƠNG</span>
       <label class="salary-lbl">NGÀY <input id="salaryInput" type="number" min="1" max="31" value="25" /> HÀNG THÁNG</label>
     </div>
-    <p class="privacy">Mọi dữ liệu lưu ngay trên máy bạn, không gửi đi đâu cả.</p>
+    <div class="row"><span class="lbl">NGÀNH</span><div class="chips" id="jobSt"></div></div>
+    <div class="row"><span class="lbl">MÃ CỦA BẠN</span>
+      <input id="myCode" readonly style="flex:1;min-width:0;font-size:9px" /><button id="copyCode" class="chip" type="button">CHÉP</button></div>
+    <div class="row"><span class="lbl">THÊM BẠN</span>
+      <input id="friendCode" placeholder="dán mã nhân vật của bạn bè" style="flex:1;min-width:0;font-size:9px" /><button id="addFriend" class="chip" type="button">THÊM</button></div>
+    <div class="chips" id="friendList"></div>
+    <p class="privacy">Bạn bè thêm bằng mã sẽ ngồi cạnh bạn trong văn phòng (tối đa 4). Mã chỉ chứa tên + ngoại hình.<br>Mọi dữ liệu lưu ngay trên máy bạn, không gửi đi đâu cả.</p>
   </div>
 
   <button id="startBtn" class="primary">▶ BẮT ĐẦU ĐI LÀM</button>
@@ -56,6 +62,7 @@
 <script src="../art/palette.js"></script>
 <script src="../art/charsheet.js"></script>
 <script src="../art/sprites.js"></script>
+<script src="../shared/state.js"></script>
 <script src="detail.js"></script>
 </body>
 </html>

@@ -18,8 +18,10 @@ const WORK_HOSTS = [
   "notion.so", "notion.site", "atlassian.net", "jira.com",
   "trello.com", "asana.com", "monday.com", "clickup.com",
   "slack.com", "figma.com", "canva.com", "github.com",
-  "gitlab.com", "stackoverflow.com", "chat.openai.com",
-  "claude.ai", "base.vn", "misa.vn", "fast.com.vn",
+  "gitlab.com", "stackoverflow.com", "chat.openai.com", "chatgpt.com",
+  "claude.ai", "gemini.google.com", "copilot.microsoft.com",
+  "office.com", "sharepoint.com", "onedrive.live.com", "live.com",
+  "base.vn", "misa.vn", "fast.com.vn",
   "larksuite.com", "feishu.cn"
 ];
 
@@ -44,7 +46,16 @@ const DEFAULTS = {
   meetingMinutesToday: 0,
   workMinutesToday: 0,
   continuousWork: 0,   // phút làm LIÊN TỤC (reset khi nghỉ) — để nhắc nghỉ kiểu Pomodoro
+  // số liệu cho THẺ TỔNG KẾT (reset mỗi ngày, ngày cũ dồn vào history)
+  slackMinutesToday: 0, overtimeMinutesToday: 0, maxTabsToday: 0, longestStreakToday: 0,
+  bossScoldToday: 0,   // bar.js cộng khi sự kiện "sếp la" xuất hiện
+  tabCount: 0,         // số tab đang mở (cảnh: ≥ 30 tab là bốc khói)
+  history: {},         // { "2026-11-11": {work, meet, slack, ot, tabs, streak, scold} } — giữ 14 ngày
+  seenEvents: {},      // sổ sưu tầm: { type: số lần gặp } — bar.js ghi
+  friends: [],         // đồng nghiệp thêm bằng mã nhân vật: [{ name, av }] (tối đa 4)
+  job: "",             // ngành (it | ketoan | luat | marketing | "") → câu thoại riêng
   dayKey: "",
+  reason: "",          // lý do của trạng thái hiện tại (chẩn đoán)
   salaryShownFor: ""   // "YYYY-MM" đã bắn sự kiện lương
 };
 
@@ -74,10 +85,22 @@ async function detect(countMinutes = false) {
   const key = todayKey(now);
 
   // Sang ngày mới → reset bộ đếm
+  const dayReset = data.dayKey !== key;
   if (data.dayKey !== key) {
+    if (data.dayKey) {                         // cất số liệu ngày cũ vào lịch sử (giữ 14 ngày gần nhất)
+      const h = { ...(data.history || {}) };
+      h[data.dayKey] = { work: data.workMinutesToday, meet: data.meetingMinutesToday, slack: data.slackMinutesToday,
+                         ot: data.overtimeMinutesToday, tabs: data.maxTabsToday, streak: data.longestStreakToday,
+                         scold: data.bossScoldToday };
+      const keys = Object.keys(h);
+      keys.slice(0, Math.max(0, keys.length - 14)).forEach((k) => delete h[k]);
+      data.history = h;
+    }
     data.dayKey = key;
     data.meetingMinutesToday = 0;
     data.workMinutesToday = 0;
+    data.slackMinutesToday = 0; data.overtimeMinutesToday = 0; data.maxTabsToday = 0;
+    data.longestStreakToday = 0; data.bossScoldToday = 0;
   }
 
   // --- Ngày lương? (ưu tiên cao nhất trong ngày đó) ---
@@ -86,16 +109,28 @@ async function detect(countMinutes = false) {
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const isSalaryDay = now.getDate() === Math.min(Number(data.salaryDay), daysInMonth);
 
-  // --- Đang họp? Bất kỳ tab nào mở trang họp và đang phát tiếng,
-  //     hoặc tab họp đang là tab active ---
+  // --- Tab đang nhìn = tab active của cửa sổ trình duyệt THƯỜNG được dùng gần nhất.
+  //     Bỏ qua cửa sổ popup của chính extension (thanh dưới, tạo nhân vật, dashboard): trước đây
+  //     bấm vào thanh là "tab đang nhìn" thành trang extension → tính sai trạng thái. ---
+  let activeTab = null, chromeFocused = false;
+  try {
+    const win = await chrome.windows.getLastFocused({ populate: true, windowTypes: ["normal"] });
+    activeTab = (win.tabs || []).find((t) => t.active) || null;
+    chromeFocused = !!win.focused;
+  } catch { /* không có cửa sổ thường nào */ }
+  const activeUrl = activeTab && activeTab.url ? activeTab.url : "";
+  // cửa sổ của extension đang được focus cũng tính là "đang ở Chrome"
+  if (!chromeFocused) {
+    try { chromeFocused = !!(await chrome.windows.getLastFocused()).focused; } catch { /* bỏ qua */ }
+  }
+
+  // --- Đang họp? Tab trang họp đang PHÁT TIẾNG (ở bất kỳ đâu), hoặc chính là tab đang nhìn.
+  //     (Trước đây tab họp chỉ cần "active" trong MỘT cửa sổ nền bất kỳ là dính "họp" suốt.) ---
   const allTabs = await chrome.tabs.query({});
   const meetingTab = allTabs.find(
-    (t) => t.url && hostMatches(t.url, MEETING_HOSTS) && (t.audible || t.active)
+    (t) => t.url && hostMatches(t.url, MEETING_HOSTS) &&
+           (t.audible || (chromeFocused && activeTab && t.id === activeTab.id))
   );
-
-  // --- Tab đang nhìn ---
-  const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  const activeUrl = activeTab && activeTab.url ? activeTab.url : "";
 
   // --- Idle? ---
   const idleState = await chrome.idle.queryState(300); // 5 phút không động
@@ -104,29 +139,45 @@ async function detect(countMinutes = false) {
   const inWorkHours = hour >= data.workStart && hour < data.workEnd;
   const afterHours = hour >= data.workEnd && hour < 24;
 
-  let state = "off";
+  const host = (() => { try { return new URL(activeUrl).hostname.replace(/^www\./, ""); } catch { return ""; } })();
+  let state = "off", reason = "";
   if (meetingTab) {
-    state = "meeting";
+    state = "meeting"; reason = "tab họp " + (meetingTab.audible ? "đang phát tiếng" : "đang mở");
     if (countMinutes) data.meetingMinutesToday += 1;
   } else if (idleState !== "active") {
-    state = inWorkHours ? "break" : "home";
+    state = inWorkHours ? "break" : "home"; reason = "máy không động 5 phút (" + idleState + ")";
+  } else if (!chromeFocused) {
+    // Đang dùng ỨNG DỤNG KHÁC (Word, Excel, app chat…): Chrome không được focus nên tab cũ không nói
+    // lên điều gì — trước đây để YouTube mở ở Chrome rồi sang Word làm việc vẫn bị tính "lướt web".
+    state = inWorkHours ? "working" : afterHours ? "overtime" : "home"; reason = "đang dùng ứng dụng ngoài Chrome";
+    if (state !== "home" && countMinutes) data.workMinutesToday += 1;
   } else if (hostMatches(activeUrl, SLACK_HOSTS)) {
-    state = "slacking";
+    state = "slacking"; reason = "trang giải trí: " + host;
   } else if (hostMatches(activeUrl, WORK_HOSTS)) {
-    state = afterHours ? "overtime" : "working";
+    state = afterHours ? "overtime" : "working"; reason = "trang công việc: " + host;
     if (countMinutes) data.workMinutesToday += 1;
   } else if (activeUrl) {
     // trang khác: coi là làm việc nhẹ trong giờ, ngoài giờ coi như lướt web
-    state = inWorkHours ? "working" : afterHours ? "overtime" : "home";
+    state = inWorkHours ? "working" : afterHours ? "overtime" : "home"; reason = "trang khác: " + (host || activeUrl.slice(0, 30));
     if (state !== "home" && countMinutes) data.workMinutesToday += 1;
   } else {
-    state = inWorkHours ? "break" : "home";
+    state = inWorkHours ? "break" : "home"; reason = "không có tab nào đang mở";
+  }
+  if (!inWorkHours) reason += ` · ngoài giờ làm ${data.workStart}h-${data.workEnd}h`;
+
+  // số tab web đang mở (bỏ trang của chính extension)
+  data.tabCount = allTabs.filter((t) => t.url && !t.url.startsWith("chrome-extension://")).length;
+  data.maxTabsToday = Math.max(data.maxTabsToday || 0, data.tabCount);
+  if (countMinutes) {
+    if (state === "slacking") data.slackMinutesToday = (data.slackMinutesToday || 0) + 1;
+    if (state === "overtime") data.overtimeMinutesToday = (data.overtimeMinutesToday || 0) + 1;
   }
 
   // Phút làm LIÊN TỤC: cộng khi đang làm/họp/OT, reset khi nghỉ thật sự
   if (countMinutes) {
     if (state === "working" || state === "overtime" || state === "meeting") {
       data.continuousWork = (data.continuousWork || 0) + 1;
+      data.longestStreakToday = Math.max(data.longestStreakToday || 0, data.continuousWork);
     } else if (state === "break" || state === "home" || state === "off") {
       data.continuousWork = 0;
     }
@@ -135,9 +186,10 @@ async function detect(countMinutes = false) {
   // Ngày lương đè lên mọi trạng thái trong cả ngày hôm đó
   // (bộ đếm phút họp/làm ở trên vẫn chạy bình thường).
   if (isSalaryDay) {
-    state = "salary";
+    state = "salary"; reason = "hôm nay là ngày lương (" + data.salaryDay + ")";
     data.salaryShownFor = monthKey;
   }
+  data.reason = reason;      // vì sao ra trạng thái này — thanh dưới hiện khi rê chuột vào nhãn trạng thái
 
   data.state = state;
   data.lastActive = Date.now();
@@ -156,6 +208,9 @@ async function detect(countMinutes = false) {
     chrome.action.setBadgeBackgroundColor({ color: "#3E8E7E" });
   }
 
+  // seenEvents / bossScoldToday / friends do trang khác ghi → không ghi đè bằng bản đọc cũ
+  for (const k of ["seenEvents", "bossScoldToday", "friends", "avatar", "name", "job", "configured", "workStart", "workEnd", "salaryDay"]) delete data[k];
+  if (dayReset) data.bossScoldToday = 0;
   await chrome.storage.local.set(data);
 }
 
@@ -175,8 +230,9 @@ chrome.alarms.onAlarm.addListener((a) => {
   if (a.name === "tick") detect(true);
 });
 
-// Phản ứng nhanh khi người dùng chuyển tab
+// Phản ứng nhanh khi người dùng chuyển tab / chuyển cửa sổ (kể cả rời Chrome sang ứng dụng khác)
 chrome.tabs.onActivated.addListener(() => detect());
+chrome.windows.onFocusChanged.addListener(() => detect());
 chrome.tabs.onUpdated.addListener((id, info) => {
   if (info.status === "complete" || info.audible !== undefined) detect();
 });

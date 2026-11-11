@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = Path(__file__).parent
 A = ROOT.parent.parent / "src/art/assets"
-FW, FH, NP, NH = 64, 72, 10, 10
+FW, FH, NP, NH = 64, 72, 13, 10
 SKIN, HAIR, SHIRT = (0xB9, 0x7B, 0x4F), (0xD9, 0xA8, 0x46), (0x4F, 0x6B, 0xD8)
 
 

@@ -1,0 +1,11 @@
+Create exactly ONE square image (1024x1024).
+
+Style: premium 16-bit pixel art (SNES era) for a cosy office-life desktop pet game, crisp visible chunky pixels, limited palette, strong dark outline, 3-tone cel shading, no smooth gradients, no blur. No text, no letters, no numbers, no logo, no watermark, no signature, no UI, no border, no frame, no grid, no second figure.
+
+Reference image: the attached image is an approved in-game sprite from the same game (a young office employee): match its pixel-art style, outline weight, shading, head size, figure height and position on the canvas; do NOT copy her face, hair, blouse, skirt or slim body.
+
+Subject: a friendly middle-aged Vietnamese office cleaning lady (about 50 years old): big square-ish head about one third of the body height, light warm skin, kind tired smile, small solid black eyes, soft wrinkles at the eyes; dark hair with a few grey strands tied in a low bun, covered by a light-blue triangular headscarf (bandana) tied at the back; a short-sleeved TEAL cleaning uniform tunic with a white collar and one chest pocket, matching TEAL uniform trousers (medium teal, NOT dark), a white waist apron, bright YELLOW rubber gloves up to the forearms, and simple white rubber clogs; modest, slightly plump figure. Full body, chibi office-sim proportions, straight front view, clearly FACING THE VIEWER. Standing straight, arms relaxed down at the sides, feet slightly apart. Nothing in the hands (no mop, no bucket).
+
+Size and position: one single figure, the top of the figure about 14 percent below the top edge of the canvas and its lowest point about 14 percent above the bottom edge, centred horizontally, generous empty magenta margin on every side, nothing touching the edges. The whole figure is drawn with solid, fully opaque pixels.
+
+Background: solid flat pure magenta #FF00FF everywhere outside the character, no shadow, no ground, no glow.

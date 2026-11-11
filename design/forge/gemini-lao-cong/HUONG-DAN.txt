@@ -1,0 +1,22 @@
+TAO MODEL CO LAO CONG BANG APP GEMINI (gemini.google.com) — 6 anh, luu vao CHINH thu muc nay
+
+Moi anh: mo CHAT MOI, dinh kem anh theo dung THU TU ghi ben duoi, dan toan bo noi dung file prompt, gui, tai anh ve.
+
+ 1. 1-prompt-dung.txt          dinh kem: 0-anh-mau-dinh-kem.png                 -> luu: lc-dung.png
+    (lam 2-3 lan, chon ban dep nhat roi moi lam tiep; cac buoc sau deu dung ban nay)
+ 2. 2-prompt-di-1.txt          dinh kem: lc-dung.png                             -> luu: lc-di-1.png
+ 3. 3-prompt-di-2.txt          dinh kem: lc-dung.png, lc-di-1.png                -> luu: lc-di-2.png
+ 4. 4-prompt-chuyen-chan.txt   dinh kem: lc-dung.png, lc-di-1.png, lc-di-2.png   -> luu: lc-di-1b.png
+ 5. 5-prompt-lau-1.txt         dinh kem: lc-dung.png, lc-di-1b.png               -> luu: lc-lau-1.png
+ 6. 6-prompt-lau-2.txt         dinh kem: lc-dung.png, lc-di-1b.png, lc-lau-1.png -> luu: lc-lau-2.png
+
+KIEM TRA MOI ANH
+ - Nen HONG TIM phang #FF00FF, khong bong do. Sai thi nhan them: "background must be solid flat pure magenta #FF00FF, no shadow"
+ - Anh 2-6: co nhin nghieng sang PHAI (game tu lat khi di sang trai)
+ - Anh 3: chan/tay buoc len truoc phai KHAC anh 2
+ - Anh 4: hai ban chan KHEP gan nhau, mot chan nhac len
+ - Quan ao mau XANH NGOC vua (khong qua toi), gang tay VANG, khan trum dau xanh nhat — giong nhau o moi anh
+ - Khong co xe day / xo nuoc trong anh (game tu ve xe lau nha)
+
+BAT BUOC: lc-dung.png, lc-di-1.png, lc-di-2.png. Con lai thieu thi game dung o thay the (khong loi).
+Xong bao Claude, hoac tu chay:  python design/forge/build-npc.py cleaner

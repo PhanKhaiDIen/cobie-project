@@ -1,0 +1,7 @@
+Create exactly ONE square image (1024x1024).
+
+The FIRST attached image is the approved front-view sprite of this exact cleaning lady on a flat magenta background. Draw the SAME cleaning lady (same face, light-blue headscarf, hair bun, teal uniform, white apron, yellow rubber gloves, white clogs, colours, outline weight, chunky 16-bit pixel style, same figure height and same position on the canvas) in SIDE VIEW (full profile), clearly FACING RIGHT: her face, chest and toes point to the RIGHT edge of the image; her back and hair bun are toward the LEFT edge. The SECOND attached image is the same lady already walking to the right.
+
+Pose: the OPPOSITE step of the walk in the SECOND image, same size and position: the FAR leg steps forward to the right with the heel down, the NEAR leg (closest to the viewer) pushes off behind on its toes; the NEAR arm swings forward and the FAR arm swings back. This frame must NOT repeat the SECOND image: the leg and arm in front are swapped. Nothing in the hands.
+
+No text, no letters, no watermark, no second figure, no cart, no bucket. The whole figure is drawn with solid, fully opaque pixels. Background: solid flat pure magenta #FF00FF everywhere outside the character, no shadow, no ground.

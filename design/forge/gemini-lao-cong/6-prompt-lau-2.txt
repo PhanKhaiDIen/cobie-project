@@ -1,0 +1,7 @@
+Create exactly ONE square image (1024x1024).
+
+The FIRST attached image is the approved front-view sprite of this exact cleaning lady on a flat magenta background. Draw the SAME cleaning lady (same face, light-blue headscarf, hair bun, teal uniform, white apron, yellow rubber gloves, white clogs, colours, outline weight, chunky 16-bit pixel style, same figure height and same position on the canvas) in SIDE VIEW (full profile), clearly FACING RIGHT: her face, chest and toes point to the RIGHT edge of the image; her back and hair bun are toward the LEFT edge. The SECOND attached image is the same lady in side view, and the THIRD attached image is her mopping with the mop pushed forward.
+
+Pose: MOPPING THE FLOOR, the other half of the stroke, same size and position as the THIRD image: both feet planted on the ground, body more upright. She holds the same long wooden mop handle with both yellow-gloved hands, but the mop is PULLED BACK: its grey string mop head is on the floor right in front of her toes, elbows bent, handle more vertical.
+
+No text, no letters, no watermark, no second figure, no cart, no bucket, no water puddle. The whole figure and the mop are drawn with solid, fully opaque pixels. Background: solid flat pure magenta #FF00FF everywhere outside the character and the mop, no shadow, no ground.

@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T09:02:45.599Z",
+  "name": "male-07-dance",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "0ed711311ad2e9758da0b0ae191a665b30d068e9eb3981ad7fc1a418258836ec",
+    "bytes": 2353
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "26f9f31e9b9eaa3fb47b9cfc146a8fcc82c4fca35118cd0cffdba4f29cfed8cf",
+    "bytes": 1662
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/male-07-dance/takes/take-01/generated.png",
+      "sha256": "de38a97f46edaf6e7af57e847a461a09c14b7afe6c65b47ecf21246e93387889",
+      "bytes": 1262477
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../male-o04-00-stand/takes/take-01/generated.png",
+      "sha256": "d16ed918fddadc9b0e700c34f897c681aac94bb7bfac01b8fe12ce64d290b6e4",
+      "bytes": 1232668
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 45.219,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "e5fad5635841ec27785e74b75da81d61877b7448a65faa4304aded2fd4d05bf0",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "e5fad5635841ec27785e74b75da81d61877b7448a65faa4304aded2fd4d05bf0",
+        "bytes": 1259914,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/male-07-dance/takes/take-01/generated.png",
+      "sha256": "de38a97f46edaf6e7af57e847a461a09c14b7afe6c65b47ecf21246e93387889",
+      "bytes": 1262477
+    },
+    "change": "only his clothes change to a business suit: blazer and matching trousers in bright medium green with darker green shading, a white shirt and a dark navy tie, black shoes; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../male-o04-00-stand/takes/take-01/generated.png",
+        "sha256": "d16ed918fddadc9b0e700c34f897c681aac94bb7bfac01b8fe12ce64d290b6e4",
+        "bytes": 1232668
+      }
+    ],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 25 percent from the left edge and its right-most point about 25 percent from the right edge"
+  },
+  "warnings": []
+}

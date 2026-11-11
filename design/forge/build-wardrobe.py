@@ -12,6 +12,7 @@ Mã cờ giống v8: da (v,0,v) · tóc (0,v,v) · áo (0,v,0), màu = tông × 
 python design/forge/build-wardrobe.py
 """
 import colorsys
+import sys
 import json
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
@@ -26,7 +27,7 @@ bs = SourceFileLoader("bs", str(ROOT / "build-sheet.py")).load_module()
 FW, FH = bs.FW, bs.FH
 # 10 tư thế gốc (bắt buộc) + 2 dáng ĐI NGANG nhìn nghiêng phải (tuỳ chọn — thiếu thì runtime
 # lùi về dáng đi thẳng 1/2). Tư thế ≥ 8 dùng đầu nghiêng.
-POSES = bs.POSES + ["10-walks1", "11-walks2"]
+POSES = bs.POSES + ["10-walks1", "11-walks2", "12-walkp"]   # 12 = nhịp chuyển chân (dùng cho cả 2 nửa chu kỳ)
 CORE = len(bs.POSES)
 N_OUTFIT, N_HAIR = 8, 10
 GBASE = {"male": {1: 214.5, 2: 76.8, 3: 254.0}, "female": {1: 219.7, 2: 66.3, 3: 219.2}}
@@ -35,7 +36,22 @@ CX = FW // 2
 mats = json.loads((ROOT / "materials.json").read_text(encoding="utf-8"))
 
 
+PAIR = {"01-walk1": "02-walk2", "02-walk2": "01-walk1", "03-type1": "04-type2", "04-type2": "03-type1",
+        "08-sit1": "09-sit2", "09-sit2": "08-sit1", "10-walks1": "11-walks2", "11-walks2": "10-walks1"}
+KIT = ROOT / "gemini-walkp"          # khung khép chân user tự tạo bằng app Gemini: <giới>-oNN/ket-qua.png
+
+
 def gen(d):
+    """ảnh nguồn của một thư mục biến thể; khung 12-walkp thiếu ảnh Codex → lấy ảnh Gemini trong KIT"""
+    g = d / "takes" / "take-01" / "generated.png"
+    if not g.exists() and d.name.endswith("-12-walkp"):
+        k = KIT / d.name[:-len("-12-walkp")] / "ket-qua.png"
+        if k.exists():
+            return k
+    return g
+
+
+def _gen_old(d):
     return d / "takes" / "take-01" / "generated.png"
 
 
@@ -89,6 +105,17 @@ class Gender:
         cell = 1.0 / self.k
         return bs.downscale(rgb, m, pal, self.k, hcx - (FW / 2) * cell, by1 - FH * cell, FW, FH)
 
+    def frame_own(self, src, pal, ref):
+        """ảnh từ nguồn khác (Gemini): canvas và cỡ người khác hẳn ảnh gốc → co theo chiều cao người của
+        chính nó cho bằng chiều cao tư thế gốc `ref`, chân chạm đáy, tâm đầu giữa khung"""
+        rgb, m = src
+        rb = bs.bbox(ref[1])
+        bx0, by0, bx1, by1 = bs.bbox(m)
+        k = self.k * (rb[3] - rb[1]) / (by1 - by0)
+        _, hcx = bs.head_width(m, by0, int((by1 - by0) * 0.12))
+        cell = 1.0 / k
+        return bs.downscale(rgb, m, pal, k, hcx - (FW / 2) * cell, by1 - FH * cell, FW, FH)
+
     def palette(self, srcs, n=30):
         allpx = np.concatenate([rgb[m] for rgb, m in srcs])
         rng = np.random.default_rng(1)
@@ -138,6 +165,10 @@ def encode(col, alpha, code, base_l):
 
 def main():
     body_rows, head_rows, meta = [], [], {}
+    # --only male-o07 female-o01 …: chỉ dựng lại các bộ đồ đó, giữ nguyên phần còn lại của sheet (nhanh)
+    only = set(sys.argv[sys.argv.index("--only") + 1:]) if "--only" in sys.argv else None
+    old_body = np.asarray(Image.open(REPO / "src/art/assets/body-v9.png").convert("RGBA")) if only else None
+    old_head = np.asarray(Image.open(REPO / "src/art/assets/head-v9.png").convert("RGBA")) if only else None
     for who in ("male", "female"):
         G = Gender(who)
         # ---- hình học đầu từ bộ gốc ----
@@ -158,9 +189,23 @@ def main():
         base_l = dict(GBASE[who])
 
         # ---- THÂN: 8 bộ đồ × 10 tư thế ----
+        gi = 0 if who == "male" else 1
         brow = np.zeros((FH, FW * N_OUTFIT * len(POSES), 4), np.uint8)
+        if only:
+            brow = old_body[gi * FH:(gi + 1) * FH].copy()
         for o in range(N_OUTFIT):
+            if only and f"{who}-o{o:02d}" not in only:
+                continue
             dirs = [ROOT / "poses" / f"{who}-{p}" if o == 0 else ROOT / "wardrobe/outfit" / f"{who}-o{o:02d}-{p}" for p in POSES]
+            # thiếu MỘT khung trong cặp 2 nhịp (gõ 1/2, ngồi 1/2, đi 1/2…) → dùng khung còn lại của cặp
+            # (khỏi phải vẽ thêm); căn theo tư thế gốc của khung thay thế
+            refi = list(range(len(POSES)))
+            if o > 0:
+                for pi, d in enumerate(dirs):
+                    q = PAIR.get(POSES[pi])
+                    if not gen(d).exists() and q and gen(dirs[POSES.index(q)]).exists():
+                        dirs[pi], refi[pi] = dirs[POSES.index(q)], POSES.index(q)
+                        print(f"  {who}-o{o:02d}: {POSES[pi]} dùng tạm {q}")
             if not all(gen(d).exists() for d in dirs[:CORE]):
                 print(f"  thiếu đồ {o}"); continue
             # ô đi ngang chỉ dựng khi có cả ảnh gốc (để căn) lẫn ảnh của bộ đồ
@@ -171,7 +216,10 @@ def main():
             for pi, s in enumerate(srcs):
                 if s is None:
                     items.append(None); continue
-                f = base_frames[pi] if o == 0 else G.frame(s, pal, G.base_src[pi])
+                if o > 0 and gen(dirs[pi]).parent.parent == KIT:
+                    f = G.frame_own(s, pal, G.base_src[pi])        # ảnh Gemini: khung/cỡ khác → tự căn
+                else:
+                    f = base_frames[pi] if o == 0 else G.frame(s, pal, G.base_src[refi[pi]])
                 col = to_rgb(pal, f)
                 alpha = f >= 0
                 top = tops[pi]
@@ -217,6 +265,9 @@ def main():
 
         # ---- ĐẦU: 10 kiểu tóc × front/side ----
         hrow = np.zeros((FH, FW * N_HAIR * 2, 4), np.uint8)
+        if only:
+            head_rows.append(old_head[gi * FH:(gi + 1) * FH].copy())
+            continue
         for h in range(N_HAIR):
             for vi, view in enumerate(("front", "side")):
                 d = (ROOT / "poses" / f"{who}-{'00-stand' if view == 'front' else '08-sit1'}") if h == 0 \
