@@ -1,0 +1,7 @@
+Create exactly ONE square image (1024x1024).
+
+The FIRST attached image is the approved front-view sprite of this exact office boss. The SECOND and THIRD attached images are two frames of his walk cycle in side view, facing RIGHT. Draw the SAME boss in the SAME side view (full profile, clearly FACING RIGHT), same size, same position on the canvas, same chunky 16-bit pixel style, same suit and colours, as the IN-BETWEEN frame that comes after the THIRD image and before the SECOND image (the other half of the cycle):
+
+PASSING pose: his body is upright and at its highest point. The FAR leg is straight and vertical directly under his body, foot flat on the ground, carrying his weight. The NEAR leg (closest to the viewer) is lifted off the ground with the knee bent, its foot passing right in front of the FAR leg's knee/shin, swinging forward. Both arms hang close to his sides, almost vertical (mid-swing). The legs must NOT be spread apart: the feet are close together under the body.
+
+No text, no letters, no watermark, no second figure, no briefcase. The whole figure is drawn with solid, fully opaque pixels. Background: solid flat pure magenta #FF00FF everywhere outside the character, no shadow, no ground.

@@ -160,8 +160,9 @@ chrome.storage.onChanged.addListener((changes) => {
 });
 
 /* ---------------- tương tác ---------------- */
-$("#editBtn").addEventListener("click", async () => {
-  await chrome.storage.local.set({ configured: false });
+// ✎ chỉ mở màn tạo nhân vật — KHÔNG đặt configured=false (lưu xong bật lại true sẽ kích
+// windows.js mở thêm một dải mới). Dải này tự vẽ lại khi avatar trong storage đổi.
+$("#editBtn").addEventListener("click", () => {
   chrome.runtime.sendMessage("open-creator");
 });
 

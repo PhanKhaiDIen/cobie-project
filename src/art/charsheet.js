@@ -1,7 +1,7 @@
 // ===== HỆ SPRITE v9 — nhân vật Codex 2 LỚP: THÂN (bộ đồ) + ĐẦU (kiểu tóc), nhuộm theo ĐỘ SÁNG =====
-// body-v9.png 5120×144: 8 bộ đồ × 10 tư thế × khung 64×72, 2 hàng (0 nam / 1 nữ). Vùng đầu đã xoá.
+// body-v9.png 6144×144: 8 bộ đồ × 12 tư thế (10-11 = đi ngang nhìn phải) × khung 64×72, 2 hàng (0 nam / 1 nữ). Vùng đầu đã xoá.
 // head-v9.png 1280×144: 10 kiểu tóc × [chính diện, nghiêng] × khung 64×72 — vẽ chồng lên thân,
-//   tư thế 8-9 (ngồi) dùng bản nghiêng. Đầu nằm cùng chỗ ở mọi tư thế (headDy = 0).
+//   tư thế ≥ 8 (ngồi, đi ngang) dùng bản nghiêng. Đầu nằm cùng chỗ ở mọi tư thế (headDy = 0).
 // Nguồn: design/forge (Codex → gen-wardrobe.py → build-wardrobe.py) — đừng sửa tay.
 // Vật liệu nhuộm được = màu cờ mang độ sáng v, runtime: màu = tông chọn × v/160
 //   da (v,0,v) · tóc (0,v,v) · áo (0,v,0). Còn lại (viền, quần, váy, giày, cà vạt) giữ nguyên.
@@ -9,7 +9,7 @@
 
 const SHEET_W = 64, SHEET_H = 72;   // khung sheet
 const BODY_W = 48;                  // bề rộng thân danh nghĩa — khung dư 8px mỗi bên cho tay dang
-const POSE_COUNT = 10, WEAR_COUNT = 8, HAIR_COUNT = 10;
+const POSE_COUNT = 12, WEAR_COUNT = 8, HAIR_COUNT = 10;   // tư thế 10-11 = đi ngang (nhìn phải)
 const DYE_BASE = 160;
 // hàng cổ (đỉnh đầu + NECK trong build-wardrobe.py) theo [giới][chính diện, nghiêng]:
 // head-v9 phía trên vẽ đè thân, phía dưới (tóc dài) vẽ sau thân
@@ -94,6 +94,8 @@ async function initCharSheets() {
   } catch (e) {
     console.warn("Không nạp được sprite sheet, dùng sprite cũ:", e);
   }
+  // model SẾP riêng (3 tư thế đứng/đi, màu cố định) — chưa có file thì sếp dùng model thường
+  loadImg("boss-v9.png").then((img) => { Sheets.boss = img; }).catch(() => {});
 }
 initCharSheets();
 
@@ -123,24 +125,43 @@ function buildFor(av) {
 // Vẽ nhân vật. frame 0-9 · (x, y) = góc trên-trái THÂN 48×72 · scale = hệ số phóng.
 // moodIdx giữ chữ ký cũ (mặt đi theo kiểu tóc, chưa đổi theo tâm trạng).
 // Trả về false nếu sheet chưa nạp xong (nơi gọi sẽ fallback sprite cũ).
-function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale) {
+function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
   if (!Sheets.ready) return false;
   const av = normalizeAv(avRaw);
   const b = buildFor(av);
   const g = av.gender ? 1 : 0;
   const pad = (SHEET_W - BODY_W) / 2;
-  const dx = x - pad * scale, dw = SHEET_W * scale, dh = SHEET_H * scale;
-  let wear = av.wear;
-  if (!Sheets.bodyHas[g][wear * POSE_COUNT + frame]) wear = 0;
-  let hair = av.hair;
-  const view = frame >= 8 ? 1 : 0;
-  if (!Sheets.headHas[g][hair * 2 + view]) hair = 0;
+  const dw = SHEET_W * scale, dh = SHEET_H * scale;
+  let dx = x - pad * scale;
+  // khung 10-11 (đi ngang, nhìn sang PHẢI) chưa sinh → lùi về đi thẳng 1-2, khỏi lật
+  // (sếp có sheet riêng đã gồm khung đi ngang → không lùi, vẫn lật theo hướng)
+  const isBoss = av.model === "boss" && Sheets.boss;
+  // khung 12-13 = nhịp CHUYỂN CHÂN của chu kỳ đi 4 khung; nhân viên chưa có → giữ khung sải 10-11
+  // khung 14-15 = sếp LA MẮNG (chỉ sheet sếp có) → nhân vật thường đứng yên
+  if (!isBoss && frame >= 14) { frame = 0; flip = false; }
+  if (!isBoss && frame >= 12) frame -= 2;
+  if (!isBoss && frame >= 10 && !Sheets.bodyHas[g][frame]) { frame -= 9; flip = false; }
   ctx.imageSmoothingEnabled = false;
-  // tóc dài dưới cằm vẽ SAU thân (rủ sau vai) → tay giơ lên khi nhảy không bị tóc che;
-  // phần đầu trên cằm vẽ đè lên thân
-  const hx = (hair * 2 + view) * SHEET_W, hy = g * SHEET_H, split = HEAD_SPLIT[g][view];
-  ctx.drawImage(b.head, hx, hy + split, SHEET_W, SHEET_H - split, dx, y + split * scale, dw, (SHEET_H - split) * scale);
-  ctx.drawImage(b.body, (wear * POSE_COUNT + frame) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
-  ctx.drawImage(b.head, hx, hy, SHEET_W, split, dx, y, dw, split * scale);
+  // flip = đi sang TRÁI: lật gương quanh khung, mọi lớp vẽ tại x = 0 trong hệ đã lật
+  if (flip) { ctx.save(); ctx.translate(dx + dw, 0); ctx.scale(-1, 1); dx = 0; }
+  if (isBoss) {
+    // boss-v9.png CỐ ĐỊNH 7 cột (build-boss.py): đứng · sải A · chuyển · sải B · chuyển · la 1 · la 2
+    const col = { 10: 1, 12: 2, 11: 3, 13: 4, 14: 5, 15: 6 }[frame] || 0;
+    ctx.drawImage(Sheets.boss, col * SHEET_W, 0, SHEET_W, SHEET_H, dx, y, dw, dh);
+  } else {
+    let wear = av.wear;
+    if (!Sheets.bodyHas[g][wear * POSE_COUNT + frame]) wear = 0;
+    let hair = av.hair;
+    const view = frame >= 8 ? 1 : 0;
+    if (!Sheets.headHas[g][hair * 2 + view]) hair = 0;
+    // tóc dài dưới cằm vẽ SAU thân (rủ sau vai) → tay giơ lên khi nhảy không bị tóc che;
+    // phần đầu trên cằm vẽ đè lên thân
+    const hx = (hair * 2 + view) * SHEET_W, hy = g * SHEET_H, split = HEAD_SPLIT[g][view];
+    ctx.drawImage(b.head, hx, hy + split, SHEET_W, SHEET_H - split, dx, y + split * scale, dw, (SHEET_H - split) * scale);
+    ctx.drawImage(b.body, (wear * POSE_COUNT + frame) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
+    ctx.drawImage(b.head, hx, hy, SHEET_W, split, dx, y, dw, split * scale);
+  }
+  if (flip) ctx.restore();
   return true;
 }
+

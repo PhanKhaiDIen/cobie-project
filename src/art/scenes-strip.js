@@ -4,6 +4,8 @@
    Sàn dày 10px: fy = H - 10; nhân vật đứng tại cy = fy - 48. */
 
 let CUR_H = 64; // chiều cao canvas hiện tại — renderStrip cập nhật, các sự kiện ngoài trời bám theo
+// hướng đi của walker theo x frame trước (để lật khung đi ngang) — key = object nhân vật
+const WALK_LAST_X = new Map(), WALK_LEFT = new Map();
 
 /* ---------- đội ngũ đồng nghiệp NPC ---------- */
 const STAFF = [
@@ -164,7 +166,7 @@ function skyReal(ctx, W, y0, y1, f) {
    0 Người Nhện đu qua · 1 máy bay bay ngang · 2 người lau kính (ngoài cửa kính)
    3 sếp la nhân viên ngủ gật · 4 người rời văn phòng · 5 đứng uống nước
    6 đi vệ sinh (ra cửa rồi quay lại) — ban đêm chỉ còn sự kiện ngoài trời. */
-const BOSS = { gender: 0, skin: 1, hair: 9, wear: 7, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 1, jacketColor: 0, acc: 18 };    // sếp quiff + gile sơ mi (v9)
+const BOSS = { model: "boss", gender: 0, skin: 1, hair: 9, wear: 7, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 1, jacketColor: 0, acc: 18 };    // sếp quiff + gile sơ mi (v9)
 const COURIER = { gender: 1, skin: 1, hair: 4, wear: 7, hairColor: 2, shirt: 7, top: 2, bottom: 2, jacket: -1, jacketColor: 0, acc: 9 }; // chị văn thư búi cao + cardigan (v9)
 const CLEANER = { gender: 1, skin: 2, hair: 5, wear: 3, hairColor: 7, shirt: 0, top: 0, bottom: 3, jacket: -1, jacketColor: 0, acc: 12 }; // cô lao công pixie + hoodie (v9)
 const SHIPPER = { gender: 0, skin: 1, hair: 1, wear: 3, hairColor: 4, shirt: 3, top: 8, bottom: 5, jacket: -1, jacketColor: 0, acc: 20 }; // shipper đầu đinh + hoodie vàng (v9)
@@ -517,8 +519,14 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     if (walker.fix) wPose = Math.floor(t / 200) % 2 ? BODY_TYPE1 : BODY_TYPE2;        // tay sửa liên tục
     else if (walker.cheer) { wPose = Math.floor(t / 250) % 2 ? BODY_DANCE1 : BODY_DANCE2; wMood = "happy"; }
     else if (walker.stand) wPose = BODY_STAND;
-    else wPose = Math.floor(t / 250) % 2 ? BODY_WALK1 : BODY_WALK2;
-    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy, 2.0);
+    else wPose = walkSide(t);                                       // đi NGANG, chu kỳ 4 khung
+    // hướng đi suy từ vị trí frame trước (khung nghiêng nhìn PHẢI → đi trái thì lật);
+    // chưa có lịch sử = vừa ra khỏi cửa bên phải → đang đi sang trái
+    const lastX = WALK_LAST_X.get(walker.who);
+    if (lastX != null && walker.x !== lastX) WALK_LEFT.set(walker.who, walker.x < lastX);
+    WALK_LAST_X.set(walker.who, walker.x);
+    const goLeft = WALK_LEFT.has(walker.who) ? WALK_LEFT.get(walker.who) : true;
+    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy, 2.0, WALK_SIDE.includes(wPose) ? goLeft : false);
     if (walker.papers) {                                            // chồng tài liệu
       px(ctx, walker.x + 9, cy + 26, 13, 7, "#E8EDF2");
       px(ctx, walker.x + 9, cy + 26, 13, 1, "#C9C4D4");
@@ -598,8 +606,16 @@ function officeHigh(ctx, av, f, W, H, night, t) {
         const k = evIn.k;
         if (evIn.type === 3) {                                      // bị sếp bắt gặp ngủ gật
           occupied.push(sx);
-          if (k < 0.6) { drawChar(ctx, who, BODY_SIT2, "tired", sx, cy, 2.0); zzz(); }
-          else drawChar(ctx, who, typeF % 2 ? BODY_SIT1 : BODY_SIT2, "focus", sx, cy, 2.0);
+          if (k < 0.40) { drawChar(ctx, who, BODY_SIT2, "tired", sx, cy, 2.0); zzz(); }
+          else if (k < 0.46) {                                      // giật bắn người tỉnh dậy
+            drawChar(ctx, who, BODY_SIT1, "tired", sx, cy - 3, 2.0);
+            ctx.fillStyle = "#E0588A"; ctx.font = "bold 10px monospace"; ctx.fillText("!?", sx + 34, 10);
+          } else {                                                  // cắm mặt gõ như điên + toát mồ hôi
+            const ff = Math.floor(t / 90);
+            drawChar(ctx, who, ff % 2 ? BODY_SIT1 : BODY_SIT2, "focus", sx + (k < 0.85 ? ff % 2 : 0), cy, 2.0);
+            const dy = Math.floor(t / 120) % 6;
+            px(ctx, sx + 30, cy + 4 + dy, 1, 2, "#9ED4E8"); px(ctx, sx + 9, cy + 7 + (dy + 3) % 6, 1, 2, "#9ED4E8");
+          }
         } else if (evIn.type === 4) {                               // rời văn phòng (walker sau bàn)
           screenOn = false;
         } else if (evIn.type === 5) {                               // đứng uống nước
@@ -729,12 +745,35 @@ function officeHigh(ctx, av, f, W, H, night, t) {
     if (k < 0.35) bx = (doorX + (standX - doorX) * (k / 0.35)) | 0;
     else if (k > 0.85) bx = (standX + (doorX - standX) * ((k - 0.85) / 0.15)) | 0;
     const walking = k < 0.35 || k > 0.85;
-    drawChar(ctx, BOSS, walking ? (Math.floor(t / 250) % 2 ? BODY_WALK1 : BODY_WALK2) : BODY_STAND,
-             k >= 0.35 && k < 0.85 ? "sneaky" : "focus", bx, cy, 2.0);
-    if (k >= 0.35 && k < 0.85) {                                    // quát!!
-      ctx.fillStyle = "#E0588A"; ctx.font = "bold 11px monospace";
-      if (f % 2) ctx.fillText("!!", bx + 20, 10);
-      px(ctx, bx + 6, 5, 2, 2, "#E0588A"); px(ctx, bx + 10, 3, 2, 2, "#E0588A"); // dấu giận
+    // đi ngang: vào (cửa → bàn) là sang trái → lật; ra (bàn → cửa) sang phải
+    const scold = k >= 0.40 && k < 0.85;
+    const beat = Math.floor(t / 180);                                // nhịp quát
+    if (walking) drawChar(ctx, BOSS, walkSide(t), "focus", bx, cy, 2.0, k < 0.35);
+    else if (!scold) {                                               // vừa tới: khựng lại, phát hiện ngủ gật
+      drawChar(ctx, BOSS, BODY_STAND, "focus", bx, cy, 2.0);
+      ctx.fillStyle = "#F2C14E"; ctx.font = "bold 11px monospace"; ctx.fillText("?!", bx + 22, 9);
+    } else {
+      // LA UM SÙM: đổi 2 dáng quát (quay TRÁI về phía nhân viên), người rung, nhún theo nhịp
+      const jx = beat % 2 ? 1 : -1, jy = beat % 4 === 0 ? -1 : 0;
+      drawChar(ctx, BOSS, beat % 4 < 2 ? BODY_SCOLD1 : BODY_SCOLD2, "sneaky", bx + jx, cy + jy, 2.0, true);
+      // gân giận nhấp nháy + khói bốc trên đầu
+      const vx = bx + 20, vy = cy + 1;
+      if (beat % 2) { px(ctx, vx, vy, 4, 1, "#E0303A"); px(ctx, vx, vy + 3, 4, 1, "#E0303A");
+                      px(ctx, vx, vy, 1, 4, "#E0303A"); px(ctx, vx + 3, vy, 1, 4, "#E0303A"); }
+      const sm = Math.floor(t / 110) % 8;
+      px(ctx, bx + 6, cy - 2 - sm, 3, 2, "#C9D0DC"); px(ctx, bx + 15, cy - 1 - (sm + 4) % 8, 2, 2, "#DDE2EA");
+      // sóng âm bay về phía nhân viên
+      for (let i = 0; i < 3; i++) {
+        const d = (Math.floor(t / 70) + i * 5) % 15;
+        px(ctx, bx - 3 - d, cy + 12 + i * 4 - (d >> 2), 3, 1, i === 1 ? "#E0303A" : "#F2C14E");
+      }
+      // bong bóng quát: chữ đổi liên tục, to nhỏ theo nhịp
+      const SHOUT = ["NGỦ HẢ?!", "#@!%&*", "DEADLINE!!", "TRỪ LƯƠNG!", "LÀM ĐI!!", "$%#@!!"];
+      const msg = SHOUT[Math.floor(t / 900) % SHOUT.length];
+      const big = beat % 2 ? 1 : 0, bw = msg.length * 5 + 8 + big * 2, bxl = Math.min(bx + 14, W - bw - 2), by = 1 - big;
+      px(ctx, bxl - 1, by, bw + 2, 13 + big, "#1E1826"); px(ctx, bxl, by + 1, bw, 11 + big, "#FFFFFF");
+      px(ctx, bxl + 4, by + 12 + big, 5, 3, "#1E1826"); px(ctx, bxl + 5, by + 12 + big, 3, 2, "#FFFFFF");  // đuôi
+      ctx.fillStyle = "#C8322B"; ctx.font = "bold 8px monospace"; ctx.fillText(msg, bxl + 4, by + 9 + big);
     }
     if (k < 0.1 || k > 0.92) px(ctx, W - 27, fy - 37, 18, 37, "#23262F");        // cửa mở
   }
@@ -915,7 +954,7 @@ function sceneStreet(ctx, av, t, f, W, H) {
     px(ctx, lx - 4, fy - 41, 11, 5, "#F2C14E");
     dither(ctx, lx - 7, fy - 35, 17, 16, "#F5E3C0", 2);
   });
-  drawChar(ctx, av, f % 2 ? BODY_WALK1 : BODY_WALK2, "happy", (W / 2 - 16) | 0, cy, 2.0);
+  drawChar(ctx, av, walkSide(t), "happy", (W / 2 - 16) | 0, cy, 2.0);  // đi ngang về nhà
 }
 
 /* ================= NGỦ — phòng ngủ ================= */

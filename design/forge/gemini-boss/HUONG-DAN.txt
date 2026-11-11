@@ -1,0 +1,30 @@
+TAO MODEL SEP BANG APP GEMINI (gemini.google.com) — mien phi voi tai khoan sinh vien
+
+BUOC 1 — SEP DUNG (lam 2-3 lan de co nhieu ban chon)
+  - Mo chat moi, dinh kem anh 1-anh-mau-dinh-kem.png
+  - Dan toan bo noi dung 1-prompt-sep-dung.txt, gui
+  - Tai anh ve, luu vao thu muc nay voi ten: sep-dung-1.png, sep-dung-2.png ...
+
+BUOC 2 — HAI DANG DI NGANG, nhin nghieng sang PHAI (sau khi chon duoc ban sep dung ung y)
+  - Chat moi, dinh kem ANH SEP DUNG ban da chon
+  - Dan 2-prompt-sep-di-buoc-1.txt  -> luu: sep-di-1.png
+  - Chat moi, dinh kem ANH SEP DUNG ban da chon + anh sep-di-1.png (theo thu tu do)
+  - Dan 3-prompt-sep-di-buoc-2.txt  -> luu: sep-di-2.png
+  (Sep di sang trai thi game tu lat guong, khong can ve them.)
+
+Xong bao Claude: Claude tach nen magenta, thu nho ve 48x72, dua vao game va render canh cho ban xem.
+(Co the lam Buoc 1 truoc, gui Claude xem, roi moi lam Buoc 2.)
+
+BUOC 3 — HAI ANH CHUYEN CHAN (de di 4 khung, thay ro chuyen dong)
+  Ca hai lan deu dinh kem 3 anh THEO THU TU: sep-dung-1.png, sep-di-1.png, sep-di-2.png
+  - Chat moi, dan 4-prompt-sep-chuyen-chan-1.txt  -> luu: sep-di-1b.png
+  - Chat moi, dan 5-prompt-sep-chuyen-chan-2.txt  -> luu: sep-di-2b.png
+  Kiem tra: hai ban chan KHEP gan nhau duoi than (khong sai rong), mot chan nhac len; mat van quay PHAI.
+  Chu ky trong game: sep-di-1 -> sep-di-1b -> sep-di-2 -> sep-di-2b -> lap lai.
+
+BUOC 4 — HAI ANH SEP LA MANG (nhin nghieng sang PHAI, game tu lat ve phia nhan vien)
+  Ca hai lan dinh kem 2 anh THEO THU TU: sep-dung-1.png, sep-di-1b.png
+  - Chat moi, dan 6-prompt-sep-la-1.txt (chi tay quat)        -> luu: sep-la-1.png
+  - Chat moi, dan 7-prompt-sep-la-2.txt (gio 2 nam dam, het)  -> luu: sep-la-2.png
+  Kiem tra: mat quay PHAI, mieng ha to, KHONG co chu / bong bong thoai (game tu ve).
+  Chua co anh thi game dung dang dung + hieu ung (rung, gan gian, khoi, song am, bong bong quat).
