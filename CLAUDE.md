@@ -248,12 +248,17 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 
 ## Git
 
-- main = nhánh chính; làm việc trên nhánh feature rồi merge.
+- **KHÔNG dùng git worktree.** Làm việc thẳng trong thư mục repo gốc (`E:\Work Space\cobie-project`).
+- Quy trình mỗi tính năng: từ `main` mới nhất (`git switch main && git pull`) → tạo nhánh riêng
+  (`feat/<ten>`, sửa lỗi `fix/<ten>`, tài liệu `docs/<ten>`) → commit → push → mở **Pull Request
+  vào main** → merge trên GitHub → về `main`, `git pull`, xoá nhánh đã merge.
+- KHÔNG commit thẳng lên `main`, KHÔNG merge local rồi push main.
+- Mô tả PR tiếng Việt, KHÔNG có dòng "Generated with Claude Code".
 - Lịch sử đã được filter-branch để gỡ attribution — KHÔNG thêm lại.
 
 ## Cài máy mới (để làm tiếp ở máy khác) — clone về là chạy
 
-1. `git clone https://github.com/PhanKhaiDIen/cobie-project.git` → `git switch feat/tu-do-v9` (= main).
+1. `git clone https://github.com/PhanKhaiDIen/cobie-project.git` (ở sẵn nhánh `main`).
 2. **Skill đã nằm trong repo**: `.claude/skills/` (generate2dsprite, generate2dmap, generate2dmedia,
    video2dsprite, codeart2d, game-development, sprite-lean) — Claude Code TỰ NẠP khi mở dự án, không cần cài.
    Xem `.claude/skills/README.md` (nguồn + giấy phép).
@@ -271,7 +276,7 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 
 ## Tình trạng hiện tại (cập nhật 11/11/2026, đã soát lại với code)
 
-**ĐÃ XONG, ĐÃ MERGE VÀO main + push** (nhánh làm việc `feat/tu-do-v9` = main, commit cuối e9866ef):
+**ĐÃ XONG, ĐÃ MERGE VÀO main + push** (main tại e9866ef; nhánh cũ `feat/tu-do-v9` đã gộp hết vào main):
 - Skill vào repo (`.claude/skills/`), script cài máy mới, ⬇ XUẤT / ⬆ NHẬP dữ liệu extension.
 - Sprite v9 2 lớp (thân + đầu): 8 bộ đồ × 10 kiểu tóc mỗi giới, 13 tư thế (đi ngang 4 nhịp).
 - NPC model riêng: sếp (`boss`), cô lao công (`cleaner`) — ảnh Gemini/ChatGPT → `build-npc.py`.
