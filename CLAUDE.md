@@ -161,6 +161,24 @@ docs/SKILL-NOTES.md           motion tokens + design taste đã học — ĐỌC
   Walker đi SAU dãy bàn (bị bàn che chân = chiều sâu); riêng sếp la + IT đi lối TRƯỚC
   (walker.front). Hook test: `globalThis.FORCE_EVENT={type,k}`, `globalThis.FORCE_HOUR`.
 
+## Tính năng "viral" (11/2026)
+
+- **Thẻ tổng kết + sổ sưu tầm**: nút 🏆 → `src/ui/recap.html/.js` (cửa sổ riêng). Thẻ canvas 1080×1920
+  (hôm nay / 7 ngày) có danh hiệu theo số liệu (`titleOf`), LƯU ẢNH / SAO CHÉP. Sổ: 22 mục
+  (`EVENT_NAMES`, index = type sự kiện, 21 = capybara) đọc `seenEvents`.
+- **Số liệu** (background.js, reset mỗi ngày, ngày cũ vào `history` 14 ngày): `slackMinutesToday`,
+  `overtimeMinutesToday`, `maxTabsToday`, `longestStreakToday`, `tabCount`; bar.js ghi `seenEvents` +
+  `bossScoldToday` (`trackEvent`). background KHÔNG ghi đè các key do trang khác ghi (xem vòng `delete`).
+- **Sự kiện theo ngày/giờ thật** (scenes): 17:00-17:15 cả phòng đi về · ngày đôi 9.9→12.12 săn sale
+  (mood `shop`, băng rôn) · sáng thứ Hai zombie (mood `coffee`) · `season()` Tết/Noel/Halloween
+  (`seasonDecor`, bảng `TET_DATES` tới 2030) · capybara xen kẽ mèo (chu kỳ lẻ) · lương bay đi.
+- **Phản ứng hành vi thật** (bar.js bơm `WORK_STATS {tabs, meetMin, workEnd}`): ≥ 30 tab bốc khói ·
+  OT sau 22h "MẸ: VỀ CHƯA CON?" · lướt mạng sếp thò vào · họp có đồng hồ "5' → thực tế" · tan đúng giờ pháo hoa.
+- **Mã nhân vật** (creator tab THÔNG TIN): `DNA1.<base64>` = tên + 6 chỉ số ngoại hình, không qua máy chủ;
+  `friends` (tối đa 4) thay NPC trong văn phòng (`globalThis.FRIENDS`, có tên trên đầu).
+- **Ngành** (`job`): câu thoại riêng `JOB_LINES` trong state.js; slang GenZ thêm vào `STATE_LABELS`.
+- Thử nhanh: `DATE=2026-12-24 TABS=37 FRIEND=Mai CAPY=1 node tools/peek.js working ev:20 --hour 17.1`.
+
 ## Cách test (không có framework)
 
 - **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.

@@ -99,11 +99,59 @@ function showCreator() {
   };
   syncSwatches();
 
+  /* ---- ngành (câu thoại riêng) ---- */
+  let job = cfg.job || "";
+  const renderJobs = () => {
+    $("#jobSt").innerHTML = "";
+    JOB_NAMES.forEach(([k, label]) => {
+      const b = document.createElement("button");
+      b.className = "chip" + (job === k ? " on" : ""); b.textContent = label; b.type = "button";
+      b.onclick = () => { job = k; renderJobs(); };
+      $("#jobSt").appendChild(b);
+    });
+  };
+  renderJobs();
+
+  /* ---- MÃ NHÂN VẬT: "DNA1." + base64(JSON {n: tên, a: [giới, da, màu tóc, màu áo, tóc, đồ]}) — không qua máy chủ ---- */
+  const encodeCode = (name, a) => "DNA1." + btoa(unescape(encodeURIComponent(JSON.stringify(
+    { n: name, a: [a.gender | 0, a.skin | 0, a.hairColor | 0, a.shirt | 0, a.hair | 0, a.wear | 0] }))));
+  const decodeCode = (code) => {
+    const m = String(code).trim().match(/^DNA1\.([A-Za-z0-9+/=]+)$/);
+    if (!m) return null;
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      const [gender, skin, hairColor, shirt, hair, wear] = o.a.map((v) => v | 0);
+      return { name: String(o.n || "Bạn").slice(0, 12), av: { gender: gender ? 1 : 0, skin, hairColor, shirt, hair, wear } };
+    } catch { return null; }
+  };
+  const refreshCode = () => { $("#myCode").value = encodeCode($("#nameInput").value.trim() || "Bé Na", av); };
+  let friends = Array.isArray(cfg.friends) ? cfg.friends.slice(0, 4) : [];
+  const renderFriends = () => {
+    $("#friendList").innerHTML = "";
+    friends.forEach((fr, i) => {
+      const b = document.createElement("button");
+      b.className = "chip on"; b.type = "button"; b.textContent = fr.name + " ✕"; b.title = "Bấm để xoá";
+      b.onclick = () => { friends.splice(i, 1); renderFriends(); };
+      $("#friendList").appendChild(b);
+    });
+  };
+  $("#addFriend").onclick = () => {
+    const fr = decodeCode($("#friendCode").value);
+    if (!fr) { $("#friendCode").value = ""; $("#friendCode").placeholder = "mã không hợp lệ"; return; }
+    if (friends.length >= 4) friends.shift();
+    friends.push(fr); $("#friendCode").value = ""; renderFriends();
+  };
+  $("#copyCode").onclick = async () => { refreshCode(); try { await navigator.clipboard.writeText($("#myCode").value); $("#copyCode").textContent = "ĐÃ CHÉP"; } catch { $("#myCode").select(); } };
+  $("#nameInput").addEventListener("input", refreshCode);
+  document.querySelector("#creator").addEventListener("click", () => setTimeout(refreshCode, 0));
+  renderFriends();
+
   if (cfg.name) $("#nameInput").value = cfg.name;
   if (cfg.workStart) $("#startInput").value = cfg.workStart;
   if (cfg.workEnd) $("#endInput").value = cfg.workEnd;
   if (cfg.salaryDay) $("#salaryInput").value = cfg.salaryDay;
 
+  refreshCode();
   $("#startBtn").onclick = async () => {
     await chrome.storage.local.set({
       configured: true,
@@ -111,7 +159,8 @@ function showCreator() {
       name: $("#nameInput").value.trim() || "Bé Na",
       workStart: Math.min(23, Math.max(0, +$("#startInput").value || 9)),
       workEnd: Math.min(24, Math.max(1, +$("#endInput").value || 18)),
-      salaryDay: Math.min(31, Math.max(1, +$("#salaryInput").value || 25))
+      salaryDay: Math.min(31, Math.max(1, +$("#salaryInput").value || 25)),
+      job, friends
     });
     chrome.runtime.sendMessage("detect-now");
     window.close(); // xong việc → đóng; windows.js sẽ tự mở/focus thanh ngang

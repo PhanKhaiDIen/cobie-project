@@ -6,6 +6,7 @@ const PAGES = {
   bar: { path: "src/ui/bar.html", w: 1000, h: 170 },
   creator: { path: "src/ui/detail.html", w: 400, h: 700 },
   dash: { path: "src/dev/dashboard.html", w: 1240, h: 460 },
+  recap: { path: "src/ui/recap.html", w: 470, h: 860 },
 };
 
 // Có cửa sổ của trang này rồi → focus (và đóng bản trùng nếu lỡ có nhiều); chưa có → tạo mới
@@ -32,6 +33,7 @@ chrome.action.onClicked.addListener(async () => {
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg === "open-creator") openOrFocus("creator");
   if (msg === "open-dashboard") openOrFocus("dash");
+  if (msg === "open-recap") openOrFocus("recap");
 });
 
 // Tạo nhân vật LẦN ĐẦU xong (configured false → true) → tự mở dải.

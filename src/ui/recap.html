@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="bar.css" />
+<title>Đồng Nghiệp Ảo — Tổng kết</title>
+<style>
+  body { margin: 0; padding: 10px 12px 12px; overflow-y: auto; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs button { flex: 1; border: none; padding: 7px 4px; font: inherit; font-size: 10px; letter-spacing: 1px; cursor: pointer;
+                 background: var(--panel2); color: var(--ink); box-shadow: 0 0 0 2px var(--line); }
+  .tabs button.on { background: var(--gold); color: #3A2B00; box-shadow: 0 0 0 2px var(--gold); }
+  #cardWrap { display: flex; justify-content: center; }
+  #card { width: 360px; height: 640px; image-rendering: pixelated; box-shadow: 0 0 0 2px var(--line); }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .actions button { flex: 1; border: none; padding: 9px 4px; font: inherit; font-size: 11px; letter-spacing: 1px; cursor: pointer;
+                    background: var(--teal); color: #10251F; box-shadow: 0 0 0 2px var(--line); }
+  .actions button.alt { background: var(--panel2); color: var(--ink); }
+  #hint { font-size: 9px; color: var(--soft); margin: 8px 0 0; text-align: center; min-height: 12px; }
+  #book { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #book div { background: var(--panel); box-shadow: 0 0 0 2px var(--line); padding: 7px 8px; font-size: 10px; }
+  #book div.got { box-shadow: 0 0 0 2px var(--teal); }
+  #book div.rare.got { box-shadow: 0 0 0 2px var(--gold); }
+  #book b { display: block; color: var(--gold); font-size: 11px; margin-bottom: 2px; }
+  #book div:not(.got) b { color: var(--soft); }
+  #book span { color: var(--soft); font-size: 9px; }
+  #bookHead { font-size: 11px; color: var(--gold); margin: 2px 0 8px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="tabs" id="tabs">
+    <button data-tab="day" class="on">HÔM NAY</button>
+    <button data-tab="week">7 NGÀY</button>
+    <button data-tab="book">SỔ SƯU TẦM</button>
+  </div>
+
+  <section id="cardPane">
+    <div id="cardWrap"><canvas id="card" width="1080" height="1920"></canvas></div>
+    <div class="actions">
+      <button id="saveBtn">💾 LƯU ẢNH 9:16</button>
+      <button id="copyBtn" class="alt">📋 SAO CHÉP ẢNH</button>
+    </div>
+    <p id="hint">Ảnh 1080×1920 — đăng story / TikTok / Threads vừa khung.</p>
+  </section>
+
+  <section id="bookPane" hidden>
+    <div id="bookHead"></div>
+    <div id="book"></div>
+  </section>
+
+<script src="../art/palette.js"></script>
+<script src="../art/charsheet.js"></script>
+<script src="../art/sprites.js"></script>
+<script src="../art/scenes-strip.js"></script>
+<script src="../shared/state.js"></script>
+<script src="recap.js"></script>
+</body>
+</html>

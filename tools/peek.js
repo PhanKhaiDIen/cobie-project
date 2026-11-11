@@ -173,7 +173,12 @@ const K = opt("k", null), HOUR = opt("hour", null), OUT = path.join(ROOT, opt("o
 if (!argv.length) { console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 12).join("\n")); process.exit(0); }
 
 const AV = { gender: 0, skin: 1, hairColor: 1, shirt: 1, hair: 3, wear: 1 };
-globalThis.WORK_STATS = { workMin: 120, continuous: 10 };
+// biến môi trường để thử phản ứng: CONT (phút liên tục) TABS MEET (phút họp) WEND (giờ tan) DATE=2026-12-24 CAPY=1 FRIEND=Tên
+const E = process.env;
+globalThis.WORK_STATS = { workMin: 120, continuous: +(E.CONT || 10), tabs: +(E.TABS || 8), meetMin: +(E.MEET || 0),
+                          workEnd: E.WEND != null ? +E.WEND : 18 };
+if (E.DATE) globalThis.FORCE_DATE = E.DATE;
+if (E.FRIEND) globalThis.FRIENDS = [{ name: E.FRIEND, av: { gender: 1, skin: 0, hairColor: 4, shirt: 2, hair: 6, wear: 6 } }];   // thử bạn bè thay NPC
 
 (async () => {
   await new Promise((r) => setTimeout(r, 400));                // chờ initCharSheets nạp PNG (+ sheet sếp nạp sau)
@@ -181,7 +186,7 @@ globalThis.WORK_STATS = { workMin: 120, continuous: 10 };
   const frames = [];
   for (const key of argv) {
     let state = key, ev = null;
-    if (/^ev:\d+$/.test(key)) { state = "working"; ev = { type: +key.slice(3), k: K != null ? +K : 0.5 }; }
+    if (/^ev:\d+$/.test(key)) { state = "working"; ev = { type: +key.slice(3), k: K != null ? +K : 0.5, capy: !!E.CAPY }; }
     globalThis.FORCE_EVENT = ev;
     globalThis.FORCE_HOUR = HOUR != null ? +HOUR : (state === "overtime" ? 21 : 10);
     const cv = new FakeCanvas(W, H);

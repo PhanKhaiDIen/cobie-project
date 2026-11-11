@@ -97,7 +97,10 @@ function setSpeech(state) {
   sp.hidden = false;
   // ngồi làm 50 phút liên tục → câu thoại chuyển sang nhắc nghỉ
   const needBreak = cfg && (cfg.continuousWork || 0) >= 50 && (state === "working" || state === "overtime");
-  const lines = needBreak ? BREAK_LINES : info.lines;
+  let lines = needBreak && Math.random() < 0.3 ? BREAK_LINES : info.lines;   // thỉnh thoảng mới nhắc nghỉ
+  // câu riêng theo ngành (state.js JOB_LINES) xen vào lúc làm việc / tăng ca
+  const jobLines = cfg && JOB_LINES[cfg.job];
+  if (jobLines && lines === info.lines && (state === "working" || state === "overtime") && Math.random() < 0.4) lines = jobLines;
   sp.textContent = lines[Math.floor(Math.random() * lines.length)];
   sp.classList.remove("pop");
   void sp.offsetWidth;
@@ -135,8 +138,30 @@ function loop(t) {
   globalThis.WORK_STATS = {
     workMin: (cfg && cfg.workMinutesToday) || 0,
     continuous: (cfg && cfg.continuousWork) || 0,
+    tabs: (cfg && cfg.tabCount) || 0,                    // ≥ 30 tab → bốc khói
+    meetMin: (cfg && cfg.meetingMinutesToday) || 0,      // đồng hồ "họp 5 phút"
+    workEnd: cfg && cfg.workEnd != null ? Number(cfg.workEnd) : 18,   // tan đúng giờ → pháo hoa
   };
+  globalThis.FRIENDS = (cfg && cfg.friends) || [];       // đồng nghiệp thêm bằng mã nhân vật
+  trackEvent(state, t);
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
+}
+
+// SỔ SƯU TẦM: mỗi lần một sự kiện văn phòng BẮT ĐẦU thì ghi nhận (chỉ ở trạng thái thật, không tính XEM THỬ)
+let lastEvKey = "";
+function trackEvent(state, t) {
+  if (demoState || !cfg || (state !== "working" && state !== "overtime") || globalThis.FORCE_EVENT) return;
+  const ev = officeEvent(t, state === "overtime");
+  const cycle = Math.floor(t / 330000);
+  const type = ev ? (ev.type === 20 && cycle % 2 === 1 ? 21 : ev.type) : -1;     // 21 = capybara
+  const key = type + ":" + cycle;
+  if (type < 0 || key === lastEvKey) return;
+  lastEvKey = key;
+  const seen = { ...(cfg.seenEvents || {}) };
+  seen[type] = (seen[type] || 0) + 1;
+  const upd = { seenEvents: seen };
+  if (type === 3) upd.bossScoldToday = (cfg.bossScoldToday || 0) + 1;
+  chrome.storage.local.set(upd);
 }
 
 async function init() {
@@ -168,6 +193,8 @@ chrome.storage.onChanged.addListener((changes) => {
 $("#editBtn").addEventListener("click", () => {
   chrome.runtime.sendMessage("open-creator");
 });
+
+$("#recapBtn").addEventListener("click", () => chrome.runtime.sendMessage("open-recap"));
 
 $("#devBtn").addEventListener("click", async () => {
   // mở trực tiếp, không đi qua background (tránh trường hợp context cũ bị vô hiệu)

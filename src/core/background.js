@@ -46,6 +46,14 @@ const DEFAULTS = {
   meetingMinutesToday: 0,
   workMinutesToday: 0,
   continuousWork: 0,   // phút làm LIÊN TỤC (reset khi nghỉ) — để nhắc nghỉ kiểu Pomodoro
+  // số liệu cho THẺ TỔNG KẾT (reset mỗi ngày, ngày cũ dồn vào history)
+  slackMinutesToday: 0, overtimeMinutesToday: 0, maxTabsToday: 0, longestStreakToday: 0,
+  bossScoldToday: 0,   // bar.js cộng khi sự kiện "sếp la" xuất hiện
+  tabCount: 0,         // số tab đang mở (cảnh: ≥ 30 tab là bốc khói)
+  history: {},         // { "2026-11-11": {work, meet, slack, ot, tabs, streak, scold} } — giữ 14 ngày
+  seenEvents: {},      // sổ sưu tầm: { type: số lần gặp } — bar.js ghi
+  friends: [],         // đồng nghiệp thêm bằng mã nhân vật: [{ name, av }] (tối đa 4)
+  job: "",             // ngành (it | ketoan | luat | marketing | "") → câu thoại riêng
   dayKey: "",
   reason: "",          // lý do của trạng thái hiện tại (chẩn đoán)
   salaryShownFor: ""   // "YYYY-MM" đã bắn sự kiện lương
@@ -77,10 +85,22 @@ async function detect(countMinutes = false) {
   const key = todayKey(now);
 
   // Sang ngày mới → reset bộ đếm
+  const dayReset = data.dayKey !== key;
   if (data.dayKey !== key) {
+    if (data.dayKey) {                         // cất số liệu ngày cũ vào lịch sử (giữ 14 ngày gần nhất)
+      const h = { ...(data.history || {}) };
+      h[data.dayKey] = { work: data.workMinutesToday, meet: data.meetingMinutesToday, slack: data.slackMinutesToday,
+                         ot: data.overtimeMinutesToday, tabs: data.maxTabsToday, streak: data.longestStreakToday,
+                         scold: data.bossScoldToday };
+      const keys = Object.keys(h);
+      keys.slice(0, Math.max(0, keys.length - 14)).forEach((k) => delete h[k]);
+      data.history = h;
+    }
     data.dayKey = key;
     data.meetingMinutesToday = 0;
     data.workMinutesToday = 0;
+    data.slackMinutesToday = 0; data.overtimeMinutesToday = 0; data.maxTabsToday = 0;
+    data.longestStreakToday = 0; data.bossScoldToday = 0;
   }
 
   // --- Ngày lương? (ưu tiên cao nhất trong ngày đó) ---
@@ -145,10 +165,19 @@ async function detect(countMinutes = false) {
   }
   if (!inWorkHours) reason += ` · ngoài giờ làm ${data.workStart}h-${data.workEnd}h`;
 
+  // số tab web đang mở (bỏ trang của chính extension)
+  data.tabCount = allTabs.filter((t) => t.url && !t.url.startsWith("chrome-extension://")).length;
+  data.maxTabsToday = Math.max(data.maxTabsToday || 0, data.tabCount);
+  if (countMinutes) {
+    if (state === "slacking") data.slackMinutesToday = (data.slackMinutesToday || 0) + 1;
+    if (state === "overtime") data.overtimeMinutesToday = (data.overtimeMinutesToday || 0) + 1;
+  }
+
   // Phút làm LIÊN TỤC: cộng khi đang làm/họp/OT, reset khi nghỉ thật sự
   if (countMinutes) {
     if (state === "working" || state === "overtime" || state === "meeting") {
       data.continuousWork = (data.continuousWork || 0) + 1;
+      data.longestStreakToday = Math.max(data.longestStreakToday || 0, data.continuousWork);
     } else if (state === "break" || state === "home" || state === "off") {
       data.continuousWork = 0;
     }
@@ -179,6 +208,9 @@ async function detect(countMinutes = false) {
     chrome.action.setBadgeBackgroundColor({ color: "#3E8E7E" });
   }
 
+  // seenEvents / bossScoldToday / friends do trang khác ghi → không ghi đè bằng bản đọc cũ
+  for (const k of ["seenEvents", "bossScoldToday", "friends", "avatar", "name", "job", "configured", "workStart", "workEnd", "salaryDay"]) delete data[k];
+  if (dayReset) data.bossScoldToday = 0;
   await chrome.storage.local.set(data);
 }
 
