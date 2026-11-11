@@ -188,6 +188,9 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   phát sáng `spMeetScreen` (3 slide: biểu đồ / ảnh + gạch đầu dòng / KPI), SẾP (`BOSS`) thuyết trình: que chỉ
   vào màn hình, mỗi ~3s quay sang khua tay (BODY_SCOLD1 lật), bong bóng câu `MEET_LINES` xen với đồng hồ
   "HỌP 5' → thực tế". Player ngồi ghế gần sếp nhất (mệt khi họp > 45'), 1 NPC ngủ gật; W ≤ 560 chỉ 2 ghế.
+  Sau lưng team là MẢNG KÍNH lớn: `skyReal` vẽ cả W rồi phủ tường phải lên (trời/toà nhà theo giờ thật, nắng hắt
+  vệt trên sàn ban ngày). Đồ: tủ gỗ dưới màn hình (cây + hồ sơ), camera họp, poster, kệ sách, máy lạnh âm trần,
+  thảm, thùng rác; mỗi chỗ trên bàn laptop + cà phê + 1 món riêng (bánh / loa hội nghị / bình nước / sổ tay).
 - **Văn phòng lầu cao**: 5 chỗ ngồi (player giữa, slot 2), 4 NPC (STAFF) với hành vi
   random mỗi ~9s (`staffMood`): gõ phím/ngủ gật/làm việc riêng/vươn vai/rời bàn.
   Nhân vật ngồi NGHIÊNG PHẢI nhìn vào màn hình.
