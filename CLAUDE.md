@@ -218,6 +218,22 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 - **Ngành** (`job`): câu thoại riêng `JOB_LINES` trong state.js; slang GenZ thêm vào `STATE_LABELS`.
 - Thử nhanh: `DATE=2026-12-24 TABS=37 FRIEND=Mai CAPY=1 node tools/peek.js working ev:20 --hour 17.1`.
 
+## Phát hiện trạng thái — luật detect() (background.js, soát 11/2026)
+
+Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn chạy):
+1. **meeting**: tab Meet/Zoom/Webex/Whereby đang phát tiếng hoặc là tab đang xem; Teams CHỈ khi phát tiếng (Teams = app chat).
+2. **Rời máy** (idle/locked 5 phút) → giải lao (trong giờ) · `off` = ngủ (23h-6h) · ở nhà (còn lại).
+   NGOẠI LỆ: tab giải trí đang xem + phát tiếng (xem video) KHÔNG tính rời máy.
+3. **App ngoài Chrome** → làm việc/tăng ca theo giờ; ngày nghỉ → ở nhà (có thể đang chơi game).
+4. **Trang giải trí** (`SLACK_HOSTS`, gồm báo/diễn đàn/phim/nhạc VN) → `slacking` CHỈ trong giờ làm; ngoài giờ/ngày nghỉ → ở nhà
+   (phút lướt mạng chỉ đếm trong giờ).
+5. **Trang công việc** / trang khác → `working` (trong giờ + đi sớm từ 5h) · `overtime` (sau giờ tan, qua nửa đêm, ngày nghỉ).
+   Trang khác vào ngày nghỉ → ở nhà.
+- Ngày nghỉ: chủ nhật + thứ 7 (trừ khi `workSaturday` — chip "Làm thứ 7" ở tab Thông tin).
+- Bộ test 32 tình huống: scratchpad `scen.js` (giả Date + chrome.*, chạy `new Function` trên mã background) — viết lại
+  được khi cần: mỗi dòng [mô tả, ngày, giờ, {focused, idle, tabs, sat}, trạng thái mong đợi].
+- Giới hạn: app ngoài Chrome (Netflix app, game) trong ngày làm vẫn bị tính làm việc — extension chỉ thấy Chrome.
+
 ## Giao diện: hướng A + D "thẻ nhân viên pixel" (11/2026)
 
 - Người dùng chê UI cũ "kiểu AI" (Courier, IN HOA giãn chữ, emoji, khung tím viền 2px). Đã chọn: khung GỖ nổi
