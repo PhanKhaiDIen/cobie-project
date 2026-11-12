@@ -40,7 +40,7 @@ src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã N
 src/ui/detail.html/.js        màn TẠO NHÂN VẬT (cửa sổ riêng 400×700, 4 tab v9: NGOẠI HÌNH ·
                               TÓC · ĐỒ · THÔNG TIN — tên, ngành, giờ làm, ngày lương, MÃ NHÂN VẬT
                               DNA1, bạn bè, ⬇ XUẤT / ⬆ NHẬP dữ liệu). Lưu xong tự window.close()
-src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày / truyện 4 khung) + sổ sưu tầm 28 mục
+src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày / truyện 4 khung) + sổ sưu tầm 31 mục
 src/ui/shop.html/.js          nút 🛒: CỬA HÀNG GÓC BÀN (xem thử / mua / bày đồ) + lộ trình thăng chức
 src/ui/dock.js                định vị cửa sổ creator giữa màn hình
 src/ui/bar.css                THEME PIXEL "THẺ NHÂN VIÊN" dùng chung 5 màn (xem mục Giao diện)
@@ -418,7 +418,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Ngoài văn phòng: `groupchat` = sceneSleep 23h-23h45 (điện thoại trên tủ sáng + rung + bong bóng tin nhắn sếp) ·
   `latepay` = `sceneLatePay` trong 2 giờ đầu ca ngày lương (F5 app ngân hàng, số dư 1.204đ) rồi mới tới cảnh lương về.
 - Sổ sưu tầm: cảnh đặt `globalThis.VN_EVENT` → bar.js `trackVnEvent()` ghi `seenEvents[VN_EVENT_BOOK[id]]` (23-27) tối đa
-  1 lần/ngày/sự kiện (`vnSeen` — key của bar). recap.js `EVENT_NAMES` có 28 mục.
+  1 lần/ngày/sự kiện (`vnSeen` — key của bar). recap.js `EVENT_NAMES` có 31 mục (28-30: tân gia, kẹt xe, ngân hàng gọi).
 - Soát: `VN=lunch|altar|teambuild node tools/peek.js working --hour 10` · `VN=groupchat … off` · `VN=latepay … salary` ·
   giờ tan: `WEND=19 node tools/peek.js working --hour 19.05`.
 
@@ -580,7 +580,14 @@ chạm đích trong 2 tháng; nội dung theo lịch (ngày lễ) là thứ KÉO
    (recap.js): mục đã gặp (dấu vàng) bấm để chiếu lại trên `#stage` 640×128 bằng cờ ép như dashboard (`stageSetup`: 0-21
    FORCE_EVENT, 22 FORCE_YEP, 23-27 FORCE_VN); mục chưa gặp mua VÉ XEM TRƯỚC `TICKET` 20 xu (hiếm ×3) → `previewEvents`
    (key của recap, cùng ghi `coinsSpent` — đọc storage mới nhất trước khi trừ) = DẤU BẠC; gặp thật mới thành dấu vàng.
-5. Sau đó: trả góp nhà / xe (trừ vào ngày lương, ngân hàng gọi khi trễ), kẹt xe giờ cao điểm, tiệc tân gia.
+5. ✅ (nhánh `feat/tra-gop-tan-gia`) TRẢ GÓP nhà / xe ≥ `LOAN_MIN` 500 xu: nút "Góp …" trả trước 30%, còn lại + lãi 10% chia
+   10 kỳ TỰ TRỪ MỖI NGÀY từ hôm sau — shop ghi `loans [{id, start, per, n}]`, số đã trừ TÍNH theo lịch (`loanDue` trong
+   `coinBalance`, không ai phải ghi thêm). Số dư âm → không mua được + `BANK_CALL` (bar) → officeHigh: điện thoại rung, bong bóng
+   ngân hàng ~9 giây / 40 giây. KẸT XE (`trafficJam` scenes-home.js): chạy xe về trong 1.5 giờ sau giờ tan ngày thường — nền
+   trôi ×0.12, 2 làn xe máy NPC đội mũ, "BÍP!". TÂN GIA (`housewarmParty`): 24 giờ sau khi dọn nhà (shop ghi `houseMovedAt`) —
+   băng rôn, bóng bay, đồng nghiệp vỗ tay, pháo giấy. 3 mục sổ mới 28-30 (`VN_EVENT_BOOK` housewarm / traffic / bankcall,
+   ép bằng `FORCE_VN`, có trong Rạp chiếu + dashboard Đặc biệt). Soát: `VN=traffic|housewarm node tools/peek.js home` ·
+   `VN=bankcall … working`.
 
 **VIỆC TIẾP THEO (theo thứ tự ưu tiên đã bàn):**
 1. **Đưa lên Chrome Web Store** (đề xuất: chưa có thì không ai dùng được) — rà quyền manifest, chính sách quyền riêng tư,
