@@ -415,7 +415,12 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   (`feat/<ten>`, sửa lỗi `fix/<ten>`, tài liệu `docs/<ten>`) → commit → push → mở **Pull Request
   vào main** → merge trên GitHub → về `main`, `git pull`, xoá nhánh đã merge.
 - KHÔNG commit thẳng lên `main`, KHÔNG merge local rồi push main.
-- Mô tả PR tiếng Việt, KHÔNG có dòng "Generated with Claude Code".
+- **PR chuyên nghiệp** (người dùng yêu cầu 12/11/2026), KHÔNG có dòng "Generated with Claude Code":
+  - Tiêu đề cùng định dạng commit `<loai>(<pham-vi>): <mo ta>` không dấu, ≤ 72 ký tự (GitHub dùng làm commit khi
+    merge/squash). PR gom nhiều tính năng → loại chính + phạm vi chung.
+  - Mô tả tiếng Việt CÓ dấu, theo khung `## Tóm tắt` (vì sao) · `## Thay đổi` (nhóm gạch đầu dòng) ·
+    `## Cách kiểm tra` (lệnh peek / bước trong Chrome) · `## Lưu ý` (key storage mới, rủi ro, việc chưa làm) ·
+    `## Thứ tự merge` (nếu nhánh xếp chồng).
 - Lịch sử đã được filter-branch để gỡ attribution — KHÔNG thêm lại.
 - Máy này CHƯA có `gh` CLI và trình duyệt trong app CHƯA đăng nhập GitHub (repo private → 404): Claude push nhánh,
   rồi đưa link `https://github.com/PhanKhaiDIen/cobie-project/compare/main...<nhánh>?expand=1` + tiêu đề + mô tả
