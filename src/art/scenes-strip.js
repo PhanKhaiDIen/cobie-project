@@ -15,6 +15,66 @@ const STAFF = [
   { gender: 1, skin: 3, hair: 2, wear: 2, hairColor: 3, shirt: 4, top: 7, bottom: 7, jacket: -1, jacketColor: 0, acc: 16 }, // nữ đuôi ngựa + len váy xếp ly (v9)
 ];
 const NPC1 = STAFF[0], NPC2 = STAFF[1];
+// GIỜ LÀM của người dùng (tab Thông tin → bar.js bơm WORK_STATS.workStart/workEnd) — mỗi công ty một giờ,
+// sự kiện "đến giờ về", cơm trưa, team building… đều neo theo đây chứ không gắn cứng 9h-17h.
+function workHours() {
+  const ws = (typeof globalThis !== "undefined" && globalThis.WORK_STATS) || {};
+  const start = ws.workStart != null && !isNaN(ws.workStart) ? Number(ws.workStart) : 9;
+  const end = ws.workEnd != null && !isNaN(ws.workEnd) ? Number(ws.workEnd) : 18;
+  return { start, end };
+}
+function fmtHour(h) {                           // 17.5 → "17:30"
+  const m = Math.round((h % 1) * 60);
+  return Math.floor(h) + ":" + String(m).padStart(2, "0");
+}
+// NGÀY ÂM LỊCH (chỉ cần mùng 1 / rằm để cúng thần tài) — thuật toán tuần trăng mới của Hồ Ngọc Đức, múi giờ +7.
+function jdFromDate(dd, mm, yy) {
+  const a = Math.floor((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3;
+  return dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+}
+function newMoonDay(k) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = Math.PI / 180;
+  let jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+  jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+  const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+  const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+  const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+  let c = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+  c += -0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr) - 0.0004 * Math.sin(dr * 3 * Mpr);
+  c += 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr));
+  c += 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+  c += 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+  const dt = T < -11 ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+                     : -0.000278 + 0.000265 * T + 0.000262 * T2;
+  return Math.floor(jd1 + c - dt + 0.5 + 7 / 24);
+}
+function lunarDay(d) {                          // 1..30
+  const jd = jdFromDate(d.getDate(), d.getMonth() + 1, d.getFullYear());
+  const k = Math.floor((jd - 2415021.076998695) / 29.530588853);
+  let start = newMoonDay(k + 1);
+  if (start > jd) start = newMoonDay(k);
+  return jd - start + 1;
+}
+// SỰ KIỆN CÔNG SỞ VN trong văn phòng theo ngày giờ thật + giờ làm của mình (FORCE_VN ép khi thử):
+// "altar" cúng thần tài mùng 1/rằm, giờ đầu ca · "lunch" 11:45 gọi cơm trưa chung (ca có giờ trưa) ·
+// "teambuild" thứ 6 cuối tháng, 1.5 giờ trước giờ tan — mặc áo đồng phục, sếp cầm loa dặn lịch đi.
+// Ngoài văn phòng: "groupchat" (sceneSleep 23h-23h45) · "latepay" (sceneSalaryDay, 2 giờ đầu ca).
+// bar.js ghi sổ sưu tầm theo VN_EVENT_BOOK (index trong EVENT_NAMES của recap.js).
+const VN_EVENT_BOOK = { lunch: 23, groupchat: 24, altar: 25, teambuild: 26, latepay: 27 };
+function vnOfficeEvent() {
+  const fv = typeof globalThis !== "undefined" && globalThis.FORCE_VN;
+  if (fv) return ["altar", "lunch", "teambuild"].includes(fv) ? fv : null;
+  const d = realDate(), hr = realHour(), { start, end } = workHours();
+  const dow = d.getDay();
+  if (dow === 0 || dow === 6) return null;
+  const ld = lunarDay(d);
+  if ((ld === 1 || ld === 15) && hr >= start && hr < start + 1) return "altar";
+  if (start < 11.5 && end > 12.5 && hr >= 11.75 && hr < 12) return "lunch";
+  const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  if (dow === 5 && d.getDate() + 7 > dim && !yepDayKey(d) && hr >= end - 1.5 && hr < end) return "teambuild";
+  return null;
+}
+const UNIFORM = { shirt: 3, wear: 1 };          // áo thun cam đồng phục team building
 // Hành vi của mỗi nhân viên — đổi ngẫu nhiên (deterministic) mỗi ~9 giây, lệch pha nhau.
 // Bám GIỜ THẬT: 12-13h nghỉ trưa đa số rời bàn; chiều thứ 6 cả phòng lười hẳn.
 function staffMood(idx, f) {
@@ -23,7 +83,8 @@ function staffMood(idx, f) {
   const r = ((block * 2654435761) ^ (idx * 97)) >>> 0;
   const roll = r % 8;
   if (hr >= 12 && hr < 13) return idx % 3 === 0 ? "type" : "away";            // giờ ăn trưa
-  if (hr >= 17 && hr < 17.25) return "away";                                  // 17:00 — cả phòng đứng dậy đi về
+  const wEnd = workHours().end;
+  if (hr >= wEnd && hr < wEnd + 0.25) return "away";                          // đến giờ tan — cả phòng đứng dậy đi về
   if (saleDay()) return roll < 2 ? "type" : roll < 6 ? "shop" : roll === 6 ? "stretch" : "away";   // săn sale
   if (realDate().getDay() === 1 && hr < 12)                                   // sáng thứ Hai: zombie
     return roll < 2 ? "type" : roll < 5 ? "sleep" : roll === 5 ? "coffee" : roll === 6 ? "stretch" : "away";
@@ -1034,7 +1095,44 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
   };
   if (walker && !walker.front) drawWalkerNow();                     // đi sau dãy bàn
   const hrNow = realHour();
-  const goHome = !night && hrNow >= 17 && hrNow < 17.25;            // 17:00 — cả phòng xách cặp đi về
+  const wEndNow = workHours().end;
+  const goHome = hrNow >= wEndNow && hrNow < wEndNow + 0.25;        // đến giờ tan (theo giờ làm của mình) — cả phòng xách cặp đi về
+  // SỰ KIỆN CÔNG SỞ VN (vnOfficeEvent): người đứng gần cửa, sau dãy bàn như walker; lời thoại vẽ ở cuối hàm
+  const vnEv = !night && !goHome ? vnOfficeEvent() : null;
+  if (vnEv) globalThis.VN_EVENT = vnEv;
+  if (vnEv === "lunch") {                                           // shipper ôm chồng cơm hộp đứng ở cửa
+    const shx = doorX - 4;                                          // đứng ngay khung cửa
+    drawChar(ctx, SHIPPER, BODY_STAND, "happy", shx, cy, 2.0, true);
+    for (let i = 0; i < 3; i++) {                                   // 3 hộp ôm ngang ngực (không che mặt)
+      px(ctx, shx + 2, cy + 30 - i * 4, 14, 4, i % 2 ? "#F5EFDD" : "#E8E3D6");
+      px(ctx, shx + 2, cy + 30 - i * 4, 14, 1, "#C9C4D4");
+    }
+    px(ctx, shx + 7, cy + 33, 4, 2, "#E0A23C");                     // dây buộc
+    if (f % 6 < 3) for (let i = 0; i < 2; i++) px(ctx, shx - 4 + i * 4, cy + 18 - (f % 3) * 2, 1, 3, "#C9C4D4");   // hơi nóng
+  } else if (vnEv === "altar") {                                    // bàn thờ thần tài: nhang khói, mâm trái cây, sếp vái
+    const ax = doorX - 40;
+    px(ctx, ax, fy - 22, 26, 22, "#8C1F2B"); px(ctx, ax, fy - 22, 26, 2, "#C8322B");
+    px(ctx, ax + 2, fy - 20, 22, 10, "#5E1520"); px(ctx, ax + 2, fy - 20, 22, 1, "#F2C14E");
+    px(ctx, ax + 5, fy - 18, 5, 7, "#F2C14E"); px(ctx, ax + 16, fy - 18, 5, 7, "#E0A23C");   // ông Địa, thần Tài
+    px(ctx, ax + 6, fy - 19, 3, 2, "#FBE79B"); px(ctx, ax + 17, fy - 19, 3, 2, "#FBE79B");
+    px(ctx, ax + 11, fy - 14, 4, 3, "#C9972F");                     // bát nhang
+    for (let i = 0; i < 3; i++) {
+      px(ctx, ax + 11 + i, fy - 18, 1, 4, "#C8322B");
+      const sm = (f + i * 2) % 6;
+      px(ctx, ax + 11 + i + (sm % 2), fy - 21 - sm * 2, 1, 2, "#C9C4D4");
+    }
+    px(ctx, ax + 3, fy - 9, 20, 2, "#C9972F");                      // mâm ngũ quả
+    [["#4E9B6F", 4], ["#F0902B", 9], ["#E0588A", 14], ["#F2C14E", 18]].forEach(([c, dx]) => px(ctx, ax + dx, fy - 12, 4, 3, c));
+    drawChar(ctx, BOSS, BODY_STAND, "happy", doorX - 6, cy + ((f % 8) < 4 ? 1 : 0), 2.0, true);   // đứng ở cửa quay vào vái (nhún)
+  } else if (vnEv === "teambuild") {                                // sếp cầm loa dặn lịch đi team building
+    const lx = doorX - 4;                                           // đứng ở khung cửa
+    drawChar(ctx, BOSS, f % 6 < 3 ? BODY_SCOLD1 : BODY_STAND, "happy", lx, cy, 2.0, true);
+    spSil(ctx, lx - 6, cy + 14, [[0, 2, 4, 4, "#F2EFE8"], [4, 0, 6, 8, "#E8E3D6"], [3, 3, 2, 2, "#C8322B"]]);   // loa
+    const bxs = Math.max(4, (W * 0.25 - 60) | 0);                   // băng rôn trần (bên trái, chừa chỗ bong bóng)
+    px(ctx, bxs, 4, 120, 11, "#E0A23C"); px(ctx, bxs, 4, 120, 1, "#FBE79B");
+    ctx.fillStyle = "#4A2E1E"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center";
+    ctx.fillText("TEAM BUILDING " + realDate().getFullYear(), bxs + 60, 12); ctx.textAlign = "left";
+  }
   if (goHome) {
     for (let i = 0; i < 4; i++) {
       const q = ((t / 9000) + i * 0.25) % 1;
@@ -1325,7 +1423,18 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     px(ctx, x0 + 6, 13, 4, 2, "#1E1826"); px(ctx, x0 + 7, 13, 2, 1, "#FFFFFF");
     ctx.fillStyle = col; ctx.font = "bold 8px monospace"; ctx.fillText(msg, x0 + 4, 10);
   };
-  if (goHome) bubble("17:00 RỒI... MỌI NGƯỜI VỀ HẾT?", pxs + 20, "#3A4466");
+  if (goHome) bubble(fmtHour(wEndNow) + " RỒI... MỌI NGƯỜI VỀ HẾT?", pxs + 20, "#3A4466");
+  else if (vnEv) {
+    const VN_LINES = {
+      lunch: ["AI ĂN CƠM GÀ KHÔNG? 35K NHA!", "CƠM TẤM SƯỜN TỚI RỒI NÈ!", "AI ĐẶT TRÀ ĐÁ LẤY LUÔN!"],
+      altar: ["MÙNG 1 CẦU CÔNG TY ĐẮT HÀNG!", "THẦN TÀI PHÙ HỘ CHỐT ĐƠN!", "NHANG ĐÈN ĐỦ RỒI NHA!"],
+      teambuild: ["6H SÁNG MAI CÓ MẶT NHA CẢ NHÀ!", "NHỚ MẶC ÁO ĐỒNG PHỤC!", "AI SAY XE LẤY THUỐC NHA!"],
+    };
+    const ls = VN_LINES[vnEv];
+    let msg = ls[Math.floor(t / 4000) % ls.length];
+    if (vnEv === "altar" && lunarDay(realDate()) === 15) msg = msg.replace("MÙNG 1", "RẰM");
+    bubble(msg, doorX - 150, vnEv === "teambuild" ? "#B5382F" : "#3A4466");
+  }
   if ((stats.tabs || 0) >= 30 && !needBreak) {                      // mở ≥ 30 tab → bốc khói đầu
     for (let i = 0; i < 3; i++) {
       const d = (Math.floor(t / 90) + i * 6) % 18;
@@ -1763,8 +1872,37 @@ function spBrowser(ctx, x, y, w, h, skin, title, f) {
 }
 
 /* ================= NGÀY LƯƠNG — sân khấu ăn mừng ================= */
+// LƯƠNG VỀ TRỄ: 2 giờ đầu ca ngày lương chưa thấy "ting ting" — mình đứng F5 app ngân hàng, số dư vẫn trơ trơ
+function sceneLatePay(ctx, av, f, t, W, H) {
+  const fy = H - 10, cy = fy - 48, cx = (W / 2 - 40) | 0;
+  globalThis.VN_EVENT = "latepay";
+  px(ctx, 0, 0, W, H, "#1B1830");
+  groundBand(ctx, W, H, "#2E2A45", "#282440", "#3E3A58", "#8A8FA0");
+  px(ctx, (W / 2 - 70) | 0, 6, 140, 13, "#3E3A58");                 // băng rôn xám: chưa về
+  ctx.fillStyle = "#C9C4D4"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
+  ctx.fillText("HÔM NAY LƯƠNG VỀ... CHỨ?", W / 2, 15); ctx.textAlign = "left";
+  drawChar(ctx, av, BODY_PHONE, "tired", cx, cy, 2.0);
+  // màn hình app ngân hàng phóng to bên phải
+  const ax = cx + 44, ay = Math.max(20, fy - 46), aw = 40, ah = 44;
+  px(ctx, ax - 1, ay - 1, aw + 2, ah + 2, "#1E1826"); px(ctx, ax, ay, aw, ah, "#F5EFDD");
+  px(ctx, ax, ay, aw, 8, "#2F6A9C");
+  ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 6px monospace"; ctx.fillText("NGÂN HÀNG", ax + 3, ay + 6);
+  ctx.fillStyle = "#7A6448"; ctx.font = "6px monospace"; ctx.fillText("SỐ DƯ", ax + 3, ay + 16);
+  ctx.fillStyle = "#2B2118"; ctx.font = "bold 8px monospace"; ctx.fillText("1.204đ", ax + 3, ay + 26);
+  const spin = f % 4;                                                // vòng xoay đang tải (F5)
+  [[0, 0], [4, 0], [4, 4], [0, 4]].forEach(([dx, dy], i) => px(ctx, ax + 16 + dx, ay + 32 + dy, 3, 3, i === spin ? "#2F6A9C" : "#C9C4D4"));
+  globalThis.SCENE_BUBBLE = true;
+  const lines = ["F5 LẦN THỨ " + (37 + (f >> 3) % 50) + "...", "CHƯA THẤY TING TING...", "KẾ TOÁN ƠI CHUYỂN CHƯA?"];
+  const msg = lines[Math.floor(f / 12) % lines.length], bw = msg.length * 5 + 8;
+  const x0 = Math.max(2, Math.min(cx - bw + 34, W - bw - 2));
+  px(ctx, x0 - 1, 21, bw + 2, 13, "#1E1826"); px(ctx, x0, 22, bw, 11, "#FFFFFF");
+  ctx.fillStyle = "#3A4466"; ctx.font = "bold 8px monospace"; ctx.fillText(msg, x0 + 4, 30);
+}
 function sceneSalaryDay(ctx, av, f, t, W, H) {
   const fy = H - 10, cy = fy - 48, cx = (W / 2 - 16) | 0;
+  const hr = realHour(), st = workHours().start;
+  if (globalThis.FORCE_VN === "latepay" || (!globalThis.FORCE_VN && hr >= st && hr < st + 2))
+    return sceneLatePay(ctx, av, f, t, W, H);
   px(ctx, 0, 0, W, H, "#1B1830");
   const flags = ["#E0588A", "#F2C14E", "#4EC9A8", "#4F6BD8"];
   px(ctx, 0, 2, W, 1, "#3E3A58");
@@ -1867,6 +2005,22 @@ function sceneSleep(ctx, f, W, H) {
   ctx.fillStyle = "#4C556B"; ctx.font = "11px monospace"; ctx.textAlign = "center";
   const dots = [". . .", "z . .", "z Z .", "z Z z"][f % 4];
   ctx.fillText(dots, W / 2 + 4, fy - 36); ctx.textAlign = "left";
+  // 23h: GROUP CHAT CÔNG TY réo — điện thoại trên tủ đầu giường sáng lên, rung bần bật
+  const hr = realHour();
+  if (globalThis.FORCE_VN === "groupchat" || (!globalThis.FORCE_VN && hr >= 23 && hr < 23.75)) {
+    globalThis.VN_EVENT = "groupchat";
+    const shake = f % 2 ? 1 : 0, phx = bx - 23 + shake, phy = fy - 24;
+    dither(ctx, phx - 6, phy - 6, 20, 10, "#4F6BD8", 2);            // quầng sáng màn hình
+    px(ctx, phx, phy, 8, 5, "#1E1826"); px(ctx, phx + 1, phy + 1, 6, 3, "#9ED4E8");
+    if (f % 2) { px(ctx, phx - 3, phy + 1, 2, 1, "#F2C14E"); px(ctx, phx + 9, phy + 1, 2, 1, "#F2C14E"); }   // rung
+    const lines = ["GROUP CÔNG TY (37): MỌI NGƯỜI ƠI...", "SẾP: MAI 7H HỌP GẤP NHA", "SẾP: AI CÒN THỨC KHÔNG?"];
+    const msg = lines[Math.floor(f / 14) % lines.length], bw = msg.length * 5 + 8;
+    globalThis.SCENE_BUBBLE = true;
+    const x0 = Math.max(2, Math.min(phx - 10, W - bw - 2));
+    px(ctx, x0 - 1, 3, bw + 2, 13, "#1E1826"); px(ctx, x0, 4, bw, 11, "#FFFFFF");
+    px(ctx, phx + 2, 16, 3, phy - 16 > 0 ? 2 : 0, "#1E1826");
+    ctx.fillStyle = "#2A3A7A"; ctx.font = "bold 8px monospace"; ctx.fillText(msg, x0 + 4, 12);
+  }
 }
 
 /* ================= DISPATCH ================= */
@@ -2089,7 +2243,13 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   ctx.clearRect(0, 0, W, H);
   if (globalThis.BOSS_CALL) state = "bosscall";                     // bị gọi lên phòng: đè mọi cảnh
   else if ((state === "working" || state === "overtime" || state === "slacking") && yepNow()) state = "yep";
-  globalThis.YEP_PRIZE = null;
+  globalThis.YEP_PRIZE = null; globalThis.VN_EVENT = null;
+  // TEAM BUILDING: cả phòng (và mình) mặc áo đồng phục — đổi tạm áo của STAFF trong khung này rồi trả lại
+  const office = state === "working" || state === "overtime" || state === "slacking";
+  const uniform = office && vnOfficeEvent() === "teambuild";
+  const savedStaff = uniform ? STAFF.map((s) => ({ shirt: s.shirt, wear: s.wear })) : null;
+  if (uniform) { av = { ...av, ...UNIFORM }; globalThis.__PLAYER_AV = av; STAFF.forEach((s) => Object.assign(s, UNIFORM)); }
+  try {
   switch (state) {
     case "yep":      sceneYEP(ctx, av, f, t, W, H); break;
     case "bosscall": sceneBossRoom(ctx, av, f, t, W, H); break;
@@ -2102,6 +2262,9 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
     case "home":     sceneStreet(ctx, av, t, f, W, H); break;
     case "off":
     default:         sceneSleep(ctx, f, W, H); break;
+  }
+  } finally {
+    if (savedStaff) STAFF.forEach((s, i) => Object.assign(s, savedStaff[i]));
   }
   const promo = globalThis.PROMO;                                     // bar.js bật khi vừa lên cấp
   if (promo && (promo.name || promo.msg)) spPromo(ctx, W, H, t, promo);

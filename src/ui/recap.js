@@ -6,13 +6,15 @@ const cv = $("#card"), g = cv.getContext("2d");
 const U = 6;                       // 1 "pixel thẻ" = 6px thật → thẻ 180×320 pixel
 let cfg = {}, mode = "day";
 
-// Tên 22 mục trong sổ (index = type sự kiện trong scenes-strip.js; 21 = capybara)
+// Tên 28 mục trong sổ (index = type sự kiện trong scenes-strip.js; 21 = capybara, 22 = YEP, 23-27 = công sở VN)
 const EVENT_NAMES = [
   "Người Nhện đu dây", "Máy bay bay ngang", "Người lau kính", "Sếp la ngủ gật", "Đồng nghiệp về sớm",
   "Giờ uống nước", "Đi WC", "Văn thư giao giấy", "Bồ câu đậu bệ kính", "Drone giao hàng",
   "Băng rôn tăng lương", "Mưa + cầu vồng", "Pháo hoa đêm", "UFO", "Sếp đi tuần",
   "Cô lao công lau nhà", "Mất điện", "Shipper trà sữa", "Sinh nhật", "IT sửa máy", "Mèo văn phòng", "Capybara thiền",
   "Tiệc tất niên",                                     // 22: bar.js ghi khi cảnh YEP công bố giải
+  // 23-27: sự kiện công sở VN theo ngày giờ thật (scenes VN_EVENT_BOOK, bar.js trackVnEvent)
+  "Cơm trưa chung", "Group chat 23h", "Cúng thần tài", "Team building", "Lương về trễ",
 ];
 const RARE = new Set([13, 12, 21, 16, 22]);   // viền vàng
 
@@ -172,7 +174,8 @@ function drawComic() {
       globalThis.BOSS_CALL = !!pn.call; globalThis.PROMO = pn.gift ? { msg: "ĐỦ KPI! +30 XU", gift: true } : null;
       globalThis.SLACK_SITE = pn.site || ""; globalThis.SLACK_DEMO = false; globalThis.SUSPICION = 0;
       globalThis.WORK_STATS = { workMin: pn.deadline ? 400 : 120, continuous: 10, tabs: cfg.maxTabsToday || 8,
-                                meetMin: cfg.meetingMinutesToday || 0, workEnd: Number(cfg.workEnd ?? 18) };
+                                meetMin: cfg.meetingMinutesToday || 0, workEnd: Number(cfg.workEnd ?? 18),
+                                workStart: Number(cfg.workStart ?? 9) };
       const strip = document.createElement("canvas");
       strip.width = 480; strip.height = 192;
       renderStrip(strip.getContext("2d"), cfg.avatar || {}, pn.state, pn.t, 480, 192);

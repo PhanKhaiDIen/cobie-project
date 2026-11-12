@@ -32,7 +32,7 @@ src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã N
 src/ui/detail.html/.js        màn TẠO NHÂN VẬT (cửa sổ riêng 400×700, 4 tab v9: NGOẠI HÌNH ·
                               TÓC · ĐỒ · THÔNG TIN — tên, ngành, giờ làm, ngày lương, MÃ NHÂN VẬT
                               DNA1, bạn bè, ⬇ XUẤT / ⬆ NHẬP dữ liệu). Lưu xong tự window.close()
-src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày) + sổ sưu tầm 22 mục
+src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày / truyện 4 khung) + sổ sưu tầm 28 mục
 src/ui/shop.html/.js          nút 🛒: CỬA HÀNG GÓC BÀN (xem thử / mua / bày đồ) + lộ trình thăng chức
 src/ui/dock.js                định vị cửa sổ creator giữa màn hình
 src/ui/bar.css                THEME PIXEL "THẺ NHÂN VIÊN" dùng chung 5 màn (xem mục Giao diện)
@@ -226,12 +226,12 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 ## Tính năng "viral" (11/2026)
 
 - **Thẻ tổng kết + sổ sưu tầm**: nút 🏆 → `src/ui/recap.html/.js` (cửa sổ riêng). Thẻ canvas 1080×1920
-  (hôm nay / 7 ngày) có danh hiệu theo số liệu (`titleOf`), LƯU ẢNH / SAO CHÉP. Sổ: 22 mục
+  (hôm nay / 7 ngày) có danh hiệu theo số liệu (`titleOf`), LƯU ẢNH / SAO CHÉP. Sổ: 28 mục
   (`EVENT_NAMES`, index = type sự kiện, 21 = capybara) đọc `seenEvents`.
 - **Số liệu** (background.js, reset mỗi ngày, ngày cũ vào `history` 14 ngày): `slackMinutesToday`,
   `overtimeMinutesToday`, `maxTabsToday`, `longestStreakToday`, `tabCount`; bar.js ghi `seenEvents` +
   `bossScoldToday` (`trackEvent`). background KHÔNG ghi đè các key do trang khác ghi (xem vòng `delete`).
-- **Sự kiện theo ngày/giờ thật** (scenes): 17:00-17:15 cả phòng đi về · ngày đôi 9.9→12.12 săn sale
+- **Sự kiện theo ngày/giờ thật** (scenes): giờ tan (`workHours().end`, KHÔNG gắn cứng 17h) +15 phút cả phòng đi về · ngày đôi 9.9→12.12 săn sale
   (mood `shop`, băng rôn) · sáng thứ Hai zombie (mood `coffee`) · `season()` Tết/Noel/Halloween
   (`seasonDecor`, bảng `TET_DATES` tới 2030) · capybara xen kẽ mèo (chu kỳ lẻ) · lương bay đi.
 - **Phản ứng hành vi thật** (bar.js bơm `WORK_STATS {tabs, meetMin, workEnd}`): ≥ 30 tab bốc khói ·
@@ -350,6 +350,23 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   bar; `coinBalance` trong career.js đã cộng `yepCoins`), `seenEvents[22]` (sổ sưu tầm mục 22 "Tiệc tất niên", hiếm).
 - Soát: `YEP=1 node tools/peek.js working --t 5000|25000|40000` · `PNAME=Lan` đổi giải · `DATE=2026-12-25T17:00 … --hour 17`.
 
+## Sự kiện công sở VN + giờ làm thật (12/11/2026)
+
+- NGƯỜI DÙNG: "tùy công ty mà nhân viên mới đi về chứ đâu phải lúc nào cũng 17:00" → mọi sự kiện theo giờ dùng
+  `workHours()` (đọc `WORK_STATS.workStart/workEnd` do bar.js bơm từ tab Thông tin; mặc định 9-18) + `fmtHour()`.
+  Đừng gắn cứng giờ tan/giờ vào ca nữa. (Giờ nghỉ trưa 12-13h vẫn cố định.)
+- `vnOfficeEvent()` (chỉ ngày thường, văn phòng ban ngày, không trùng lúc cả phòng đi về): `altar` mùng 1/rằm âm lịch
+  giờ đầu ca (`lunarDay()` — thuật toán Hồ Ngọc Đức, +7) · `lunch` 11:45-12:00 nếu ca có giờ trưa · `teambuild` thứ 6
+  cuối tháng 1.5 giờ trước giờ tan (trừ ngày YEP). Người đứng ở KHUNG CỬA (`doorX - 4`) để không đè đồ / bàn cuối.
+  Lời thoại `VN_LINES` vẽ bằng `bubble()` cạnh dòng giờ tan. Team building: renderStrip đổi TẠM áo của STAFF + mình sang
+  `UNIFORM` (try/finally trả lại) + băng rôn bên trái + sếp cầm loa.
+- Ngoài văn phòng: `groupchat` = sceneSleep 23h-23h45 (điện thoại trên tủ sáng + rung + bong bóng tin nhắn sếp) ·
+  `latepay` = `sceneLatePay` trong 2 giờ đầu ca ngày lương (F5 app ngân hàng, số dư 1.204đ) rồi mới tới cảnh lương về.
+- Sổ sưu tầm: cảnh đặt `globalThis.VN_EVENT` → bar.js `trackVnEvent()` ghi `seenEvents[VN_EVENT_BOOK[id]]` (23-27) tối đa
+  1 lần/ngày/sự kiện (`vnSeen` — key của bar). recap.js `EVENT_NAMES` có 28 mục.
+- Soát: `VN=lunch|altar|teambuild node tools/peek.js working --hour 10` · `VN=groupchat … off` · `VN=latepay … salary` ·
+  giờ tan: `WEND=19 node tools/peek.js working --hour 19.05`.
+
 ## Cách test (không có framework)
 
 - **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.
@@ -450,9 +467,8 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - ✅ **Thanh "Sếp nghi ngờ"** (đã làm, nhánh `feat/sep-nghi-ngo` — xem mục riêng bên dưới).
 - ✅ **Truyện 4 khung** (đã làm, nhánh `feat/comic-4-khung`): tab "Truyện 4 khung" trong cửa sổ Tổng kết.
 - ✅ **Tiệc cuối năm (YEP)** (đã làm, nhánh `feat/tiec-cuoi-nam` — xem mục riêng).
-- Sự kiện công sở VN: team building (thứ 6 cuối tháng, áo đồng phục, sếp cầm loa) · đi muộn gặp sếp ở thang máy ·
-  group chat công ty 23h ("Mọi người ơi…") · cúng thần tài mùng 1/15 âm · đặt cơm trưa chung 11h45 ·
-  lương về trễ (F5 app ngân hàng) · mất mạng cả công ty (đứng dậy đi pha cà phê).
+- ✅ Sự kiện công sở VN (nhánh `feat/su-kien-cong-so-vn` — xem mục riêng): cơm trưa chung, group chat 23h, cúng thần tài,
+  team building, lương về trễ. CHƯA làm: đi muộn gặp sếp ở thang máy · mất mạng cả công ty.
 - Gameplay: drama NPC nhiều tập (mỗi ngày một mẩu, đủ tuần mở kết) · kèo cược xu với đồng nghiệp ("hôm nay sếp la ai") ·
   nghỉ phép tốn xu (đi biển/Đà Lạt gửi ảnh về, NPC lén lấy đồ bàn mình) · thực tập sinh ngồi cạnh từ cấp Trưởng nhóm.
 - Bùng nổ hiếm (để chụp khoe): sếp bị UFO hút 1/500 + thông báo · Godzilla ngoài kính · "nghỉ việc" giả sau 5 ngày

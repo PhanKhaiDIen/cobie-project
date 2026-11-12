@@ -228,7 +228,8 @@ function loop(t) {
     continuous: (cfg && cfg.continuousWork) || 0,
     tabs: (cfg && cfg.tabCount) || 0,                    // ≥ 30 tab → bốc khói
     meetMin: (cfg && cfg.meetingMinutesToday) || 0,      // đồng hồ "họp 5 phút"
-    workEnd: cfg && cfg.workEnd != null ? Number(cfg.workEnd) : 18,   // tan đúng giờ → pháo hoa
+    workEnd: cfg && cfg.workEnd != null ? Number(cfg.workEnd) : 18,   // tan đúng giờ → pháo hoa, cả phòng đi về
+    workStart: cfg && cfg.workStart != null ? Number(cfg.workStart) : 9,   // cơm trưa / sự kiện theo giờ làm thật
   };
   globalThis.FRIENDS = (cfg && cfg.friends) || [];       // đồng nghiệp thêm bằng mã nhân vật
   // cảnh lướt mạng: laptop hiện giao diện trang đang xem (chỉ tên miền); XEM THỬ thì lần lượt mọi loại trang
@@ -249,6 +250,7 @@ function loop(t) {
   globalThis.PLAYER_NAME = (cfg && cfg.name) || "";                // giải tiệc cuối năm cố định theo tên
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
   recordYepPrize();
+  trackVnEvent();
   placeSpeech(t);
 }
 
@@ -289,6 +291,20 @@ function trackEvent(state, t) {
 
 // TIỆC CUỐI NĂM: cảnh công bố giải (globalThis.YEP_PRIZE) → ghi MỘT lần mỗi buổi tiệc: yepPrizes[ngày],
 // xu thưởng vào yepCoins (key riêng của bar — background/shop không ghi), sổ sưu tầm mục 22
+// SỰ KIỆN CÔNG SỞ VN (cơm trưa, group chat 23h, cúng thần tài, team building, lương về trễ): cảnh đặt
+// globalThis.VN_EVENT → sổ sưu tầm mục VN_EVENT_BOOK[id], tối đa MỘT lần mỗi sự kiện mỗi ngày (vnSeen — key của bar)
+function trackVnEvent() {
+  const id = globalThis.VN_EVENT;
+  if (!id || demoState || !cfg || globalThis.FORCE_VN) return;
+  const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const got = cfg.vnSeen || {};
+  if (got[id] === day || !(id in VN_EVENT_BOOK)) return;
+  const seen = { ...(cfg.seenEvents || {}) };
+  seen[VN_EVENT_BOOK[id]] = (seen[VN_EVENT_BOOK[id]] || 0) + 1;
+  const upd = { vnSeen: { ...got, [id]: day }, seenEvents: seen };
+  Object.assign(cfg, upd);                                         // chặn ghi lặp ở khung kế tiếp
+  chrome.storage.local.set(upd);
+}
 function recordYepPrize() {
   const p = globalThis.YEP_PRIZE;
   if (!p || demoState || !cfg || p.day === "demo") return;
