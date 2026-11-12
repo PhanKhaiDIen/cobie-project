@@ -234,7 +234,12 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   mưa+chớp+cầu vồng, pháo hoa đêm, UFO hiếm 1/29) · trong VP 3-7,14-20 (sếp la ngủ gật,
   rời VP, uống nước, WC, văn thư giao giấy, sếp đi tuần, lao công, mất điện,
   shipper trà sữa, sinh nhật, IT sửa máy 5 pha, mèo). Đêm chỉ POOL_NIGHT.
-  Sự kiện nhắm slot: SLOT_EVENTS=[3,4,5,6,19] → slot 3 (fallback 1), không bao giờ player.
+  Sự kiện nhắm slot: SLOT_EVENTS=[3,4,5,6,19] → chỗ NGẪU NHIÊN trong các NPC còn vừa màn hình (băm chu kỳ + loại,
+  cố định cả lượt; `FORCE_EVENT.slot` / peek `SLOT=` ép chỗ), không bao giờ player. Người dùng: "sếp la nhân viên ngủ
+  gật ngẫu nhiên không phải 1 người".
+  Văn thư (7, 30 giây): `COURIER_STOPS` — dừng ở TỪNG bàn (cả bàn mình) từ cửa sang trái, đứng sau lưng ghế quay phải
+  trao giấy (BODY_GIVE), để lại xấp giấy trên bàn đã giao; 25% cuối quay ra cửa.
+  LƯU Ý peek: `peek.js working ev:7` render 2 KHUNG (cảnh thường + sự kiện) — xem riêng sự kiện: `peek.js ev:7`.
   Walker đi SAU dãy bàn (bị bàn che chân = chiều sâu); riêng sếp la + IT đi lối TRƯỚC
   (walker.front). Hook test: `globalThis.FORCE_EVENT={type,k}`, `globalThis.FORCE_HOUR`.
 - **Vẽ sự kiện (11/2026)**: hình mới dùng `spSil(ctx, x, y, [[dx,dy,w,h,màu]…], viền)` = khối ghép có VIỀN NGOÀI 1px
