@@ -464,7 +464,7 @@ function skyReal(ctx, W, y0, y1, f) {
    3 sếp la nhân viên ngủ gật · 4 người rời văn phòng · 5 đứng uống nước
    6 đi vệ sinh (ra cửa rồi quay lại) — ban đêm chỉ còn sự kiện ngoài trời. */
 const BOSS = { model: "boss", gender: 0, skin: 1, hair: 9, wear: 7, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 1, jacketColor: 0, acc: 18 };    // sếp quiff + gile sơ mi (v9)
-const COURIER = { gender: 1, skin: 1, hair: 4, wear: 7, hairColor: 2, shirt: 7, top: 2, bottom: 2, jacket: -1, jacketColor: 0, acc: 9 }; // chị văn thư búi cao + cardigan (v9)
+const COURIER = { model: "courier", gender: 1, skin: 1, hair: 4, wear: 7, hairColor: 2, shirt: 7, top: 2, bottom: 2, jacket: -1, jacketColor: 0, acc: 9 }; // chị văn thư búi cao + cardigan (v9)
 const CLEANER = { model: "cleaner", gender: 1, skin: 2, hair: 5, wear: 3, hairColor: 7, shirt: 0, top: 0, bottom: 3, jacket: -1, jacketColor: 0, acc: 12 }; // cô lao công pixie + hoodie (v9)
 const SHIPPER = { model: "shipper", gender: 0, skin: 1, hair: 1, wear: 3, hairColor: 4, shirt: 3, top: 8, bottom: 5, jacket: -1, jacketColor: 0, acc: 20 }; // shipper đầu đinh + hoodie vàng (v9)
 const ITGUY   = { model: "it", gender: 0, skin: 0, hair: 3, wear: 2, hairColor: 1, shirt: 1, top: 1, bottom: 1, jacket: -1, jacketColor: 0, acc: 0 };  // anh IT xoăn ngắn + polo (v9)
@@ -1247,7 +1247,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     else if (walker.cheer && wm) wPose = BODY_STAND;                // model riêng không có dáng nhảy → nhún tại chỗ
     else if (walker.cheer) { wPose = Math.floor(t / 250) % 2 ? BODY_DANCE1 : BODY_DANCE2; wMood = "happy"; }
     else if (walker.stand && walker.cart) wPose = Math.floor(t / 320) % 2 ? BODY_ACT1 : BODY_ACT2;  // lao công dừng lại LAU
-    else if (walker.stand && walker.box && npcHasAct(wm, "carry")) wPose = Math.floor(t / 400) % 2 ? BODY_CARRY1 : BODY_CARRY2;
+    else if (walker.stand && (walker.box || walker.papers) && npcHasAct(wm, "carry")) wPose = Math.floor(t / 400) % 2 ? BODY_CARRY1 : BODY_CARRY2;
     else if (walker.stand) wPose = BODY_STAND;
     else wPose = walkSide(t);                                       // đi NGANG, chu kỳ 4 khung
     // hướng đi suy từ vị trí frame trước (khung nghiêng nhìn PHẢI → đi trái thì lật);
@@ -1332,7 +1332,9 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     for (let i = 0; i < 4; i++) {
       const q = ((t / 9000) + i * 0.25) % 1;
       const gx = lerp(((W * SLOTS[i > 1 ? i + 1 : i]) | 0), doorX, q);
-      if (doorX - gx > 10) drawChar(ctx, STAFF[i], walkSide(t + i * 90), "happy", gx, cy, 2.0, false);
+      // đầu mỗi lượt: đứng dậy vẫy tay chào rồi mới xách cặp đi
+      if (q < 0.12) drawChar(ctx, STAFF[i], BODY_WAVE, "happy", (W * SLOTS[i > 1 ? i + 1 : i]) | 0, cy, 2.0, false);
+      else if (doorX - gx > 10) drawChar(ctx, STAFF[i], walkSide(t + i * 90), "happy", gx, cy, 2.0, false);
     }
   }
 
@@ -1371,12 +1373,12 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     };
     if (idx === PLAYER) {
       occupied.push(sx);
-      if (needBreak) {                                              // nhắc nghỉ: tự đứng dậy vươn vai
-        drawChar(ctx, av, f % 2 ? BODY_DANCE1 : BODY_DANCE2, "tired", sx - 4, cy, 2.0);
+      if (needBreak) {                                              // nhắc nghỉ: vươn vai ngay trên ghế
+        drawChar(ctx, av, f % 8 < 6 ? BODY_STRETCH : BODY_SIT1, "tired", sx, cy, 2.0);
         ctx.fillStyle = "#F2C14E"; ctx.font = "bold 9px monospace";
         ctx.fillText("☕!", sx + 30, 10);
-      } else if (birthday) {
-        drawChar(ctx, av, f % 2 ? BODY_DANCE1 : BODY_DANCE2, "happy", sx - 4, cy, 2.0);
+      } else if (birthday) {                                        // sinh nhật: đứng vỗ tay + reo
+        drawChar(ctx, av, f % 2 ? BODY_CLAP1 : BODY_CLAP2, "happy", sx - 4, cy, 2.0);
       } else if (slack) {                                           // lướt mạng: mặt lén lút, cuộn chậm; bị bắt thì gõ lia lịa
         drawChar(ctx, av, caught ? (Math.floor(t / 120) % 2 ? BODY_SIT1 : BODY_SIT2) : (f % 4 < 2 ? BODY_SIT1 : BODY_SIT2), caught ? "focus" : "sneaky", sx, cy, 2.0);
       } else {
@@ -1391,7 +1393,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
       const who = staffOf(idx);
       if (birthday) {                                               // sinh nhật: tất cả đứng dậy quẩy
         occupied.push(sx);
-        drawChar(ctx, who, (f + idx) % 2 ? BODY_DANCE1 : BODY_DANCE2, "happy", sx - 4, cy, 2.0);
+        drawChar(ctx, who, (f + idx) % 2 ? BODY_CLAP1 : BODY_CLAP2, "happy", sx - 4, cy, 2.0);
       } else if (milktea) {                                         // cả phòng uống trà sữa
         occupied.push(sx);
         drawChar(ctx, who, BODY_COFFEE, "happy", sx - 6, cy, 2.0);
@@ -1450,8 +1452,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
         } else if (mood === "coffee") {                             // thứ Hai: ngồi ôm ly cà phê cho tỉnh
           drawChar(ctx, who, BODY_SIT2, "tired", sx, cy, 2.0);
           px(ctx, sx + 33, fy - 31, 5, 5, "#F5EFDD"); if (f % 2) px(ctx, sx + 35, fy - 35, 1, 3, "#C9D8D2");
-        } else if (mood === "stretch") {
-          drawChar(ctx, who, f % 2 ? BODY_DANCE1 : BODY_DANCE2, "happy", sx - 4, cy, 2.0);
+        } else if (mood === "stretch") {                            // vươn vai ngay trên ghế, thỉnh thoảng hạ tay
+          drawChar(ctx, who, (f + idx * 3) % 8 < 6 ? BODY_STRETCH : BODY_SIT1, "happy", sx, cy, 2.0);
         } else {
           screenOn = false;                                         // rời bàn
         }
@@ -2394,7 +2396,9 @@ function sceneYEP(ctx, av, f, t, W, H) {
   const crowd = wide ? [0.12, 0.26, 0.74, 0.88] : [0.08, 0.84];
   crowd.forEach((r, i) => {
     const who = (globalThis.FRIENDS && globalThis.FRIENDS[i] && globalThis.FRIENDS[i].av) || STAFF[i % STAFF.length];
-    const pose = reveal ? ((f + i) % 2 ? BODY_DANCE1 : BODY_DANCE2) : drawing ? BODY_STAND : (f + i) % 4 < 2 ? BODY_STAND : BODY_COFFEE;
+    // công bố giải: vỗ tay xen reo · bốc thăm: đứng chờ · sếp phát biểu: vỗ tay lác đác / cầm ly
+    const pose = reveal ? ((f + i) % 2 ? BODY_CLAP1 : BODY_CLAP2) : drawing ? BODY_STAND
+      : (f + i) % 8 < 2 ? BODY_CLAP1 : (f + i) % 8 < 5 ? BODY_STAND : BODY_COFFEE;
     drawChar(ctx, who, pose, "happy", (W * r - 16) | 0, cy, 2.0, r > 0.5);
   });
   // MÌNH đứng trước sân khấu bên trái; trúng giải thì nhảy + giải bay trên đầu
