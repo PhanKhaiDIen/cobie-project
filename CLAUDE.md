@@ -562,7 +562,10 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 chạm đích trong 2 tháng; nội dung theo lịch (ngày lễ) là thứ KÉO HỌ QUAY LẠI (extension vẫn chạy dù họ thôi để ý):
 1. ✅ (nhánh `feat/tai-san`) Rút ngắn thăng chức (Chủ tịch ~9 tuần) + lương game (1 xu = 100.000đ, lên cấp tăng lương) +
    TÀI SẢN: nhà (6 hạng), xe (9 loại), nội thất; cảnh về nhà / ngủ đổi theo tài sản.
-2. Ưu tiên bốc sự kiện CHƯA THẤY + bảo hiểm sự kiện hiếm; chấm đỏ trên icon khi văn phòng có lễ / YEP.
+2. ✅ (nhánh `feat/su-kien-chua-thay`) Ưu tiên bốc sự kiện CHƯA THẤY (`pickEventType` scenes-strip.js: bar bơm
+   `SEEN_EVENTS`, 70% đổi sang loại chưa gặp, UFO chưa gặp 1/8, chốt mỗi chu kỳ trong `EVT_PICK`) — mô phỏng mở thanh
+   1 giờ/ngày: đủ 21 sự kiện ngày thứ 3 thay vì ngày thứ 7. Chấm đỏ "!" trên icon khi có lễ / tất niên / sale: bar ghi
+   `festNotice {day, label}`, rê chuột / bấm thanh ghi `festAckFor`; background vẽ badge + tooltip, nghe onChanged.
 3. NHẢY VIỆC sau Chủ tịch: về thực tập ở công ty mới, lương khởi điểm ×1.5 mỗi lần, GIỮ nhà / xe / sổ; mỗi công ty một văn
    phòng khác (startup, ngân hàng, công ty game, cơ quan nhà nước).
 4. Đồ THEO MÙA chỉ bán trong dịp lễ (mai Tết, thông Noel, đèn Trung thu…) + "Rạp chiếu" trong sổ sưu tầm (xem lại sự kiện
