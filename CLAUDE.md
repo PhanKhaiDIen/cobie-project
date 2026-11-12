@@ -101,9 +101,16 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 
 ## Hệ sprite v9 — ĐANG DÙNG (2 lớp THÂN + ĐẦU, tủ đồ Codex)
 
-- `body-v9.png` 6656×144: 8 bộ đồ (`wear`) × 13 tư thế (`POSE_COUNT`) × khung 64×72, hàng 0 nam / 1 nữ;
+- `body-v9.png` 8192×144: 8 bộ đồ (`wear`) × 16 tư thế (`POSE_COUNT`) × khung 64×72, hàng 0 nam / 1 nữ;
   vùng đầu đã xoá. Tư thế 0-9 như v7; 10-11 = sải bước đi ngang (nhìn phải), 12 = chuyển chân
   (dùng cho cả nhịp 12 và 13 của chu kỳ đi 4 khung). Thiếu ô 12 → giữ khung sải 10-11; thiếu 10-11 → đi chính diện.
+  ĐỘNG TÁC NHÂN VIÊN (12/11/2026): cột 13 vỗ tay · 14 vẫy tay (chính diện) · 15 vươn vai khi ngồi (nghiêng).
+  CỘT THÂN ≠ KHUNG CỦA CẢNH: charsheet `EMP_POSE` {20 BODY_CLAP1 → 13, 21 BODY_CLAP2 → 7 nhảy, 28 BODY_WAVE → 14,
+  29 BODY_STRETCH → 15}, thiếu ảnh → `EMP_FALLBACK`; đầu nghiêng theo `SIDE_POSES` (= `SIDE` build-wardrobe.py).
+  build-wardrobe: bảng màu + tông áo chỉ tính từ 13 khung đầu (`STABLE`) → thêm tư thế không đổi màu ô cũ
+  (đã kiểm: 0/104 ô cũ đổi); `FIXED_HEAD` không đo đỉnh đầu ở tư thế tay giơ cao; `RAISED` chỉ xoá mặt + tóc.
+  Thêm tư thế: 1 dòng `gen-poses.sh` (dáng gốc 2 giới) → `gen-wardrobe.py outfit <giới> --poses <id>` (7 bộ đồ)
+  → `POSES`/`SIDE`/`RAISED` build-wardrobe → `POSE_COUNT`/`EMP_POSE` charsheet. Dựng lại sheet ~10 phút.
 - NPC model riêng `<model>-v9.png` 1216×72 (`NPC_MODELS` = boss, cleaner, shipper, it): 7 cột đứng · sải A · chuyển ·
   sải B · chuyển · hành động 1 · hành động 2 (sếp la / lao công lau; khung 14-15) + 6 ĐỘNG TÁC CÓ TÊN × 2 cột
   (`ACTS` build-npc.py = `NPC_ACTS` charsheet.js: bow · give · clap · mic · carry · fix → khung 16 + 2·i,
@@ -519,11 +526,9 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 **CÒN LẠI (không gấp):**
 - Chữ vẽ trong canvas cảnh (bong bóng, băng rôn, tên bạn bè) còn monospace — đổi sang Tiny5 phải nới khung bong bóng.
 - Chưa làm lại: sự kiện mưa (11) và các sự kiện dùng sprite người (3-7, 14-19).
-- Cardigan nữ (female-o07, ô wear 7 tư thế 10-12 trống trong body-v9) chưa có dáng đi ngang:
-  cần 2 ảnh sải bước + 1 ảnh khép chân (ChatGPT, theo `design/forge/gemini-walkp/HUONG-DAN.txt`).
 - Comment đầu `src/art/charsheet.js` còn ghi "6144×144, 12 tư thế" — thực tế 6656×144, 13 tư thế.
-- Văn thư (COURIER) chưa có model riêng (shipper + IT đã có 12/11): thêm vào `MODELS` + `JOBS` (gen-npc-acts.py)
-  + `NPC_MODELS` (charsheet.js) + `model: "<tên>"` trong scenes.
+- NPC model riêng đã có: sếp, lao công, shipper, IT, văn thư (12/11). NPC mới: thêm vào `MODELS` + `JOBS`
+  (gen-npc-acts.py) + `NPC_MODELS` (charsheet.js) + `model: "<tên>"` trong scenes.
 - Dashboard Thử chưa có capybara và chọn loại trang lướt (SITE) — hiện thử bằng `tools/peek.js`. (Ngày giả đã có.)
 - Mặt theo tâm trạng (cười khi nhảy, cúi nhìn điện thoại) đã mất từ v9; tóc dựng/búi chạm mép khung.
 - Các màn mới (cửa hàng, thẻ tổng kết, tab Thông tin, cảnh lướt mạng) mới soát bằng trang thử + ảnh peek,
