@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "provider": "openai",
+  "kind": "image",
+  "route": "codex-cli",
+  "requestedModel": "codex-image_gen",
+  "options": {
+    "tool": "image_gen"
+  },
+  "promptSha256": "5d6cd1d4daacbae431fd0ac62d83e2b74ff770ae871d264fd73b52582d5a62ac",
+  "references": [
+    {
+      "sha256": "712af3f2a1599fa49c479ac8f0f42537f59d64aa2384b1faec5a0a0c5379981b",
+      "bytes": 1212263
+    },
+    {
+      "sha256": "cec38a1d7377fc8c3a4f2dc9f35a4beff50246d49da9b0a8c227469f2de2f017",
+      "bytes": 1221755
+    }
+  ],
+  "fingerprint": "4ceb509ff971ea5d12751cc236cdc87dbebfe783b8ba8ba4ba0120853f690fb1",
+  "estimate": {
+    "usd": 0.0,
+    "currency": "USD",
+    "pricesVersion": "2026-10-06",
+    "items": [],
+    "basis": "subscription quota call: no per-call USD price; counted by call caps"
+  },
+  "consent": {
+    "provider": "openai",
+    "model": "codex-image_gen",
+    "calls": 1,
+    "estimateUsd": 0.0,
+    "route": "codex-cli",
+    "quota": true,
+    "account": "the user's own Codex sign-in (ChatGPT)",
+    "note": "uses the subscription quota of that sign-in, never API credit"
+  },
+  "artSource": "host_image",
+  "execution": "execute",
+  "status": "done",
+  "receipt": {
+    "startedAt": "2026-11-12T07:50:02.098Z",
+    "submittedAt": "2026-11-12T07:50:02.129Z",
+    "completedAt": "2026-11-12T07:50:44.747Z",
+    "wallMs": 42649,
+    "providerMs": 42578,
+    "attempt": 1,
+    "purpose": "route_media image",
+    "toolVersion": "cli_media/0.5.0",
+    "outcomeCode": "ok"
+  },
+  "ledger": {
+    "projectDir": "../../../../../../..",
+    "reservationId": "0f73ba032a9d4f45a31a13f0d6c33add",
+    "status": "done"
+  },
+  "cliRun": {
+    "tool": "codex",
+    "runId": "bc242ec6181442ef943557e9f8c2e6f5",
+    "cwd": "<tmp>/forge-cli-bc242ec61814-03ea8dce",
+    "startedAt": "2026-11-12T07:50:02.098Z",
+    "version": "0.167.1",
+    "versionText": "codex-cli 0.167.1",
+    "recipe": "codex-exec-imagegen/1",
+    "home": "CODEX_HOME",
+    "verifiedBefore": true,
+    "threadId": "01a1cebc-30fd-7c52-89d6-3cb34e71c61e"
+  },
+  "adoption": {
+    "method": "native-run-folder",
+    "source": "CODEX_HOME/generated_images/01a1cebc-30fd-7c52-89d6-3cb34e71c61e/exec-faf04703-9fe6-463c-bdcb-c990661fce2e.png",
+    "sourceSha256": "e4493678fdbccbaf5ffc323bcf9543f7410c9db50c5d27999e197f274d389f78",
+    "sourceMtime": "2026-11-12T07:50:40Z",
+    "freshAfter": "2026-11-12T07:50:02.134Z",
+    "checks": [
+      "inside the CLI's own folder for this run",
+      "no symlink or junction",
+      "regular file of a sane size",
+      "newer than the run",
+      "magic bytes",
+      "decodes",
+      "exactly one output",
+      "exclusive copy with matching sha256"
+    ],
+    "finalAnswerNamesFile": true
+  },
+  "artifact": {
+    "path": "generated.png",
+    "sha256": "e4493678fdbccbaf5ffc323bcf9543f7410c9db50c5d27999e197f274d389f78",
+    "bytes": 1216636,
+    "format": "PNG",
+    "size": [
+      1254,
+      1254
+    ]
+  }
+}

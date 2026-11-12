@@ -226,7 +226,7 @@ const BODY_FIX1 = [...BODY_STAND], BODY_FIX2 = [...BODY_STAND];
 // động tác NHÂN VIÊN (body-v9 cột 14-15, charsheet EMP_POSE): vẫy tay (đứng) · vươn vai (ngồi nghiêng).
 // Vỗ tay của nhân viên dùng chung BODY_CLAP1 (cột 13) / BODY_CLAP2 (dáng nhảy) → vừa vỗ vừa reo.
 const BODY_WAVE = [...BODY_STAND], BODY_STRETCH = [...BODY_STAND];
-// ngủ gục xuống bàn (charsheet SLEEP_HEAD: thân ngồi + đầu xoay cúi) — 2 nhịp thở
+// ngủ gục xuống bàn (body-v9 cột 16 + head-sleep-v9) — 2 token cùng một ảnh, cảnh xen kẽ cho nhịp thở
 const BODY_SLEEP1 = [...BODY_STAND], BODY_SLEEP2 = [...BODY_STAND];
 const WALK_SIDE = [BODY_WALKS1, BODY_WALKS3, BODY_WALKS2, BODY_WALKS4];
 // khung đi ngang tại thời điểm t (ms): 4 nhịp × 125ms = cùng tốc độ bước với bản 2 khung × 250ms

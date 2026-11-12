@@ -1,0 +1,84 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-12T07:45:53.879Z",
+  "name": "male-08-sit1",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "9ab5885ecf6eff45204f02b44c4c9f20c950f78efe255e7c32926209ceed7fab",
+    "bytes": 2596
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "9a47822cffe4e6cfa66d35daea8a72e95e73dbadaa454f10160a2dfd295b7b1c",
+    "bytes": 1770
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../male-08-sit1/takes/take-01/generated.png",
+      "sha256": "d705e41074ef29db8d19bdd4aa8f870d89ff418e379c93c78082fa516030120f",
+      "bytes": 1238640
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 49.421,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "712af3f2a1599fa49c479ac8f0f42537f59d64aa2384b1faec5a0a0c5379981b",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "712af3f2a1599fa49c479ac8f0f42537f59d64aa2384b1faec5a0a0c5379981b",
+        "bytes": 1212263,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../male-08-sit1/takes/take-01/generated.png",
+      "sha256": "d705e41074ef29db8d19bdd4aa8f870d89ff418e379c93c78082fa516030120f",
+      "bytes": 1238640
+    },
+    "change": "the pose changes: the character has FALLEN ASLEEP at the desk. Still sitting on the same invisible office chair in the same side profile facing RIGHT, hips, thighs, knees, shins and feet exactly where they are now. The upper body leans forward and slumps: both forearms are folded together and lie flat on top of an invisible desk at the SAME height as the hands are now, and the head rests face-down on the folded forearms, so the face is hidden and the top and back of the head with the hair face the viewer; shoulders rounded and relaxed. The head is lower and further forward than now, lying on the arms. Same character, outfit, colours, outline weight and pixel style; no desk, no chair, no Z letters, no text",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [],
+    "framing": "the top of the figure about 14 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 31 percent from the left edge and its right-most point about 34 percent from the right edge"
+  },
+  "warnings": []
+}

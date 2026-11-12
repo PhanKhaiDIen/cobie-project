@@ -111,11 +111,15 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   29 BODY_STRETCH → 15}, thiếu ảnh → `EMP_FALLBACK`; đầu nghiêng theo `SIDE_POSES` (= `SIDE` build-wardrobe.py).
   build-wardrobe: bảng màu + tông áo chỉ tính từ 13 khung đầu (`STABLE`) → thêm tư thế không đổi màu ô cũ
   (đã kiểm: 0/104 ô cũ đổi); `FIXED_HEAD` không đo đỉnh đầu ở tư thế tay giơ cao; `RAISED` chỉ xoá mặt + tóc.
-  NGỦ GỤC XUỐNG BÀN (12/11/2026, người dùng: "gục đầu xuống bàn gáy khò khò"): `BODY_SLEEP1/2` (khung 30-31) = thân ngồi
-  gõ + lớp ĐẦU NGHIÊNG xoay `SLEEP_ANGLE` 1.1 rad quanh cổ và dời `SLEEP_HEAD` [12, 1] → úp mặt trên bàn. Xoay pixel lân
-  cận gần nhất bằng code (`sleepHead`, cache theo tóc) — không dùng ctx.rotate. Cảnh vẽ `spSnore` SAU bàn: Z bay, bóng
-  mũi phồng / vỡ theo nhịp thở 2.4 giây, "KHÒ KHÒ". Dùng cho NPC ngủ (staffMood), sự kiện sếp la (3), người ngủ trong họp.
-  Cách này cũng làm được dáng cúi đầu khác (đọc sách, cúi chào) mà không cần Codex.
+  NGỦ GỤC XUỐNG BÀN (12/11/2026, người dùng: "gục đầu xuống bàn gáy khò khò"; bản xoay đầu bằng code bị chê → làm ảnh):
+  cột thân 16 (`BODY_SLEEP1/2` = khung 30-31 → `EMP_POSE`) — ảnh gốc EDIT từ `08-sit1` (cùng canvas → `REF_OF` căn theo
+  khung ngồi, chân / ghế trùng chỗ). Đầu KHÔNG cố định: build-wardrobe đo `head_blob` (mảng tóc lớn nhất + da sát tóc) trên
+  ảnh gốc → xoá khỏi thân; đầu úp từng kiểu tóc (`gen-wardrobe.py hair <giới> --sleep` → `wardrobe/hair/<giới>-hNN-sleep`)
+  → `head-sleep-v9.png` 640×144, runtime vẽ SAU thân cùng toạ độ (thiếu file / ô → ngồi gõ 9). Cảnh vẽ `spSnore` SAU bàn:
+  Z bay, bóng mũi phồng / vỡ 2.4 giây, "KHÒ KHÒ". Dùng cho NPC ngủ (staffMood), sự kiện sếp la (3), người ngủ trong họp.
+  CÒN THIẾU (Codex hết quota 12/11): đồ nữ o05-o07, đồ nam o06-o07, tóc úp 6-9 cả 2 giới → những người đó tạm ngồi gõ
+  + chữ Z. Chạy tiếp: `gen-wardrobe.py outfit <giới> --poses 16-sleep` · `gen-wardrobe.py hair <giới> --sleep` → build-wardrobe.
+  POSE_COUNT runtime đọc từ bề rộng body-v9.png (sheet cũ 16 cột vẫn đúng).
   Thêm tư thế: 1 dòng `gen-poses.sh` (dáng gốc 2 giới) → `gen-wardrobe.py outfit <giới> --poses <id>` (7 bộ đồ)
   → `POSES`/`SIDE`/`RAISED` build-wardrobe → `POSE_COUNT`/`EMP_POSE` charsheet. Dựng lại sheet ~10 phút.
 - NPC model riêng `<model>-v9.png` 1216×72 (`NPC_MODELS` = boss, cleaner, shipper, it): 7 cột đứng · sải A · chuyển ·
