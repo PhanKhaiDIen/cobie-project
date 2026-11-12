@@ -177,7 +177,7 @@ function checkPromo() {
     globalThis.PROMO = { name: RANKS[lvl].name };
     promoUntil = performance.now() + 12000;
     const sp = $("#speech");
-    sp.hidden = false; sp.textContent = "LÊN " + RANKS[lvl].name.toUpperCase() + " RỒI!! 🎉";
+    sp.hidden = false; sp.textContent = "LÊN " + RANKS[lvl].name.toUpperCase() + " RỒI!! Lương mới " + payText(lvl) + "!";
     speechTimer = performance.now();
   }
   cfg.careerLevelSeen = lvl;

@@ -46,8 +46,10 @@ function renderRank() {
   $("#coinNum").textContent = fmtMoney(coinBalance(cfg));
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
   $("#rankNext").textContent = pr.next
-    ? `Còn ${hoursLeftText(pr.hoursLeft)} nữa lên ${pr.next.name} → ${RANK_PERKS[pr.idx + 1]}`
+    ? `Còn ${hoursLeftText(pr.hoursLeft)} nữa lên ${pr.next.name} → lương ${payText(pr.idx + 1)}, ${RANK_PERKS[pr.idx + 1]}`
     : "Đỉnh cao sự nghiệp. Không còn ai để báo cáo.";
+  $("#earn").textContent = `Lương ${pr.rank.name.toLowerCase()}: ${payText(pr.idx)} (làm, họp) · tăng ca x2 · ` +
+    `ngày lương thưởng ${fmtMoney(paydayBonusOf(pr.idx))}. Lên cấp là tăng lương.`;
   $("#ranks").innerHTML = "";
   RANKS.forEach((r, i) => {
     const d = document.createElement("div");
@@ -57,7 +59,7 @@ function renderRank() {
     d.querySelector("b").textContent = r.name;
     d.querySelector("em").textContent = i ? r.t : "bắt đầu";
     d.querySelector("em").title = r.h + " giờ làm + họp";
-    d.querySelector("span").textContent = RANK_PERKS[i];
+    d.querySelector("span").textContent = "Lương " + payText(i) + ". " + RANK_PERKS[i];
     $("#ranks").appendChild(d);
   });
 }

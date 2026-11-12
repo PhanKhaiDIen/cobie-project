@@ -85,6 +85,13 @@ const DEFAULTS = {
                        // Chỉ lưu tên miền (không đường dẫn / nội dung), xoá khi không còn lướt.
 };
 const PAYDAY_BONUS = 150;   // = career.js
+// LÊN CẤP LÀ TĂNG LƯƠNG: [giờ làm-họp để lên cấp, xu / giờ] — phải khớp RANKS (h, pay) trong career.js
+const RANK_PAY = [[0, 10], [88, 12], [520, 15], [1300, 20], [2600, 28], [4680, 40], [7800, 60]];
+const payRate = (careerMin) => {                     // hệ số lương của cấp đang giữ (thực tập = 1)
+  let r = RANK_PAY[0][1];
+  for (const [h, pay] of RANK_PAY) if (careerMin / 60 >= h) r = pay;
+  return r / 10;
+};
 // Mỗi nhiệm vụ: text hiện trên thẻ, ok(d, ctx) = đã đạt, prog(d) = [tiến độ NGẮN hiện trên thẻ, đã trượt?],
 // tip = giải thích thêm (chỉ hiện khi rê chuột). "end: true" = nhiệm vụ GIỮ GÌN (không vượt ngưỡng) — chỉ chốt
 // khi đã qua giờ tan (ctx.afterWork).
@@ -339,7 +346,7 @@ async function detect(countMinutes = false) {
     state = "salary"; reason = "hôm nay là ngày lương (" + data.salaryDay + ")";
     data.salaryShownFor = monthKey;
     if (data.paydayBonusFor !== monthKey) {           // xu thưởng ngày lương, mỗi tháng một lần
-      data.coinsBonus = (data.coinsBonus || 0) + PAYDAY_BONUS;
+      data.coinsBonus = (data.coinsBonus || 0) + Math.round(PAYDAY_BONUS * payRate(data.careerMinutes));
       data.paydayBonusFor = monthKey;
     }
   }
@@ -347,8 +354,9 @@ async function detect(countMinutes = false) {
   // kinh nghiệm + xu: cộng đúng phần bộ đếm vừa tăng ở lượt này
   const dWork = (data.workMinutesToday || 0) - before.w, dMeet = (data.meetingMinutesToday || 0) - before.m;
   const dOt = (data.overtimeMinutesToday || 0) - before.o;
+  const rate = payRate(data.careerMinutes);         // lương theo cấp ĐANG GIỮ trước lượt này (không truy thu cấp cũ)
   if (dWork + dMeet > 0) data.careerMinutes += dWork + dMeet;
-  if (dWork + dMeet + dOt > 0) data.coinPoints = (data.coinPoints || 0) + dWork + dMeet + dOt;
+  if (dWork + dMeet + dOt > 0) data.coinPoints = (data.coinPoints || 0) + (dWork + dMeet + dOt) * rate;
   data.slackHost = state === "slacking" ? host : "";
   data.reason = reason;      // vì sao ra trạng thái này — thanh dưới hiện khi rê chuột vào nhãn trạng thái
 

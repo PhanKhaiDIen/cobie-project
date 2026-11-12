@@ -3,8 +3,8 @@
 //
 // Storage (ai ghi):
 //   careerMinutes  tổng phút làm + họp từ trước tới nay        — background.js
-//   coinPoints     điểm xu: 1/phút làm, 2/phút tăng ca         — background.js
-//   coinsBonus     xu thưởng (ngày lương +PAYDAY_BONUS)        — background.js
+//   coinPoints     điểm xu: 1/phút làm, 2/phút tăng ca, × pay/10 của cấp — background.js
+//   coinsBonus     xu thưởng (ngày lương +PAYDAY_BONUS × pay/10) — background.js
 //   paydayBonusFor "YYYY-M" đã thưởng ngày lương               — background.js
 //   coinsSpent     xu đã tiêu ở cửa hàng                        — shop.js
 //   ownedDecor     ["lamp", …] đồ đã mua                        — shop.js
@@ -19,15 +19,20 @@ const PAYDAY_BONUS = 150;
 // chuyên viên 1 năm … chủ tịch 15 năm). Extension ghi nhận ~6 giờ/ngày × 22 ngày ≈ 130 giờ/tháng.
 // t = thời gian ước tính hiện trong cửa hàng. chair = màu ghế [tối, sáng], plate = màu bảng tên ("" = chưa có)
 // card = màu dải bên trái THẺ NHÂN VIÊN trên thanh (lên cấp = "cấp thẻ mới")
+// pay = LƯƠNG theo cấp, xu / giờ làm-họp (×XU_VND: 10 xu = 100.000đ). Lên cấp là tăng lương (người dùng 12/11/2026):
+// background.js nhân phút làm với pay/10 của cấp ĐANG GIỮ lúc làm (không truy thu) — bảng RANK_PAY bên đó phải khớp.
 const RANKS = [
-  { name: "Thực tập sinh", h: 0,    t: "",            card: "#B5BAC8", chair: ["#22262F", "#3A3E50"], plate: "" },
-  { name: "Nhân viên",     h: 88,   t: "≈ 3 tuần",    card: "#9ED4E8", chair: ["#22262F", "#3A3E50"], plate: "#B5BAC8" },
-  { name: "Chuyên viên",   h: 520,  t: "≈ 4 tháng",   card: "#6FA8DC", chair: ["#2E5E8C", "#4F86B8"], plate: "#B5BAC8" },
-  { name: "Trưởng nhóm",   h: 1300, t: "≈ 10 tháng",  card: "#8FD16A", chair: ["#2C6A5E", "#4EC9A8"], plate: "#C98B52" },
-  { name: "Trưởng phòng",  h: 2600, t: "≈ 20 tháng",  card: "#D9A06A", chair: ["#6B3E26", "#9C6440"], plate: "#C98B52" },
-  { name: "Giám đốc",      h: 4680, t: "≈ 3 năm",     card: "#E0606A", chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
-  { name: "Chủ tịch",      h: 7800, t: "≈ 5 năm",     card: "#E8B04A", chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
+  { name: "Thực tập sinh", h: 0,    pay: 10, t: "",           card: "#B5BAC8", chair: ["#22262F", "#3A3E50"], plate: "" },
+  { name: "Nhân viên",     h: 88,   pay: 12, t: "≈ 3 tuần",   card: "#9ED4E8", chair: ["#22262F", "#3A3E50"], plate: "#B5BAC8" },
+  { name: "Chuyên viên",   h: 520,  pay: 15, t: "≈ 4 tháng",  card: "#6FA8DC", chair: ["#2E5E8C", "#4F86B8"], plate: "#B5BAC8" },
+  { name: "Trưởng nhóm",   h: 1300, pay: 20, t: "≈ 10 tháng", card: "#8FD16A", chair: ["#2C6A5E", "#4EC9A8"], plate: "#C98B52" },
+  { name: "Trưởng phòng",  h: 2600, pay: 28, t: "≈ 20 tháng", card: "#D9A06A", chair: ["#6B3E26", "#9C6440"], plate: "#C98B52" },
+  { name: "Giám đốc",      h: 4680, pay: 40, t: "≈ 3 năm",    card: "#E0606A", chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
+  { name: "Chủ tịch",      h: 7800, pay: 60, t: "≈ 5 năm",    card: "#E8B04A", chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
 ];
+// lương theo cấp để hiện: "150.000đ/giờ" · thưởng ngày lương cũng nhân theo cấp
+const payText = (lvl) => fmtMoney(RANKS[lvl].pay) + "/giờ";
+const paydayBonusOf = (lvl) => Math.round(PAYDAY_BONUS * RANKS[lvl].pay / 10);
 // mã nhân viên cố định theo tên: "NV-0214"
 function empCodeOf(name) {
   let h = 7;
