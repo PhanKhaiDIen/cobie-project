@@ -58,6 +58,8 @@ src/art/scenes-strip.js       8 CẢNH + 21 SỰ KIỆN + NPC + thời gian th�
                               đọc cả file, dùng tools/ctx.js)
 src/art/scenes-fest.js        TRANG TRÍ NGÀY LỄ treo theo cửa sổ dài (holidayDecor, festBack/festFront/festFloor) —
                               nạp SAU scenes-strip.js ở bar/dashboard/recap/shop + peek.js
+src/art/scenes-home.js        TÀI SẢN: cảnh về nhà (xe chạy về + mặt tiền 6 hạng nhà) + nội thất phòng ngủ — nạp
+                              sau scenes-fest.js (dùng fArt / fFlower)
 src/art/scenes-iso.js         KHÔNG dùng nữa (cảnh isometric cũ, giữ tham khảo)
 src/art/palette.js            px()/dither() + swatch/tên creator (SKINS/HAIR_COLORS/SHIRTS,
                               HAIR9_NAMES/WEAR_NAMES v9) — PHẢI cùng thứ tự *_TONES (charsheet.js)
@@ -320,11 +322,22 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 ## Thăng chức + xu lương + góc bàn (11/2026)
 
 - **Kinh nghiệm** = `careerMinutes` (tổng phút làm + họp, background cộng đúng phần bộ đếm vừa tăng).
-  Người dùng cũ: lần đầu tự khởi tạo từ `history` 14 ngày. 7 cấp `RANKS` theo GIỜ = nhịp công sở thật
-  tua nhanh ×3 (~6 giờ ghi nhận/ngày ≈ 130 giờ/tháng): Thực tập 0 · Nhân viên 88 (3 tuần) · Chuyên viên 520 (4 tháng) ·
-  Trưởng nhóm 1300 (10 tháng) · Trưởng phòng 2600 (20 tháng) · Giám đốc 4680 (3 năm) · Chủ tịch 7800 (5 năm).
+  Người dùng cũ: lần đầu tự khởi tạo từ `history` 14 ngày. 7 cấp `RANKS` theo GIỜ, NHỊP 2 THÁNG (12/11/2026 — người
+  chơi thường chỉ gắn bó ~2 tháng; ~6 giờ ghi nhận/ngày làm): Thực tập 0 · Nhân viên 18 (3 ngày) · Chuyên viên 42 ·
+  Trưởng nhóm 72 · Trưởng phòng 120 (1 tháng) · Giám đốc 180 · Chủ tịch 270 (~2 tháng).
   Đồ khoá theo cấp chỉ tới Chuyên viên (cúp/corgi cấp 1, mèo béo cấp 2) để người mới vẫn có mục tiêu gần.
-- **Xu**: số dư = `floor(coinPoints/6) + coinsBonus - coinsSpent` (1 giờ làm ≈ 10 xu, tăng ca ×2, ngày lương +150).
+- **Lương theo cấp** (`RANKS[].pay` xu/giờ 10 → 60, `RANK_PAY` trong background.js PHẢI khớp h + pay): phút làm × hệ số
+  của cấp đang giữ (không truy thu), thưởng ngày lương `paydayBonusOf(cấp)`. Hiển thị bằng ĐỒNG: `fmtMoney(xu, rútGọn)`,
+  1 xu = `XU_VND` 100.000đ (lương game: thực tập 1 triệu/giờ → 2 tháng ≈ 700 triệu). Key storage vẫn là xu.
+- **Xu**: số dư = `floor(coinPoints/6) + coinsBonus + yepCoins - coinsSpent` (tăng ca ×2).
+- **Tài sản** (12/11/2026, `HOUSES` 6 hạng · `VEHICLES` 9 loại · `FURNITURE` 12 món trong career.js; shop ghi `ownedAssets`,
+  `house`, `vehicle`): cửa hàng có 2 tab Tài sản / Góc bàn, ô xem trước rộng vẽ đúng cảnh thật. `homeForScene(cfg)` →
+  `CAREER.home`. `src/art/scenes-home.js`: `sceneHomeLife` (cảnh "home" — vòng 40 giây: 16 giây chạy xe về trên phố,
+  nền trôi theo `RIDE_SPEED`, rồi đứng trước nhà, xe đậu cạnh) · `drawHouse` 6 mặt tiền · `drawBike` (người vẽ TRƯỚC,
+  yên ngang đùi dáng ngồi fy-28, `BIKE_RIDER`) · `drawCar` (người vẽ bằng `drawCharTop` — canvas phụ cắt ngang mép cửa,
+  scaledCtx không có clip) · `bedroomDecor` (phòng ngủ đổi tường theo hạng nhà + bày nội thất, tối đa `room` món; mèo
+  trên giường chỉ khi mua "Mèo cưng"). Soát: `HOUSE=bietthu VEH=super FURN=tv,sofa,pet node tools/peek.js home --t 20000`
+  (t < 16000 = đang chạy xe) · `… off --hour 2`.
   Mỗi key chỉ MỘT nơi ghi: background (`careerMinutes coinPoints coinsBonus paydayBonusFor`), shop
   (`coinsSpent ownedDecor deskDecor`), bar (`careerLevelSeen`) — key của shop/bar KHÔNG có trong DEFAULTS
   nên detect() không ghi đè.
@@ -544,6 +557,17 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Quota Codex đã dùng hôm 12/11: ~120 ảnh ≈ 60% một lần đầy (~200 ảnh). Kiểm `codex` → `/status` trước khi chạy tiếp.
 - Mọi thứ trên mới soát bằng ảnh peek + trang thử giả `chrome.*`, CHƯA soát trong Chrome thật.
 - Sau merge: `git switch main && git pull`, xoá các nhánh đã merge (hỏi người dùng trước khi xoá trên GitHub).
+
+**LỘ TRÌNH "NHỊP 2 THÁNG" (chốt với người dùng 12/11/2026)** — người chơi thường chỉ gắn bó ~2 tháng → tiến trình phải
+chạm đích trong 2 tháng; nội dung theo lịch (ngày lễ) là thứ KÉO HỌ QUAY LẠI (extension vẫn chạy dù họ thôi để ý):
+1. ✅ (nhánh `feat/tai-san`) Rút ngắn thăng chức (Chủ tịch ~9 tuần) + lương game (1 xu = 100.000đ, lên cấp tăng lương) +
+   TÀI SẢN: nhà (6 hạng), xe (9 loại), nội thất; cảnh về nhà / ngủ đổi theo tài sản.
+2. Ưu tiên bốc sự kiện CHƯA THẤY + bảo hiểm sự kiện hiếm; chấm đỏ trên icon khi văn phòng có lễ / YEP.
+3. NHẢY VIỆC sau Chủ tịch: về thực tập ở công ty mới, lương khởi điểm ×1.5 mỗi lần, GIỮ nhà / xe / sổ; mỗi công ty một văn
+   phòng khác (startup, ngân hàng, công ty game, cơ quan nhà nước).
+4. Đồ THEO MÙA chỉ bán trong dịp lễ (mai Tết, thông Noel, đèn Trung thu…) + "Rạp chiếu" trong sổ sưu tầm (xem lại sự kiện
+   đã gặp; vé xem trước dấu bạc, gặp thật dấu vàng).
+5. Sau đó: trả góp nhà / xe (trừ vào ngày lương, ngân hàng gọi khi trễ), kẹt xe giờ cao điểm, tiệc tân gia.
 
 **VIỆC TIẾP THEO (theo thứ tự ưu tiên đã bàn):**
 1. **Đưa lên Chrome Web Store** (đề xuất: chưa có thì không ai dùng được) — rà quyền manifest, chính sách quyền riêng tư,
