@@ -124,7 +124,23 @@ const FURNITURE = [
   { id: "piano",   name: "Đàn piano",         price: 350 },
   { id: "massage", name: "Ghế massage",       price: 500 },
 ];
-const ASSET_GROUPS = { house: ["Nhà ở", HOUSES], vehicle: ["Xe", VEHICLES], furniture: ["Nội thất", FURNITURE] };
+// ĐỒ THEO MÙA (lộ trình bước 4): chỉ BÁN khi đang treo trang trí dịp đó (holidayDecor() trong scenes-fest.js), mua rồi
+// giữ mãi và bày trong phòng như nội thất (tính vào số chỗ bày). Người đã "đi hết" vẫn có lý do mở cửa hàng mỗi dịp lễ.
+// Hình dùng lại món dưới sàn của trang trí lễ (scenes-home.js FURN_DRAW → scenes-fest.js).
+const SEASONAL = [
+  { id: "s_quat",    name: "Cây quất Tết",         price: 30, season: ["tet"] },
+  { id: "s_teddy",   name: "Gấu bông ôm tim",      price: 25, season: ["valentine"] },
+  { id: "s_flowers", name: "Kệ hoa chúc mừng",     price: 25, season: ["women83", "women2010", "teacher"] },
+  { id: "s_flag",    name: "Cột cờ đỏ sao vàng",   price: 20, season: ["reunif", "national"] },
+  { id: "s_lantern", name: "Giá đèn Trung thu",    price: 20, season: ["midautumn"] },
+  { id: "s_cauldron", name: "Vạc phù thuỷ",        price: 25, season: ["halloween"] },
+  { id: "s_xmas",    name: "Cây thông Noel",       price: 40, season: ["xmas"] },
+];
+const SEASON_NAME = { tet: "Tết", valentine: "Valentine", women83: "8/3", women2010: "20/10", teacher: "20/11",
+  reunif: "30/4", national: "2/9", midautumn: "Trung thu", halloween: "Halloween", xmas: "Noel" };
+const ASSET_GROUPS = { house: ["Nhà ở", HOUSES], vehicle: ["Xe", VEHICLES], furniture: ["Nội thất", FURNITURE],
+                       seasonal: ["Đồ theo mùa — chỉ bán trong dịp lễ", SEASONAL] };
+const ROOM_ITEMS = [...FURNITURE, ...SEASONAL];                     // mọi món bày trong phòng ngủ
 function ownedAssetsOf(cfg) {
   const own = new Set(cfg.ownedAssets || []);
   [...HOUSES, ...VEHICLES].forEach((it) => { if (!it.price) own.add(it.id); });
@@ -135,7 +151,7 @@ function homeForScene(cfg) {
   const own = ownedAssetsOf(cfg);
   const house = HOUSES.find((h) => h.id === cfg.house && own.has(h.id)) || HOUSES[0];
   const vehicle = VEHICLES.find((v) => v.id === cfg.vehicle && own.has(v.id)) || VEHICLES[0];
-  const furniture = (cfg.ownedAssets || []).filter((id) => FURNITURE.some((it) => it.id === id)).slice(0, house.room);
+  const furniture = (cfg.ownedAssets || []).filter((id) => ROOM_ITEMS.some((it) => it.id === id)).slice(0, house.room);
   return { house: house.id, houseLv: HOUSES.indexOf(house), vehicle: vehicle.id, furniture };
 }
 

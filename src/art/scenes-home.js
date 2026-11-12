@@ -290,6 +290,14 @@ function bedroomDecor(ctx, W, H, fy, f, bx) {
   return pet;
 }
 const FURN_DRAW = {
+  // đồ theo mùa (career.js SEASONAL): dùng lại món dưới sàn của trang trí lễ (scenes-fest.js), t = f × 280
+  s_quat: (ctx, x, fy, f) => kumquat(ctx, x, fy, f),
+  s_teddy: (ctx, x, fy, f) => teddy(ctx, x, fy, f, f * 280),
+  s_flowers: (ctx, x, fy, f) => flowerStand(ctx, x - 4, fy, f, "women83"),
+  s_flag: (ctx, x, fy, f) => flagPole(ctx, x - 4, fy, f),
+  s_lantern: (ctx, x, fy, f) => lanternRack(ctx, x, fy, f, f * 280, true),
+  s_cauldron: (ctx, x, fy, f) => cauldron(ctx, x, fy, f, f * 280),
+  s_xmas: (ctx, x, fy, f) => xmasTree(ctx, x - 6, fy, f, f * 280, true),
   poster: (ctx, x, fy) => { px(ctx, x, fy - 44, 14, 18, "#1E1826"); px(ctx, x + 1, fy - 43, 12, 16, "#E07A1F"); px(ctx, x + 3, fy - 38, 8, 8, "#F2C14E"); },
   plant: (ctx, x, fy) => { px(ctx, x + 3, fy - 8, 8, 8, "#C98B52"); [[0, -16], [5, -20], [9, -15], [3, -12], [8, -11]].forEach(([dx, dy]) => px(ctx, x + dx, fy + dy, 5, 5, "#3E8E5E")); },
   nlamp: (ctx, x, fy, f) => { px(ctx, x + 4, fy - 14, 2, 14, "#8A8FA0"); px(ctx, x, fy - 20, 10, 6, "#F2C14E"); dither(ctx, x - 4, fy - 16, 18, 14, "#F5E3C0", 2); },
