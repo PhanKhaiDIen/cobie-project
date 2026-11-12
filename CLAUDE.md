@@ -388,6 +388,21 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 3. **Sổ sưu tầm có độ hiếm** (thường / hiếm / huyền thoại) + biến thể shiny (Người Nhện đen, UFO hút sếp, mèo đen).
 4. **Quay clip 10 giây** dải cảnh (MediaRecorder) xuất video dọc kèm khung thẻ để đăng TikTok.
 5. Để sau: phim dài tập công sở, bảng xếp hạng bạn bè, "Công sở Wrapped" cuối năm.
+6. Giữ hướng EXTENSION (đã cân nhắc desktop app Tauri 12/11/2026 — để sau). Khi chạm code thì gom dần lệnh `chrome.*`
+   về một chỗ để sau này port được.
+
+**KHO Ý TƯỞNG (12/11/2026, làm dần — ưu tiên ★):**
+- ★ **Thanh "Sếp nghi ngờ"**: lướt mạng tăng, làm tập trung giảm; đầy → sếp gọi lên phòng (cảnh riêng). Không phạt thật.
+- ★ **Comic 4 khung cuối ngày**: tự ghép 4 khoảnh khắc trong ngày (renderStrip) → ảnh để đăng story.
+- ★ **Tiệc cuối năm (YEP)**: sân khấu, bốc thăm — trúng chảo chống dính (thường) / xe máy (siêu hiếm). Hợp mùa 12-1.
+- Sự kiện công sở VN: team building (thứ 6 cuối tháng, áo đồng phục, sếp cầm loa) · đi muộn gặp sếp ở thang máy ·
+  group chat công ty 23h ("Mọi người ơi…") · cúng thần tài mùng 1/15 âm · đặt cơm trưa chung 11h45 ·
+  lương về trễ (F5 app ngân hàng) · mất mạng cả công ty (đứng dậy đi pha cà phê).
+- Gameplay: drama NPC nhiều tập (mỗi ngày một mẩu, đủ tuần mở kết) · kèo cược xu với đồng nghiệp ("hôm nay sếp la ai") ·
+  nghỉ phép tốn xu (đi biển/Đà Lạt gửi ảnh về, NPC lén lấy đồ bàn mình) · thực tập sinh ngồi cạnh từ cấp Trưởng nhóm.
+- Bùng nổ hiếm (để chụp khoe): sếp bị UFO hút 1/500 + thông báo · Godzilla ngoài kính · "nghỉ việc" giả sau 5 ngày
+  OT liên tục (ôm thùng ra, quay lại vì quên sạc) · tỷ phú phát lì xì · văn phòng ma Halloween.
+- Nội dung đăng: "đồng nghiệp ảo nhận xét về bạn" (câu hài từ số liệu tuần) · chọn phe hằng tháng (trà sữa vs cà phê).
 
 **CÒN LẠI (không gấp):**
 - Chữ vẽ trong canvas cảnh (bong bóng, băng rôn, tên bạn bè) còn monospace — đổi sang Tiny5 phải nới khung bong bóng.
