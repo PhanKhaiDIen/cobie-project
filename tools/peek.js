@@ -173,7 +173,7 @@ const W = +opt("w", 640), H = +opt("h", 128), Z = +opt("zoom", 1), T = +opt("t",
 const K = opt("k", null), HOUR = opt("hour", null), OUT = path.join(ROOT, opt("out", "preview/peek.png")), quiet = flag("quiet");
 if (!argv.length) { console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 12).join("\n")); process.exit(0); }
 
-const AV = { gender: 0, skin: 1, hairColor: 1, shirt: 1, hair: 3, wear: 1 };
+const AV = process.env.AV ? JSON.parse(process.env.AV) : { gender: 0, skin: 1, hairColor: 1, shirt: 1, hair: 3, wear: 1 };   // AV={"gender":1,…} đổi nhân vật mình
 // biến môi trường để thử phản ứng: CONT (phút liên tục) TABS MEET (phút họp) WEND (giờ tan) DATE=2026-12-24 CAPY=1 FRIEND=Tên
 // góc bàn / thăng chức: LEVEL=0-6  DECOR=trái,phải,gầm (vd DECOR=duck,cat,corgi)  PROMO=1 (băng rôn lên chức)
 const E = process.env;
