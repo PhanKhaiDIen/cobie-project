@@ -230,14 +230,19 @@ function holidayActor(ctx, hol, W, fy, cy, t, f, doorX, SLOTS) {
   const lerp = (a, b, p) => (a + (b - a) * Math.max(0, Math.min(1, p))) | 0;
   const ph = (t % 24000) / 24000;
   // 20/11: sếp đứng ở cửa nhận hoa, IT ôm hoa đi tới
-  if (hol === "teacher") drawChar(ctx, BOSS, BODY_STAND, "happy", doorX - 4, cy, 2.0, true);
+  if (hol === "teacher") drawChar(ctx, BOSS, ph >= 0.3 && ph < 0.6 ? ((t / 400) % 2 < 1 ? BODY_CLAP1 : BODY_CLAP2) : BODY_STAND,
+    "happy", doorX - 4, cy, 2.0, true);                            // sếp đứng cửa, vỗ tay nhận hoa
   const target = slot < 0 ? doorX - 30 : ((W * SLOTS[slot]) | 0) - 34;
   let x, flip, pose = walkSide(t), standing = false, sp = 0;
   if (leave) {                                                      // xách vali từ bàn ra cửa
     if (ph >= 0.8) return;
     x = lerp(target, doorX - 4, ph / 0.8); flip = false;
   } else if (ph < 0.3) { x = lerp(doorX - 4, target, ph / 0.3); flip = true; }
-  else if (ph < 0.6) { x = target; flip = true; pose = BODY_STAND; standing = true; sp = (ph - 0.3) / 0.3; }
+  else if (ph < 0.6) {                                              // đứng ở bàn: trao tận tay (IT thì ôm đồ trước ngực)
+    // đứng bên trái chỗ ngồi (hay bên trái sếp ở cửa ngày 20/11) → quay PHẢI về phía người nhận
+    x = target; flip = false; standing = true; sp = (ph - 0.3) / 0.3;
+    pose = whoName === "ITGUY" ? (sp < 0.5 ? BODY_CARRY1 : BODY_CARRY2) : (sp < 0.35 ? BODY_GIVE1 : BODY_GIVE2);
+  }
   else if (ph < 0.9) { x = lerp(target, doorX - 4, (ph - 0.6) / 0.3); flip = false; }
   else return;
   if (prop === "sack") {                                            // bao quà ông già Noel đeo sau lưng
@@ -254,7 +259,9 @@ function holidayActor(ctx, hol, W, fy, cy, t, f, doorX, SLOTS) {
     px(ctx, x + 11, cy + 5, 3, 3, "#1E1826"); px(ctx, x + 18, cy + 5, 3, 3, "#1E1826");
     px(ctx, x + 12, cy + 10, 8, 2, f % 2 ? "#F2C14E" : "#1E1826");
   }
-  const hx = flip ? x + 2 : x + 22, hy = cy + 22;                   // tay cầm đạo cụ
+  // tay cầm đạo cụ: lúc TRAO (có ảnh động tác) tay vươn xa hơn, cao ngang ngực
+  const giving = standing && whoName !== "ITGUY" && npcHasAct(who.model, "give");
+  const hx = giving ? (flip ? x - 6 : x + 30) : flip ? x + 2 : x + 22, hy = giving ? cy + 18 : cy + 22;
   if (prop === "lixi") { px(ctx, hx, hy, 5, 7, "#D62B2B"); px(ctx, hx + 1, hy + 2, 3, 2, "#F2C14E"); }
   else if (prop === "candy") { px(ctx, hx, hy + 2, 7, 6, "#E07A1F"); px(ctx, hx + 1, hy + 1, 5, 1, "#1E1826"); px(ctx, hx + 2, hy, 3, 1, "#E0588A"); }
   else if (prop === "flower") spBouquet(ctx, hx - 1, hy - 6);
@@ -459,8 +466,8 @@ function skyReal(ctx, W, y0, y1, f) {
 const BOSS = { model: "boss", gender: 0, skin: 1, hair: 9, wear: 7, hairColor: 0, shirt: 7, top: 6, bottom: 0, jacket: 1, jacketColor: 0, acc: 18 };    // sếp quiff + gile sơ mi (v9)
 const COURIER = { gender: 1, skin: 1, hair: 4, wear: 7, hairColor: 2, shirt: 7, top: 2, bottom: 2, jacket: -1, jacketColor: 0, acc: 9 }; // chị văn thư búi cao + cardigan (v9)
 const CLEANER = { model: "cleaner", gender: 1, skin: 2, hair: 5, wear: 3, hairColor: 7, shirt: 0, top: 0, bottom: 3, jacket: -1, jacketColor: 0, acc: 12 }; // cô lao công pixie + hoodie (v9)
-const SHIPPER = { gender: 0, skin: 1, hair: 1, wear: 3, hairColor: 4, shirt: 3, top: 8, bottom: 5, jacket: -1, jacketColor: 0, acc: 20 }; // shipper đầu đinh + hoodie vàng (v9)
-const ITGUY   = { gender: 0, skin: 0, hair: 3, wear: 2, hairColor: 1, shirt: 1, top: 1, bottom: 1, jacket: -1, jacketColor: 0, acc: 0 };  // anh IT xoăn ngắn + polo (v9)
+const SHIPPER = { model: "shipper", gender: 0, skin: 1, hair: 1, wear: 3, hairColor: 4, shirt: 3, top: 8, bottom: 5, jacket: -1, jacketColor: 0, acc: 20 }; // shipper đầu đinh + hoodie vàng (v9)
+const ITGUY   = { model: "it", gender: 0, skin: 0, hair: 3, wear: 2, hairColor: 1, shirt: 1, top: 1, bottom: 1, jacket: -1, jacketColor: 0, acc: 0 };  // anh IT xoăn ngắn + polo (v9)
 
 /* 21 sự kiện:
    NGOÀI KÍNH: 0 Người Nhện · 1 máy bay · 2 lau kính · 8 bồ câu đậu bệ · 9 drone giao hàng
@@ -1234,9 +1241,13 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
   const drawWalkerNow = () => {
     if (!walker || Math.abs(walker.x - doorX) <= 8) return;
     let wPose, wMood = "focus";
-    if (walker.fix) wPose = Math.floor(t / 200) % 2 ? BODY_TYPE1 : BODY_TYPE2;        // tay sửa liên tục
+    const wm = walker.who.model;
+    if (walker.fix) wPose = npcHasAct(wm, "fix") ? (Math.floor(t / 300) % 2 ? BODY_FIX1 : BODY_FIX2)   // ngồi xổm vặn vít
+                                                 : Math.floor(t / 200) % 2 ? BODY_TYPE1 : BODY_TYPE2;
+    else if (walker.cheer && wm) wPose = BODY_STAND;                // model riêng không có dáng nhảy → nhún tại chỗ
     else if (walker.cheer) { wPose = Math.floor(t / 250) % 2 ? BODY_DANCE1 : BODY_DANCE2; wMood = "happy"; }
     else if (walker.stand && walker.cart) wPose = Math.floor(t / 320) % 2 ? BODY_ACT1 : BODY_ACT2;  // lao công dừng lại LAU
+    else if (walker.stand && walker.box && npcHasAct(wm, "carry")) wPose = Math.floor(t / 400) % 2 ? BODY_CARRY1 : BODY_CARRY2;
     else if (walker.stand) wPose = BODY_STAND;
     else wPose = walkSide(t);                                       // đi NGANG, chu kỳ 4 khung
     // hướng đi suy từ vị trí frame trước (khung nghiêng nhìn PHẢI → đi trái thì lật);
@@ -1245,7 +1256,9 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     if (lastX != null && walker.x !== lastX) WALK_LEFT.set(walker.who, walker.x < lastX);
     WALK_LAST_X.set(walker.who, walker.x);
     const goLeft = WALK_LEFT.has(walker.who) ? WALK_LEFT.get(walker.who) : true;
-    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy, 2.0, WALK_SIDE.includes(wPose) || wPose === BODY_ACT1 || wPose === BODY_ACT2 ? goLeft : false);
+    const turn = WALK_SIDE.includes(wPose) || [BODY_ACT1, BODY_ACT2, BODY_FIX1, BODY_FIX2, BODY_CARRY1, BODY_CARRY2].includes(wPose);
+    const hop = walker.cheer && wm ? (Math.floor(t / 180) % 2) * 3 : 0;   // nhún nhảy ăn mừng
+    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy - hop, 2.0, turn ? goLeft : false);
     if (walker.papers) {                                            // chồng tài liệu
       px(ctx, walker.x + 9, cy + 26, 13, 7, "#E8EDF2");
       px(ctx, walker.x + 9, cy + 26, 13, 1, "#C9C4D4");
@@ -1279,7 +1292,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
   if (vnEv) globalThis.VN_EVENT = vnEv;
   if (vnEv === "lunch") {                                           // shipper ôm chồng cơm hộp đứng ở cửa
     const shx = doorX - 4;                                          // đứng ngay khung cửa
-    drawChar(ctx, SHIPPER, BODY_STAND, "happy", shx, cy, 2.0, true);
+    drawChar(ctx, SHIPPER, Math.floor(t / 500) % 2 ? BODY_CARRY1 : BODY_CARRY2, "happy", shx, cy, 2.0, true);   // ôm cơm, gọi to
     for (let i = 0; i < 3; i++) {                                   // 3 hộp ôm ngang ngực (không che mặt)
       px(ctx, shx + 2, cy + 30 - i * 4, 14, 4, i % 2 ? "#F5EFDD" : "#E8E3D6");
       px(ctx, shx + 2, cy + 30 - i * 4, 14, 1, "#C9C4D4");
@@ -1300,7 +1313,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     }
     px(ctx, ax + 3, fy - 9, 20, 2, "#C9972F");                      // mâm ngũ quả
     [["#4E9B6F", 4], ["#F0902B", 9], ["#E0588A", 14], ["#F2C14E", 18]].forEach(([c, dx]) => px(ctx, ax + dx, fy - 12, 4, 3, c));
-    drawChar(ctx, BOSS, BODY_STAND, "happy", doorX - 6, cy + ((f % 8) < 4 ? 1 : 0), 2.0, true);   // đứng ở cửa quay vào vái (nhún)
+    if (npcHasAct("boss", "bow")) drawChar(ctx, BOSS, (f % 10) < 5 ? BODY_BOW1 : BODY_BOW2, "happy", doorX - 6, cy, 2.0, true);   // vái 2 nhịp
+    else drawChar(ctx, BOSS, BODY_STAND, "happy", doorX - 6, cy + ((f % 8) < 4 ? 1 : 0), 2.0, true);    // chưa có ảnh: nhún
   } else if (vnEv === "teambuild") {                                // sếp cầm loa dặn lịch đi team building
     const lx = doorX - 4;                                           // đứng ở khung cửa
     drawChar(ctx, BOSS, f % 6 < 3 ? BODY_SCOLD1 : BODY_STAND, "happy", lx, cy, 2.0, true);
@@ -2364,8 +2378,12 @@ function sceneYEP(ctx, av, f, t, W, H) {
   // SẾP trên sân khấu cầm mic
   const bx = sL + 30, by = sY - 48;
   const talking = ph < 18, drawing = ph >= 18 && ph < 32, reveal = ph >= 32;
-  drawChar(ctx, BOSS, talking && f % 6 < 3 ? BODY_SCOLD1 : BODY_STAND, "happy", bx, by, 2.0, false);
-  px(ctx, bx + 24, by + 18, 2, 6, "#2A2A33"); px(ctx, bx + 23, by + 16, 4, 3, "#4A4A55");      // mic
+  if (talking && npcHasAct("boss", "mic")) drawChar(ctx, BOSS, f % 8 < 4 ? BODY_MIC1 : BODY_MIC2, "happy", bx, by, 2.0, false);
+  else if (reveal && npcHasAct("boss", "clap")) drawChar(ctx, BOSS, f % 2 ? BODY_CLAP1 : BODY_CLAP2, "happy", bx, by, 2.0, false);
+  else {                                                           // chưa có ảnh động tác: đứng / khua tay + mic vẽ tay
+    drawChar(ctx, BOSS, talking && f % 6 < 3 ? BODY_SCOLD1 : BODY_STAND, "happy", bx, by, 2.0, false);
+    px(ctx, bx + 24, by + 18, 2, 6, "#2A2A33"); px(ctx, bx + 23, by + 16, 4, 3, "#4A4A55");
+  }
   // hộp bốc thăm: lắc khi đang bốc
   const shake = drawing ? (f % 2 ? 1 : -1) : 0, hx = sL + 92 + shake, hy = sY - 18;
   spSil(ctx, hx, hy, [[0, 4, 20, 14, "#C8322B"], [-1, 0, 22, 4, "#E0588A"], [8, 6, 4, 8, "#F2C14E"]]);
