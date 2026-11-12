@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-12T05:09:25.142Z",
+  "name": "male-13-clap",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "d8923b2bfca03a3e0b3e4a87cd8e161bda616a37babc21c6506210fe0355eb2c",
+    "bytes": 2337
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "fa8acd92ad25aef2fd8bae7891ef097c5063028162c3be3a36362609647c8825",
+    "bytes": 1770
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/male-13-clap/takes/take-01/generated.png",
+      "sha256": "2a8b45d1fdab0197e3244e0e6aee0da7b4cee161abec90b3ebf5b95008aaf20f",
+      "bytes": 1243647
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../male-o06-00-stand/takes/take-01/generated.png",
+      "sha256": "36bf18e264332e55eb2102858521834f78fe554f40e59f85b0a63652fab8996a",
+      "bytes": 1228741
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 37.875,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "35b7fe7efec898d05acebd020d3e5d509362d08122b1a902c7ea9b268698b213",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "35b7fe7efec898d05acebd020d3e5d509362d08122b1a902c7ea9b268698b213",
+        "bytes": 1238495,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/male-13-clap/takes/take-01/generated.png",
+      "sha256": "2a8b45d1fdab0197e3244e0e6aee0da7b4cee161abec90b3ebf5b95008aaf20f",
+      "bytes": 1243647
+    },
+    "change": "only his clothes change to a bomber jacket in bright medium green with darker green shading worn open over a white t-shirt, blue jeans and white sneakers; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../male-o06-00-stand/takes/take-01/generated.png",
+        "sha256": "36bf18e264332e55eb2102858521834f78fe554f40e59f85b0a63652fab8996a",
+        "bytes": 1228741
+      }
+    ],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 35 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}

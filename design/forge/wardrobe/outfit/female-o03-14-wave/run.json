@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-12T05:19:31.020Z",
+  "name": "female-14-wave",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "e6d97a9b600bff48e81931a544611067268f3d2ff91e36230e40b259f0b53f8e",
+    "bytes": 2500
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "38f438f389297dbfaa9c18c54cc055f2cd40005dfb1888f58ce855fb6e99cb99",
+    "bytes": 2025
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/female-14-wave/takes/take-01/generated.png",
+      "sha256": "21426a3a46de42d86bbf9d026b27415348c79b0a534173b03ff298cd40318188",
+      "bytes": 1251524
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../female-o03-00-stand/takes/take-01/generated.png",
+      "sha256": "f0474864761f3ee32d9086f789d652240f3e55f1d7d50b7b82041cf9e1682302",
+      "bytes": 1244684
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 38.953,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "6286d1177046913d1bf672f679d998eadc5993930ee404c22874c15c8fd17524",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "6286d1177046913d1bf672f679d998eadc5993930ee404c22874c15c8fd17524",
+        "bytes": 1264298,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/female-14-wave/takes/take-01/generated.png",
+      "sha256": "21426a3a46de42d86bbf9d026b27415348c79b0a534173b03ff298cd40318188",
+      "bytes": 1251524
+    },
+    "change": "only her clothes change to a pullover hoodie with hood in bright medium green with darker green shading, dark grey jogger pants and white sneakers; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../female-o03-00-stand/takes/take-01/generated.png",
+        "sha256": "f0474864761f3ee32d9086f789d652240f3e55f1d7d50b7b82041cf9e1682302",
+        "bytes": 1244684
+      }
+    ],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 28 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}

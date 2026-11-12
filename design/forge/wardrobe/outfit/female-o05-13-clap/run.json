@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-12T05:24:20.089Z",
+  "name": "female-13-clap",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "2598644d28f5dc0941c84f9b7722532d12f9cc1a25852b87babfd7ac22bec6e9",
+    "bytes": 2509
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "209aa07266ef8bc4d7e5292d207898f1482cfb65fafa2654f82f9a3fa391c9c2",
+    "bytes": 1945
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/female-13-clap/takes/take-01/generated.png",
+      "sha256": "fef6b1dad0dfa5fd91861cc5a53ccf9f6397bbb40ed8122870993226bf0292b5",
+      "bytes": 1264116
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../female-o05-00-stand/takes/take-01/generated.png",
+      "sha256": "c06298c995f974aa40acb32f090afbffcf722c19b6bec942e76526e592ba28b8",
+      "bytes": 1236229
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 110.36,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "f97e134199581daee0a50a97448204ca5860654fab3fa0d95c809291d2801d49",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "f97e134199581daee0a50a97448204ca5860654fab3fa0d95c809291d2801d49",
+        "bytes": 1247131,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/female-13-clap/takes/take-01/generated.png",
+      "sha256": "fef6b1dad0dfa5fd91861cc5a53ccf9f6397bbb40ed8122870993226bf0292b5",
+      "bytes": 1264116
+    },
+    "change": "only her clothes change to a modest knee-length long-sleeve office dress in bright medium green with darker green shading with a thin belt, black low pumps; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../female-o05-00-stand/takes/take-01/generated.png",
+        "sha256": "c06298c995f974aa40acb32f090afbffcf722c19b6bec942e76526e592ba28b8",
+        "bytes": 1236229
+      }
+    ],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 35 percent from the left edge and its right-most point about 35 percent from the right edge"
+  },
+  "warnings": []
+}
