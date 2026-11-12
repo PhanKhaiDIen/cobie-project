@@ -6,7 +6,7 @@ const cv = $("#card"), g = cv.getContext("2d");
 const U = 6;                       // 1 "pixel thẻ" = 6px thật → thẻ 180×320 pixel
 let cfg = {}, mode = "day";
 
-// Tên 28 mục trong sổ (index = type sự kiện trong scenes-strip.js; 21 = capybara, 22 = YEP, 23-27 = công sở VN)
+// Tên 31 mục trong sổ (index = type sự kiện trong scenes-strip.js; 21 = capybara, 22 = YEP, 23-27 = công sở VN, 28-30 tài sản)
 const EVENT_NAMES = [
   "Người Nhện đu dây", "Máy bay bay ngang", "Người lau kính", "Sếp la ngủ gật", "Đồng nghiệp về sớm",
   "Giờ uống nước", "Đi WC", "Văn thư giao giấy", "Bồ câu đậu bệ kính", "Drone giao hàng",
@@ -15,6 +15,8 @@ const EVENT_NAMES = [
   "Tiệc tất niên",                                     // 22: bar.js ghi khi cảnh YEP công bố giải
   // 23-27: sự kiện công sở VN theo ngày giờ thật (scenes VN_EVENT_BOOK, bar.js trackVnEvent)
   "Cơm trưa chung", "Group chat 23h", "Cúng thần tài", "Team building", "Lương về trễ",
+  // 28-30: tài sản (scenes-home.js / officeHigh) — tiệc tân gia, kẹt xe giờ tan, ngân hàng gọi khi trễ trả góp
+  "Tiệc tân gia", "Kẹt xe giờ tan", "Ngân hàng gọi",
 ];
 const RARE = new Set([13, 12, 21, 16, 22]);   // viền vàng
 
@@ -64,7 +66,7 @@ function box(x, y, w, h, fill, lt, dk) {                 // khối nổi: viền
 }
 function drawCard() {
   const s = statsOf(mode), [title, sub] = titleOf(s);
-  const rk = RANKS[rankIndex(cfg.careerMinutes)];
+  const rk = RANKS[rankIndex(careerMin(cfg))];
   g.imageSmoothingEnabled = false;
   // nền gỗ + vân ván
   R(0, 0, 180, 320, C.wood);
@@ -162,7 +164,7 @@ function drawComic() {
   const name = cfg.name || "Bé Na", now = new Date();
   box(10, 5, 160, 27, C.paper, C.paperLt, C.paperDk);
   T("MỘT NGÀY CỦA " + name.toUpperCase(), 90, 18, name.length > 10 ? 40 : 48, C.ink, "center");
-  T(`${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} · ${RANKS[rankIndex(cfg.careerMinutes)].name}`, 90, 28, 32, C.mid, "center");
+  T(`${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} · ${RANKS[rankIndex(careerMin(cfg))].name}`, 90, 28, 32, C.mid, "center");
   const saved = {};
   PANEL_FLAGS.forEach((k) => (saved[k] = globalThis[k]));
   globalThis.CAREER = careerForScene(cfg);
@@ -171,7 +173,7 @@ function drawComic() {
     box(10, y, 160, 64, "#14121F");
     try {
       globalThis.FORCE_HOUR = pn.hour; globalThis.FORCE_EVENT = pn.ev || null;
-      globalThis.BOSS_CALL = !!pn.call; globalThis.PROMO = pn.gift ? { msg: "ĐỦ KPI! +30 XU", gift: true } : null;
+      globalThis.BOSS_CALL = !!pn.call; globalThis.PROMO = pn.gift ? { msg: "ĐỦ KPI! +" + fmtMoney(30, true).toUpperCase(), gift: true } : null;
       globalThis.SLACK_SITE = pn.site || ""; globalThis.SLACK_DEMO = false; globalThis.SUSPICION = 0;
       globalThis.WORK_STATS = { workMin: pn.deadline ? 400 : 120, continuous: 10, tabs: cfg.maxTabsToday || 8,
                                 meetMin: cfg.meetingMinutesToday || 0, workEnd: Number(cfg.workEnd ?? 18),
@@ -193,17 +195,81 @@ function drawComic() {
   g.textAlign = "left";
 }
 
-/* ---------- sổ sưu tầm ---------- */
+/* ---------- sổ sưu tầm + RẠP CHIẾU (lộ trình nhịp 2 tháng bước 4) ----------
+   Mục đã gặp (DẤU VÀNG) bấm để chiếu lại. Mục chưa gặp mua VÉ XEM TRƯỚC (TICKET xu, hiếm ×3) → DẤU BẠC (previewEvents —
+   key của trang này, cùng coinsSpent với shop: đọc lại storage mới nhất trước khi trừ). Gặp thật mới thành dấu vàng.
+   Chiếu = renderStrip lên #stage với cờ ép như dashboard (FORCE_EVENT / FORCE_YEP / FORCE_VN), trả cờ lại sau mỗi khung. */
+const TICKET = 20;
+const VN_OF = { 23: "lunch", 24: "groupchat", 25: "altar", 26: "teambuild", 27: "latepay", 28: "housewarm", 29: "traffic", 30: "bankcall" };
+const STAGE_FLAGS = [...PANEL_FLAGS, "FORCE_YEP", "FORCE_VN"];
+let playing = null;                          // { i, t0 }
+function stageSetup(i, el) {
+  if (i <= 21) {                             // sự kiện văn phòng (21 = capybara = mèo chu kỳ lẻ)
+    const type = i === 21 ? 20 : i, dur = EVT_DUR[type];
+    globalThis.FORCE_EVENT = { type, k: Math.min(1, (el % (dur + 1500)) / dur), capy: i === 21 };
+    globalThis.FORCE_HOUR = i === 12 ? 21 : 10;
+    return [i === 12 ? "overtime" : "working", 4000 + el];
+  }
+  if (i === 22) { globalThis.FORCE_YEP = true; globalThis.FORCE_HOUR = 18; return ["working", el % 60000]; }
+  const vn = VN_OF[i];
+  globalThis.FORCE_VN = vn;
+  globalThis.FORCE_HOUR = vn === "groupchat" ? 23.2 : vn === "latepay" ? null : 10;
+  if (vn === "housewarm" || vn === "traffic") { globalThis.FORCE_HOUR = 19; return ["home", 4000 + el]; }
+  return [vn === "groupchat" ? "off" : vn === "latepay" ? "salary" : "working", 4000 + el];
+}
+function stageLoop(now) {
+  if (!playing) return;
+  requestAnimationFrame(stageLoop);
+  const sc = $("#stage"), saved = {};
+  STAGE_FLAGS.forEach((k) => (saved[k] = globalThis[k]));
+  try {
+    STAGE_FLAGS.forEach((k) => (globalThis[k] = null));
+    globalThis.CAREER = careerForScene(cfg);
+    const [state, t] = stageSetup(playing.i, now - playing.t0);
+    renderStrip(sc.getContext("2d"), cfg.avatar || {}, state, t, sc.width, sc.height);
+  } catch (e) { fail(e); playing = null; }
+  finally { STAGE_FLAGS.forEach((k) => (globalThis[k] = saved[k])); }
+}
+function play(i, silver) {
+  playing = { i, t0: performance.now() };
+  $("#theater").hidden = false;
+  $("#stageTitle").textContent = (silver ? "Xem trước: " : "Chiếu lại: ") + EVENT_NAMES[i];
+  $("#theater").scrollIntoView({ block: "nearest" });
+  requestAnimationFrame(stageLoop);
+}
+$("#stageClose").onclick = () => { playing = null; $("#theater").hidden = true; };
+async function buyTicket(i) {
+  const cur = await chrome.storage.local.get(null);               // số dư MỚI NHẤT
+  const price = TICKET * (RARE.has(i) ? 3 : 1);
+  if (coinBalance(cur) < price) { $("#bookHead").textContent = `Chưa đủ tiền mua vé: cần ${fmtMoney(price)}.`; return; }
+  const upd = { coinsSpent: (cur.coinsSpent || 0) + price, previewEvents: { ...(cur.previewEvents || {}), [i]: true } };
+  await chrome.storage.local.set(upd);
+  Object.assign(cfg, upd);
+  drawBook();
+  play(i, true);
+}
 function drawBook() {
-  const seen = cfg.seenEvents || {};
-  const got = EVENT_NAMES.filter((_, i) => seen[i]).length;
-  $("#bookHead").textContent = `Đã gặp ${got}/${EVENT_NAMES.length} sự kiện`;
+  const seen = cfg.seenEvents || {}, pre = cfg.previewEvents || {};
+  const got = EVENT_NAMES.filter((_, i) => seen[i]).length, silver = EVENT_NAMES.filter((_, i) => !seen[i] && pre[i]).length;
+  $("#bookHead").textContent = `Đã gặp ${got}/${EVENT_NAMES.length} sự kiện` + (silver ? ` · ${silver} dấu bạc` : "") +
+    " — bấm mục để chiếu lại";
   $("#book").innerHTML = "";
   EVENT_NAMES.forEach((nm, i) => {
     const d = document.createElement("div");
-    const n = seen[i] || 0;
-    d.className = "px-paper " + (n ? "got " : "") + (RARE.has(i) ? "rare" : "");
-    d.innerHTML = `<b>${n ? nm : "???"}</b><span>${n ? "gặp " + n + " lần" : RARE.has(i) ? "hiếm — chưa gặp" : "chưa gặp"}</span>`;
+    const n = seen[i] || 0, sv = !n && pre[i];
+    d.className = "px-paper " + (n ? "got " : sv ? "silver " : "") + (RARE.has(i) ? "rare" : "");
+    d.innerHTML = `<b></b><span></span>`;
+    d.querySelector("b").textContent = n || sv ? nm : "???";
+    d.querySelector("span").textContent = n ? "gặp " + n + " lần" : sv ? "dấu bạc — gặp thật để lấy dấu vàng"
+      : RARE.has(i) ? "hiếm — chưa gặp" : "chưa gặp";
+    if (n || sv) d.onclick = () => play(i, sv);
+    else {
+      const b = document.createElement("button");
+      b.className = "key plain";
+      b.innerHTML = pxIcon("coin") + "Vé xem trước " + fmtMoney(TICKET * (RARE.has(i) ? 3 : 1));
+      b.onclick = () => buyTicket(i);
+      d.appendChild(b);
+    }
     $("#book").appendChild(d);
   });
 }
@@ -214,6 +280,7 @@ window.addEventListener("error", (ev) => fail(ev.error || ev.message));
 window.addEventListener("unhandledrejection", (ev) => fail(ev.reason));
 
 function show(tab) {
+  if (tab !== "book") { playing = null; $("#theater").hidden = true; }   // rời sổ → tắt rạp chiếu
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   $("#cardPane").hidden = tab === "book";
   $("#bookPane").hidden = tab !== "book";

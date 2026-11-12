@@ -24,6 +24,14 @@
   #book div:not(.got) b { color: var(--ink-mid); }
   #book span { color: var(--ink-mid); }
   #bookHead { color: var(--gold-lt); margin: 0 var(--u) calc(var(--u) * 3); }
+  /* RẠP CHIẾU: dấu vàng = gặp thật, dấu bạc = xem trước bằng vé; bấm mục để chiếu lại */
+  #book div.silver { filter: none; box-shadow: var(--bevel-paper), 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 2) #B5BAC8; }
+  #book div.got, #book div.silver { cursor: pointer; }
+  #book .key { align-self: flex-start; padding: calc(var(--u) * 0.6) calc(var(--u) * 2); }
+  #theater { margin: 0 var(--u) calc(var(--u) * 4); padding: calc(var(--u) * 2); background: #14121F; box-shadow: var(--out); }
+  #stage { width: 100%; image-rendering: pixelated; display: block; }
+  #theater .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: calc(var(--u) * 2); }
+  #stageTitle { color: var(--gold-lt); }
 </style>
 </head>
 <body>
@@ -45,6 +53,10 @@
   </section>
 
   <section id="bookPane" hidden>
+    <div id="theater" hidden>
+      <canvas id="stage" width="640" height="128"></canvas>
+      <div class="row"><span id="stageTitle"></span><button id="stageClose" class="key plain">Đóng</button></div>
+    </div>
     <div id="bookHead"></div>
     <div id="book"></div>
   </section>
@@ -54,6 +66,8 @@
 <script src="../art/sprites.js"></script>
 <script src="../art/scenes-strip.js"></script>
 <script src="../art/scenes-fest.js"></script>
+<script src="../art/scenes-home.js"></script>
+<script src="../art/scenes-company.js"></script>
 <script src="../shared/state.js"></script>
 <script src="../shared/career.js"></script>
 <script src="recap.js"></script>

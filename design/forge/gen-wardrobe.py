@@ -5,7 +5,9 @@ Tóc:  wardrobe/hair/<giới>-hNN-front  (edit tư thế đứng)  +  -side (edi
 Áo chính của mọi bộ đồ mới vẽ XANH LÁ để encode tự nhận vùng nhuộm màu áo.
 Bỏ qua thư mục đã có (chạy lại được khi đứt giữa chừng).
 
-python design/forge/gen-wardrobe.py hair|outfit <male|female> [id ...] [--poses 00-stand,08-sit1]
+Tóc ngủ gục: wardrobe/hair/<giới>-hNN-sleep (edit poses/<giới>-16-sleep, tham chiếu bản front) — `hair … --sleep`
+
+python design/forge/gen-wardrobe.py hair|outfit <male|female> [id ...] [--poses 00-stand,08-sit1] [--sleep]
 """
 import subprocess
 import sys
@@ -16,7 +18,7 @@ PY = sys.executable
 MS = Path.home() / ".claude/skills/generate2dsprite/scripts/master_still.py"
 POSES = ["00-stand", "01-walk1", "02-walk2", "03-type1", "04-type2",
          "05-phone", "06-coffee", "07-dance", "08-sit1", "09-sit2", "10-walks1", "11-walks2", "12-walkp",
-         "13-clap", "14-wave", "15-stretch"]
+         "13-clap", "14-wave", "15-stretch", "16-sleep"]
 
 HAIR = {
     "male": {
@@ -89,12 +91,22 @@ def main():
     kind, who = sys.argv[1], sys.argv[2]
     rest = sys.argv[3:]
     poses = POSES
+    sleep = "--sleep" in rest
+    rest = [a for a in rest if a != "--sleep"]
     if "--poses" in rest:
         i = rest.index("--poses"); poses = rest[i + 1].split(","); rest = rest[:i] + rest[i + 2:]
     table = HAIR[who] if kind == "hair" else OUTFIT[who]
     ids = [int(x) for x in rest] or sorted(table)
     pron = "his" if who == "male" else "her"
     for n in ids:
+        if kind == "hair" and sleep:                     # đầu úp trên tay (ngủ gục): chỉ thấy đỉnh + gáy
+            run(ROOT / "poses" / f"{who}-16-sleep",
+                f"REPLACE {pron} hair completely with the hairstyle of the SECOND image ({table[n]}), seen from above and "
+                f"behind because the head rests face-down on the folded arms; remove the old hair; keep the same dark brown hair "
+                f"colour; the head position, arms, body, outfit, pose, size and position stay identical",
+                ROOT / "wardrobe/hair" / f"{who}-h{n:02d}-sleep", take(ROOT / "wardrobe/hair" / f"{who}-h{n:02d}-front"),
+                "the same character with the new hairstyle in front view: copy the hairstyle and hair colour, not the pose")
+            continue
         if kind == "hair":
             desc = table[n]
             front = ROOT / "wardrobe/hair" / f"{who}-h{n:02d}-front"

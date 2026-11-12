@@ -40,7 +40,7 @@ src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã N
 src/ui/detail.html/.js        màn TẠO NHÂN VẬT (cửa sổ riêng 400×700, 4 tab v9: NGOẠI HÌNH ·
                               TÓC · ĐỒ · THÔNG TIN — tên, ngành, giờ làm, ngày lương, MÃ NHÂN VẬT
                               DNA1, bạn bè, ⬇ XUẤT / ⬆ NHẬP dữ liệu). Lưu xong tự window.close()
-src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày / truyện 4 khung) + sổ sưu tầm 28 mục
+src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày / truyện 4 khung) + sổ sưu tầm 31 mục
 src/ui/shop.html/.js          nút 🛒: CỬA HÀNG GÓC BÀN (xem thử / mua / bày đồ) + lộ trình thăng chức
 src/ui/dock.js                định vị cửa sổ creator giữa màn hình
 src/ui/bar.css                THEME PIXEL "THẺ NHÂN VIÊN" dùng chung 5 màn (xem mục Giao diện)
@@ -58,6 +58,10 @@ src/art/scenes-strip.js       8 CẢNH + 21 SỰ KIỆN + NPC + thời gian th�
                               đọc cả file, dùng tools/ctx.js)
 src/art/scenes-fest.js        TRANG TRÍ NGÀY LỄ treo theo cửa sổ dài (holidayDecor, festBack/festFront/festFloor) —
                               nạp SAU scenes-strip.js ở bar/dashboard/recap/shop + peek.js
+src/art/scenes-home.js        TÀI SẢN: cảnh về nhà (xe chạy về + mặt tiền 6 hạng nhà) + nội thất phòng ngủ — nạp
+                              sau scenes-fest.js (dùng fArt / fFlower)
+src/art/scenes-company.js     NHẢY VIỆC: văn phòng riêng từng công ty (bảng màu, nội thất, logo, đồng phục) — nạp sau
+                              scenes-home.js
 src/art/scenes-iso.js         KHÔNG dùng nữa (cảnh isometric cũ, giữ tham khảo)
 src/art/palette.js            px()/dither() + swatch/tên creator (SKINS/HAIR_COLORS/SHIRTS,
                               HAIR9_NAMES/WEAR_NAMES v9) — PHẢI cùng thứ tự *_TONES (charsheet.js)
@@ -111,6 +115,15 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   29 BODY_STRETCH → 15}, thiếu ảnh → `EMP_FALLBACK`; đầu nghiêng theo `SIDE_POSES` (= `SIDE` build-wardrobe.py).
   build-wardrobe: bảng màu + tông áo chỉ tính từ 13 khung đầu (`STABLE`) → thêm tư thế không đổi màu ô cũ
   (đã kiểm: 0/104 ô cũ đổi); `FIXED_HEAD` không đo đỉnh đầu ở tư thế tay giơ cao; `RAISED` chỉ xoá mặt + tóc.
+  NGỦ GỤC XUỐNG BÀN (12/11/2026, người dùng: "gục đầu xuống bàn gáy khò khò"; bản xoay đầu bằng code bị chê → làm ảnh):
+  cột thân 16 (`BODY_SLEEP1/2` = khung 30-31 → `EMP_POSE`) — ảnh gốc EDIT từ `08-sit1` (cùng canvas → `REF_OF` căn theo
+  khung ngồi, chân / ghế trùng chỗ). Đầu KHÔNG cố định: build-wardrobe đo `head_blob` (mảng tóc lớn nhất + da sát tóc) trên
+  ảnh gốc → xoá khỏi thân; đầu úp từng kiểu tóc (`gen-wardrobe.py hair <giới> --sleep` → `wardrobe/hair/<giới>-hNN-sleep`)
+  → `head-sleep-v9.png` 640×144, runtime vẽ SAU thân cùng toạ độ (thiếu file / ô → ngồi gõ 9). Cảnh vẽ `spSnore` SAU bàn:
+  Z bay, bóng mũi phồng / vỡ 2.4 giây, "KHÒ KHÒ". Dùng cho NPC ngủ (staffMood), sự kiện sếp la (3), người ngủ trong họp.
+  CÒN THIẾU (Codex hết quota 12/11): đồ nữ o05-o07, đồ nam o06-o07, tóc úp 6-9 cả 2 giới → những người đó tạm ngồi gõ
+  + chữ Z. Chạy tiếp: `gen-wardrobe.py outfit <giới> --poses 16-sleep` · `gen-wardrobe.py hair <giới> --sleep` → build-wardrobe.
+  POSE_COUNT runtime đọc từ bề rộng body-v9.png (sheet cũ 16 cột vẫn đúng).
   Thêm tư thế: 1 dòng `gen-poses.sh` (dáng gốc 2 giới) → `gen-wardrobe.py outfit <giới> --poses <id>` (7 bộ đồ)
   → `POSES`/`SIDE`/`RAISED` build-wardrobe → `POSE_COUNT`/`EMP_POSE` charsheet. Dựng lại sheet ~10 phút.
 - NPC model riêng `<model>-v9.png` 1216×72 (`NPC_MODELS` = boss, cleaner, shipper, it): 7 cột đứng · sải A · chuyển ·
@@ -311,11 +324,22 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 ## Thăng chức + xu lương + góc bàn (11/2026)
 
 - **Kinh nghiệm** = `careerMinutes` (tổng phút làm + họp, background cộng đúng phần bộ đếm vừa tăng).
-  Người dùng cũ: lần đầu tự khởi tạo từ `history` 14 ngày. 7 cấp `RANKS` theo GIỜ = nhịp công sở thật
-  tua nhanh ×3 (~6 giờ ghi nhận/ngày ≈ 130 giờ/tháng): Thực tập 0 · Nhân viên 88 (3 tuần) · Chuyên viên 520 (4 tháng) ·
-  Trưởng nhóm 1300 (10 tháng) · Trưởng phòng 2600 (20 tháng) · Giám đốc 4680 (3 năm) · Chủ tịch 7800 (5 năm).
+  Người dùng cũ: lần đầu tự khởi tạo từ `history` 14 ngày. 7 cấp `RANKS` theo GIỜ, NHỊP 2 THÁNG (12/11/2026 — người
+  chơi thường chỉ gắn bó ~2 tháng; ~6 giờ ghi nhận/ngày làm): Thực tập 0 · Nhân viên 18 (3 ngày) · Chuyên viên 42 ·
+  Trưởng nhóm 72 · Trưởng phòng 120 (1 tháng) · Giám đốc 180 · Chủ tịch 270 (~2 tháng).
   Đồ khoá theo cấp chỉ tới Chuyên viên (cúp/corgi cấp 1, mèo béo cấp 2) để người mới vẫn có mục tiêu gần.
-- **Xu**: số dư = `floor(coinPoints/6) + coinsBonus - coinsSpent` (1 giờ làm ≈ 10 xu, tăng ca ×2, ngày lương +150).
+- **Lương theo cấp** (`RANKS[].pay` xu/giờ 10 → 60, `RANK_PAY` trong background.js PHẢI khớp h + pay): phút làm × hệ số
+  của cấp đang giữ (không truy thu), thưởng ngày lương `paydayBonusOf(cấp)`. Hiển thị bằng ĐỒNG: `fmtMoney(xu, rútGọn)`,
+  1 xu = `XU_VND` 100.000đ (lương game: thực tập 1 triệu/giờ → 2 tháng ≈ 700 triệu). Key storage vẫn là xu.
+- **Xu**: số dư = `floor(coinPoints/6) + coinsBonus + yepCoins - coinsSpent` (tăng ca ×2).
+- **Tài sản** (12/11/2026, `HOUSES` 6 hạng · `VEHICLES` 9 loại · `FURNITURE` 12 món trong career.js; shop ghi `ownedAssets`,
+  `house`, `vehicle`): cửa hàng có 2 tab Tài sản / Góc bàn, ô xem trước rộng vẽ đúng cảnh thật. `homeForScene(cfg)` →
+  `CAREER.home`. `src/art/scenes-home.js`: `sceneHomeLife` (cảnh "home" — vòng 40 giây: 16 giây chạy xe về trên phố,
+  nền trôi theo `RIDE_SPEED`, rồi đứng trước nhà, xe đậu cạnh) · `drawHouse` 6 mặt tiền · `drawBike` (người vẽ TRƯỚC,
+  yên ngang đùi dáng ngồi fy-28, `BIKE_RIDER`) · `drawCar` (người vẽ bằng `drawCharTop` — canvas phụ cắt ngang mép cửa,
+  scaledCtx không có clip) · `bedroomDecor` (phòng ngủ đổi tường theo hạng nhà + bày nội thất, tối đa `room` món; mèo
+  trên giường chỉ khi mua "Mèo cưng"). Soát: `HOUSE=bietthu VEH=super FURN=tv,sofa,pet node tools/peek.js home --t 20000`
+  (t < 16000 = đang chạy xe) · `… off --hour 2`.
   Mỗi key chỉ MỘT nơi ghi: background (`careerMinutes coinPoints coinsBonus paydayBonusFor`), shop
   (`coinsSpent ownedDecor deskDecor`), bar (`careerLevelSeen`) — key của shop/bar KHÔNG có trong DEFAULTS
   nên detect() không ghi đè.
@@ -394,7 +418,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Ngoài văn phòng: `groupchat` = sceneSleep 23h-23h45 (điện thoại trên tủ sáng + rung + bong bóng tin nhắn sếp) ·
   `latepay` = `sceneLatePay` trong 2 giờ đầu ca ngày lương (F5 app ngân hàng, số dư 1.204đ) rồi mới tới cảnh lương về.
 - Sổ sưu tầm: cảnh đặt `globalThis.VN_EVENT` → bar.js `trackVnEvent()` ghi `seenEvents[VN_EVENT_BOOK[id]]` (23-27) tối đa
-  1 lần/ngày/sự kiện (`vnSeen` — key của bar). recap.js `EVENT_NAMES` có 28 mục.
+  1 lần/ngày/sự kiện (`vnSeen` — key của bar). recap.js `EVENT_NAMES` có 31 mục (28-30: tân gia, kẹt xe, ngân hàng gọi).
 - Soát: `VN=lunch|altar|teambuild node tools/peek.js working --hour 10` · `VN=groupchat … off` · `VN=latepay … salary` ·
   giờ tan: `WEND=19 node tools/peek.js working --hour 19.05`.
 
@@ -535,6 +559,35 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Quota Codex đã dùng hôm 12/11: ~120 ảnh ≈ 60% một lần đầy (~200 ảnh). Kiểm `codex` → `/status` trước khi chạy tiếp.
 - Mọi thứ trên mới soát bằng ảnh peek + trang thử giả `chrome.*`, CHƯA soát trong Chrome thật.
 - Sau merge: `git switch main && git pull`, xoá các nhánh đã merge (hỏi người dùng trước khi xoá trên GitHub).
+
+**LỘ TRÌNH "NHỊP 2 THÁNG" (chốt với người dùng 12/11/2026)** — người chơi thường chỉ gắn bó ~2 tháng → tiến trình phải
+chạm đích trong 2 tháng; nội dung theo lịch (ngày lễ) là thứ KÉO HỌ QUAY LẠI (extension vẫn chạy dù họ thôi để ý):
+1. ✅ (nhánh `feat/tai-san`) Rút ngắn thăng chức (Chủ tịch ~9 tuần) + lương game (1 xu = 100.000đ, lên cấp tăng lương) +
+   TÀI SẢN: nhà (6 hạng), xe (9 loại), nội thất; cảnh về nhà / ngủ đổi theo tài sản.
+2. ✅ (nhánh `feat/su-kien-chua-thay`) Ưu tiên bốc sự kiện CHƯA THẤY (`pickEventType` scenes-strip.js: bar bơm
+   `SEEN_EVENTS`, 70% đổi sang loại chưa gặp, UFO chưa gặp 1/8, chốt mỗi chu kỳ trong `EVT_PICK`) — mô phỏng mở thanh
+   1 giờ/ngày: đủ 21 sự kiện ngày thứ 3 thay vì ngày thứ 7. Chấm đỏ "!" trên icon khi có lễ / tất niên / sale: bar ghi
+   `festNotice {day, label}`, rê chuột / bấm thanh ghi `festAckFor`; background vẽ badge + tooltip, nghe onChanged.
+3. ✅ (nhánh `feat/nhay-viec`) NHẢY VIỆC sau Chủ tịch (shop thẻ cấp bậc → "Nộp đơn"): shop ghi `careerOffset` (= careerMinutes
+   lúc nhảy), `jobHops`, `company`, đặt `careerLevelSeen` 0. Cấp tính từ `careerMin(cfg)`; lương × `HOP_PAY` 1.5^jobHops (cả
+   background `payRate(…, hop)`). GIỮ tiền / nhà / xe / sổ. `COMPANIES` (career.js): office · startup · bank — văn phòng
+   riêng ở `src/art/scenes-company.js` (`COMPANY_PAL` sàn / vách / bàn, `COMPANY_SETS` + `COMPANY_DRAW` nội thất, logo vách
+   phải, `COMPANY_UNIFORM` ngân hàng mặc vest). Soát: `COMPANY=startup|bank node tools/peek.js working`.
+   Còn có thể thêm: công ty game, cơ quan nhà nước (1 bảng màu + 1 nhóm đồ + 1 dòng COMPANIES).
+4. ✅ (nhánh `feat/do-mua-rap-chieu`) Đồ THEO MÙA: `SEASONAL` (career.js, 7 món, `season: [dịp…]`) chỉ BÁN khi
+   `holidayDecor()` đúng dịp (cửa hàng nhóm "Đồ theo mùa", ngoài mùa nút "Hết mùa"), mua rồi giữ mãi + bày trong phòng ngủ như
+   nội thất (`ROOM_ITEMS`, hình = món dưới sàn trang trí lễ qua `FURN_DRAW` scenes-home.js). RẠP CHIẾU trong sổ sưu tầm
+   (recap.js): mục đã gặp (dấu vàng) bấm để chiếu lại trên `#stage` 640×128 bằng cờ ép như dashboard (`stageSetup`: 0-21
+   FORCE_EVENT, 22 FORCE_YEP, 23-27 FORCE_VN); mục chưa gặp mua VÉ XEM TRƯỚC `TICKET` 20 xu (hiếm ×3) → `previewEvents`
+   (key của recap, cùng ghi `coinsSpent` — đọc storage mới nhất trước khi trừ) = DẤU BẠC; gặp thật mới thành dấu vàng.
+5. ✅ (nhánh `feat/tra-gop-tan-gia`) TRẢ GÓP nhà / xe ≥ `LOAN_MIN` 500 xu: nút "Góp …" trả trước 30%, còn lại + lãi 10% chia
+   10 kỳ TỰ TRỪ MỖI NGÀY từ hôm sau — shop ghi `loans [{id, start, per, n}]`, số đã trừ TÍNH theo lịch (`loanDue` trong
+   `coinBalance`, không ai phải ghi thêm). Số dư âm → không mua được + `BANK_CALL` (bar) → officeHigh: điện thoại rung, bong bóng
+   ngân hàng ~9 giây / 40 giây. KẸT XE (`trafficJam` scenes-home.js): chạy xe về trong 1.5 giờ sau giờ tan ngày thường — nền
+   trôi ×0.12, 2 làn xe máy NPC đội mũ, "BÍP!". TÂN GIA (`housewarmParty`): 24 giờ sau khi dọn nhà (shop ghi `houseMovedAt`) —
+   băng rôn, bóng bay, đồng nghiệp vỗ tay, pháo giấy. 3 mục sổ mới 28-30 (`VN_EVENT_BOOK` housewarm / traffic / bankcall,
+   ép bằng `FORCE_VN`, có trong Rạp chiếu + dashboard Đặc biệt). Soát: `VN=traffic|housewarm node tools/peek.js home` ·
+   `VN=bankcall … working`.
 
 **VIỆC TIẾP THEO (theo thứ tự ưu tiên đã bàn):**
 1. **Đưa lên Chrome Web Store** (đề xuất: chưa có thì không ai dùng được) — rà quyền manifest, chính sách quyền riêng tư,

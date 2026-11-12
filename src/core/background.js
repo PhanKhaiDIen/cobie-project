@@ -85,6 +85,15 @@ const DEFAULTS = {
                        // Chỉ lưu tên miền (không đường dẫn / nội dung), xoá khi không còn lướt.
 };
 const PAYDAY_BONUS = 150;   // = career.js
+// LÊN CẤP LÀ TĂNG LƯƠNG: [giờ làm-họp để lên cấp, xu / giờ] — phải khớp RANKS (h, pay) trong career.js
+const RANK_PAY = [[0, 10], [18, 12], [42, 15], [72, 20], [120, 28], [180, 40], [270, 60]];
+// NHẢY VIỆC (shop.js ghi careerOffset + jobHops): cấp tính lại từ đầu ở công ty mới, lương × 1.5 mỗi lần (HOP_PAY career.js)
+const payRate = (careerMin, hop = {}) => {           // hệ số lương của cấp đang giữ (thực tập công ty đầu = 1)
+  const m = careerMin - (hop.careerOffset || 0);
+  let r = RANK_PAY[0][1];
+  for (const [h, pay] of RANK_PAY) if (m / 60 >= h) r = pay;
+  return r / 10 * Math.pow(1.5, hop.jobHops || 0);
+};
 // Mỗi nhiệm vụ: text hiện trên thẻ, ok(d, ctx) = đã đạt, prog(d) = [tiến độ NGẮN hiện trên thẻ, đã trượt?],
 // tip = giải thích thêm (chỉ hiện khi rê chuột). "end: true" = nhiệm vụ GIỮ GÌN (không vượt ngưỡng) — chỉ chốt
 // khi đã qua giờ tan (ctx.afterWork).
@@ -154,6 +163,7 @@ async function getData() {
 // (chuyển tab, load trang) không được cộng phút, tránh thổi phồng bộ đếm.
 async function detect(countMinutes = false) {
   const data = await getData();
+  const hop = await chrome.storage.local.get(["careerOffset", "jobHops"]);   // nhảy việc — key của shop, không ghi lại
   const now = new Date();
   const key = todayKey(now);
 
@@ -339,7 +349,7 @@ async function detect(countMinutes = false) {
     state = "salary"; reason = "hôm nay là ngày lương (" + data.salaryDay + ")";
     data.salaryShownFor = monthKey;
     if (data.paydayBonusFor !== monthKey) {           // xu thưởng ngày lương, mỗi tháng một lần
-      data.coinsBonus = (data.coinsBonus || 0) + PAYDAY_BONUS;
+      data.coinsBonus = (data.coinsBonus || 0) + Math.round(PAYDAY_BONUS * payRate(data.careerMinutes, hop));
       data.paydayBonusFor = monthKey;
     }
   }
@@ -347,8 +357,9 @@ async function detect(countMinutes = false) {
   // kinh nghiệm + xu: cộng đúng phần bộ đếm vừa tăng ở lượt này
   const dWork = (data.workMinutesToday || 0) - before.w, dMeet = (data.meetingMinutesToday || 0) - before.m;
   const dOt = (data.overtimeMinutesToday || 0) - before.o;
+  const rate = payRate(data.careerMinutes, hop);         // lương theo cấp ĐANG GIỮ trước lượt này (không truy thu cấp cũ)
   if (dWork + dMeet > 0) data.careerMinutes += dWork + dMeet;
-  if (dWork + dMeet + dOt > 0) data.coinPoints = (data.coinPoints || 0) + dWork + dMeet + dOt;
+  if (dWork + dMeet + dOt > 0) data.coinPoints = (data.coinPoints || 0) + (dWork + dMeet + dOt) * rate;
   data.slackHost = state === "slacking" ? host : "";
   data.reason = reason;      // vì sao ra trạng thái này — thanh dưới hiện khi rê chuột vào nhãn trạng thái
 
@@ -360,8 +371,15 @@ async function detect(countMinutes = false) {
     working: "", meeting: "🎧", slacking: "👀",
     break: "☕", overtime: "🌙", home: "", salary: "💰", off: ""
   };
-  chrome.action.setBadgeText({ text: badges[state] || "" });
-  if (state === "salary") {
+  // ngày lễ / tất niên chưa ngó tới (bar.js ghi festNotice, festAckFor) → chấm đỏ "!" thay badge trạng thái
+  const fest = await chrome.storage.local.get(["festNotice", "festAckFor"]);
+  const fn = fest.festNotice;
+  const festOn = !!(fn && fn.day === key && fest.festAckFor !== key);
+  chrome.action.setTitle({ title: festOn ? `Đồng Nghiệp Ảo — văn phòng đang có ${fn.label}!` : "Đồng Nghiệp Ảo" });
+  chrome.action.setBadgeText({ text: festOn ? "!" : badges[state] || "" });
+  if (festOn) {
+    chrome.action.setBadgeBackgroundColor({ color: "#E0303A" });
+  } else if (state === "salary") {
     chrome.action.setBadgeBackgroundColor({ color: "#F6C453" });
   } else if (state === "overtime") {
     chrome.action.setBadgeBackgroundColor({ color: "#5A4FCF" });
@@ -394,6 +412,8 @@ chrome.alarms.onAlarm.addListener((a) => {
 // Phản ứng nhanh khi người dùng chuyển tab / chuyển cửa sổ (kể cả rời Chrome sang ứng dụng khác)
 chrome.tabs.onActivated.addListener(() => detect());
 chrome.windows.onFocusChanged.addListener(() => detect());
+// bar báo có lễ / người dùng vừa ngó thanh → vẽ lại chấm đỏ ngay, khỏi đợi lượt mỗi phút
+chrome.storage.onChanged.addListener((ch) => { if (ch.festNotice || ch.festAckFor) detect(); });
 chrome.tabs.onUpdated.addListener((id, info) => {
   if (info.status === "complete" || info.audible !== undefined) detect();
 });

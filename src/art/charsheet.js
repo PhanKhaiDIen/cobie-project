@@ -1,8 +1,10 @@
 // ===== HỆ SPRITE v9 — nhân vật Codex 2 LỚP: THÂN (bộ đồ) + ĐẦU (kiểu tóc), nhuộm theo ĐỘ SÁNG =====
-// body-v9.png 8192×144: 8 bộ đồ × 16 tư thế (10-12 = đi ngang nhìn phải, 13 vỗ tay, 14 vẫy tay, 15 vươn vai ngồi)
+// body-v9.png 8704×144: 8 bộ đồ × 17 tư thế (10-12 = đi ngang nhìn phải, 13 vỗ tay, 14 vẫy tay, 15 vươn vai ngồi,
+//   16 ngủ gục xuống bàn)
 //   × khung 64×72, 2 hàng (0 nam / 1 nữ). Vùng đầu đã xoá.
 // head-v9.png 1280×144: 10 kiểu tóc × [chính diện, nghiêng] × khung 64×72 — vẽ chồng lên thân,
-//   tư thế trong SIDE_POSES (ngồi, đi ngang, vươn vai) dùng bản nghiêng. Đầu nằm cùng chỗ ở mọi tư thế (headDy = 0).
+//   tư thế trong SIDE_POSES (ngồi, đi ngang, vươn vai) dùng bản nghiêng. Đầu nằm cùng chỗ ở mọi tư thế (headDy = 0)
+//   TRỪ tư thế 16 (ngủ gục): đầu úp trên tay lấy từ head-sleep-v9.png 640×144 (10 kiểu tóc, cùng khung với thân).
 // Nguồn: design/forge (Codex → gen-wardrobe.py → build-wardrobe.py) — đừng sửa tay.
 // Vật liệu nhuộm được = màu cờ mang độ sáng v, runtime: màu = tông chọn × v/160
 //   da (v,0,v) · tóc (0,v,v) · áo (0,v,0). Còn lại (viền, quần, váy, giày, cà vạt) giữ nguyên.
@@ -11,11 +13,15 @@
 const SHEET_W = 64, SHEET_H = 72;   // khung sheet
 const BODY_W = 48;                  // bề rộng thân danh nghĩa — khung dư 8px mỗi bên cho tay dang
 // tư thế 10-11 = đi ngang (nhìn phải) · 12 chuyển chân · 13 vỗ tay · 14 vẫy tay · 15 vươn vai khi ngồi (12/11/2026)
-const POSE_COUNT = 16, WEAR_COUNT = 8, HAIR_COUNT = 10;
+const WEAR_COUNT = 8, HAIR_COUNT = 10;
+// số tư thế ĐỌC TỪ BỀ RỘNG body-v9.png lúc nạp (17 khi đã có dáng ngủ 16) — sheet cũ / mới đều đúng cột
+let POSE_COUNT = 17;
 const SIDE_POSES = new Set([8, 9, 10, 11, 12, 15]);       // cột thân dùng ĐẦU NGHIÊNG (khớp SIDE build-wardrobe.py)
-// khung của cảnh → cột thân cho động tác nhân viên (BODY_CLAP1/2 = 20/21, BODY_WAVE = 28, BODY_STRETCH = 29)
-const EMP_POSE = { 20: 13, 21: 7, 28: 14, 29: 15 };
-const EMP_FALLBACK = { 13: 7, 7: 7, 14: 0, 15: 8 };        // bộ đồ chưa có ảnh → nhảy / đứng / ngồi gõ
+// khung của cảnh → cột thân cho động tác nhân viên (BODY_CLAP1/2 = 20/21, BODY_WAVE = 28, BODY_STRETCH = 29,
+// BODY_SLEEP1/2 = 30/31 → ngủ gục)
+const EMP_POSE = { 20: 13, 21: 7, 28: 14, 29: 15, 30: 16, 31: 16 };
+const EMP_FALLBACK = { 13: 7, 7: 7, 14: 0, 15: 8, 16: 9 };        // bộ đồ chưa có ảnh → nhảy / đứng / ngồi gõ
+const SLEEP_POSE = 16;                                       // ngủ gục: đầu từ head-sleep-v9 (thiếu → ngồi gõ 9)
 const DYE_BASE = 160;
 // hàng cổ (đỉnh đầu + NECK trong build-wardrobe.py) theo [giới][chính diện, nghiêng]:
 // head-v9 phía trên vẽ đè thân, phía dưới (tóc dài) vẽ sau thân
@@ -104,9 +110,12 @@ function cellsPresent(img, cols) {
 
 async function initCharSheets() {
   try {
-    [Sheets.body, Sheets.head] = await Promise.all([loadImg("body-v9.png"), loadImg("head-v9.png")]);
+    [Sheets.body, Sheets.head, Sheets.headSleep] = await Promise.all([loadImg("body-v9.png"), loadImg("head-v9.png"),
+      loadImg("head-sleep-v9.png").catch(() => null)]);
+    POSE_COUNT = Math.round(Sheets.body.width / (SHEET_W * WEAR_COUNT));
     Sheets.bodyHas = cellsPresent(Sheets.body, WEAR_COUNT * POSE_COUNT);
     Sheets.headHas = cellsPresent(Sheets.head, HAIR_COUNT * 2);
+    Sheets.sleepHas = Sheets.headSleep ? cellsPresent(Sheets.headSleep, HAIR_COUNT) : null;
     Sheets.ready = true;
   } catch (e) {
     console.warn("Không nạp được sprite sheet, dùng sprite cũ:", e);
@@ -138,7 +147,8 @@ function buildFor(av) {
   if (cached) return cached;
   const tones = [SKIN_TONES[av.skin] || SKIN_TONES[0], HAIR_TONES[av.hairColor] || HAIR_TONES[0],
                  SHIRT_TONES[av.shirt] || SHIRT_TONES[0]];
-  const built = { body: recolorSheet(Sheets.body, ...tones), head: recolorSheet(Sheets.head, ...tones) };
+  const built = { body: recolorSheet(Sheets.body, ...tones), head: recolorSheet(Sheets.head, ...tones),
+                  sleep: Sheets.headSleep ? recolorSheet(Sheets.headSleep, ...tones) : null };
   if (builtCache.size > 12) builtCache.clear();
   builtCache.set(key, built);
   return built;
@@ -166,12 +176,13 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
   // pose = CỘT trên body-v9 (khác số khung của cảnh: khung 13 = nhịp đi, cột 13 = vỗ tay)
   let pose = frame, wear = av.wear;
   if (!isBoss) {
-    const has = (p) => Sheets.bodyHas[g][wear * POSE_COUNT + p];
+    const has = (p) => p < POSE_COUNT && Sheets.bodyHas[g][wear * POSE_COUNT + p];   // sheet cũ chưa có cột p
     if (!has(0)) wear = 0;                                   // bộ đồ chưa sinh → đồ mặc định
     if (EMP_POSE[frame] != null) {
       // động tác nhân viên: vỗ tay (khung 20 → cột 13, khung 21 → dáng nhảy 7 xen kẽ), vẫy tay, vươn vai ngồi
       pose = EMP_POSE[frame];
-      if (!has(pose)) pose = EMP_FALLBACK[pose];
+      // ngủ gục cần cả ô thân lẫn ô đầu úp ĐÚNG kiểu tóc (đầu tóc khác trông như người khác) → thiếu thì ngồi gõ
+      if (!has(pose) || (pose === SLEEP_POSE && !(b.sleep && Sheets.sleepHas[g][av.hair]))) pose = EMP_FALLBACK[pose];
     } else if (frame >= 14) { pose = 0; flip = false; }      // khung NPC (sếp la, động tác NPC) → đứng yên
     else {
       // khung 12-13 = nhịp CHUYỂN CHÂN (một ô 12 dùng cho cả hai) — thiếu thì giữ khung sải 10-11
@@ -192,6 +203,12 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
     // tóc dài dưới cằm vẽ SAU thân (rủ sau vai) → tay giơ lên khi nhảy không bị tóc che;
     // phần đầu trên cằm vẽ đè lên thân
     const hx = (hair * 2 + view) * SHEET_W, hy = g * SHEET_H, split = HEAD_SPLIT[g][view];
+    if (pose === SLEEP_POSE) {                               // ngủ gục: thân rồi đầu úp trên tay (cùng khung)
+      ctx.drawImage(b.body, (wear * POSE_COUNT + pose) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
+      ctx.drawImage(b.sleep, av.hair * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
+      if (flip) ctx.restore();
+      return true;
+    }
     ctx.drawImage(b.head, hx, hy + split, SHEET_W, SHEET_H - split, dx, y + split * scale, dw, (SHEET_H - split) * scale);
     ctx.drawImage(b.body, (wear * POSE_COUNT + pose) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
     ctx.drawImage(b.head, hx, hy, SHEET_W, split, dx, y, dw, split * scale);

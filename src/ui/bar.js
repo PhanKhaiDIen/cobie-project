@@ -107,7 +107,7 @@ function updateKpi() {
   line.className = "kpi-next" + (cur && cur.done ? " done" : cur && cur.fail ? " fail" : "");
   const n = qs.filter((q) => q.done).length;
   $("#kpiRow").title = qs.length
-    ? `KPI hôm nay ${n}/3 — mỗi việc +10 xu, đủ 3 việc mở hộp quà +30 xu (bấm để xem việc khác)\n`
+    ? `KPI hôm nay ${n}/3 — mỗi việc +${fmtMoney(10)}, đủ 3 việc mở hộp quà +${fmtMoney(30)} (bấm để xem việc khác)\n`
       + qs.map((q) => (q.done ? "✓ " : q.fail ? "✗ " : "· ") + kpiLine(q, true)).join("\n")
     : empty + (empty.startsWith("Hôm nay nghỉ") ? " (chuỗi ngày vẫn giữ)"
       : " — nếu chờ quá 1 phút vẫn trống: chrome://extensions → reload extension rồi đóng/mở lại thanh");
@@ -143,15 +143,17 @@ function updateStats() {
 
 /* ---------------- thăng chức + xu (src/shared/career.js) ---------------- */
 function updateCareer() {
-  const pr = careerProgress(Math.max(0, cfg.careerMinutes || 0));
+  const pr = careerProgress(careerMin(cfg));
   $("#rankPill").textContent = pr.rank.name;
+  $("#rankPill").title = companyOf(cfg).name + (cfg.jobHops ? ` · đã qua ${cfg.jobHops + 1} công ty` : "");
   $("#idSide").style.setProperty("--rank-col", pr.rank.card);
   $("#empCode").textContent = empCodeOf(cfg.name);
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
   $("#rankMeter").title = pr.next
     ? `${pr.rank.name} → ${pr.next.name}: còn ${hoursLeftText(pr.hoursLeft)}`
     : "Đã lên tới đỉnh: " + pr.rank.name;
-  $("#coinCount").textContent = coinBalance(cfg);
+  $("#coinCount").textContent = fmtMoney(coinBalance(cfg), true);   // thẻ chật: "1,25tr"; rê chuột xem đủ số
+  $("#coinCount").parentNode.title = "Lương ảo kiếm từ giờ làm thật: " + fmtMoney(coinBalance(cfg));
 }
 // ẢNH THẺ: cắt nửa người trên của sprite (khung 64×72, scale 1) vào canvas 40×36
 let portraitKey = "";
@@ -169,14 +171,14 @@ function drawPortrait() {
 let promoUntil = 0;
 function checkPromo() {
   if (cfg.careerMinutes == null || cfg.careerMinutes < 0) return;   // background chưa khởi tạo
-  const lvl = rankIndex(cfg.careerMinutes);
+  const lvl = rankIndex(careerMin(cfg));
   const seen = cfg.careerLevelSeen;
   if (seen != null && lvl <= seen) return;
   if (lvl > 0) {
     globalThis.PROMO = { name: RANKS[lvl].name };
     promoUntil = performance.now() + 12000;
     const sp = $("#speech");
-    sp.hidden = false; sp.textContent = "LÊN " + RANKS[lvl].name.toUpperCase() + " RỒI!! 🎉";
+    sp.hidden = false; sp.textContent = "LÊN " + RANKS[lvl].name.toUpperCase() + " RỒI!! Lương mới " + payText(lvl, cfg.jobHops || 0) + "!";
     speechTimer = performance.now();
   }
   cfg.careerLevelSeen = lvl;
@@ -240,6 +242,9 @@ function loop(t) {
   globalThis.SLACK_SITE = demoState ? "" : (cfg && cfg.slackHost) || "";
   globalThis.SLACK_DEMO = demoState === "slacking";
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
+  globalThis.SEEN_EVENTS = demoState ? null : (cfg && cfg.seenEvents) || {};   // sự kiện chưa gặp được ưu tiên bốc
+  globalThis.BANK_CALL = !demoState && !!cfg && coinBalance(cfg) < 0;   // trễ hạn trả góp → ngân hàng gọi (officeHigh)
+  checkFestNotice(t);                                    // ngày lễ / tất niên → chấm đỏ trên icon (background vẽ)
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
   if (cfg && t - kpiTimer > KPI_ROTATE_MS) {               // xoay việc đang xem; chưa có KPI thì hỏi lại background
@@ -320,9 +325,35 @@ function recordYepPrize() {
   Object.assign(cfg, upd);                                         // chặn ghi lặp ở khung kế tiếp
   chrome.storage.local.set(upd);
   const sp = $("#speech");
-  sp.hidden = false; sp.textContent = `Trúng ${p.name.toLowerCase()}! (+${p.coins} xu)`;
+  sp.hidden = false; sp.textContent = `Trúng ${p.name.toLowerCase()}! (+${fmtMoney(p.coins)})`;
   speechTimer = performance.now();
 }
+
+// CHẤM ĐỎ TRÊN ICON khi văn phòng có lễ / tiệc tất niên / săn sale (12/11/2026): người chơi thôi để ý thanh nhưng
+// extension vẫn chạy → ngày đặc biệt kéo họ ngó lại. Bar ghi festNotice {day, label} (scenes holiday() / yepDayKey);
+// background vẽ badge "!" cho tới khi người dùng rê chuột / bấm vào thanh (festAckFor = ngày đó).
+const FEST_LABEL = { tet: "Tết", xmas: "Noel", halloween: "Halloween", valentine: "Valentine", women83: "8/3",
+  reunif: "lễ 30/4", national: "Quốc khánh 2/9", midautumn: "Trung thu", women2010: "20/10", teacher: "20/11", sale: "săn sale" };
+let festCheckAt = -1e9;
+function checkFestNotice(t) {
+  if (!cfg || demoState || t - festCheckAt < 60000) return;
+  festCheckAt = t;
+  const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const hol = holiday(), label = yepDayKey(d) ? "tiệc tất niên" : hol ? FEST_LABEL[hol] : "";
+  const cur = cfg.festNotice || {};
+  if (cur.day === day && cur.label === label) return;
+  const upd = { festNotice: label ? { day, label } : null };
+  Object.assign(cfg, upd);
+  chrome.storage.local.set(upd);
+}
+function ackFest() {
+  const n = cfg && cfg.festNotice;
+  if (!n || cfg.festAckFor === n.day) return;
+  cfg.festAckFor = n.day;
+  chrome.storage.local.set({ festAckFor: n.day });
+}
+document.addEventListener("mouseenter", ackFest);
+document.addEventListener("pointerdown", ackFest);
 
 async function init() {
   cfg = await chrome.storage.local.get(null);
@@ -357,12 +388,12 @@ chrome.storage.onChanged.addListener((changes) => {
     const fresh = now.find((q, i) => q.done && !(was[i] && was[i].id === q.id && was[i].done));
     if (fresh && !demoState) {                                 // vừa xong một nhiệm vụ
       const sp = $("#speech");
-      sp.hidden = false; sp.textContent = "Xong KPI: " + fresh.text + " (+10 xu)";
+      sp.hidden = false; sp.textContent = "Xong KPI: " + fresh.text + " (+" + fmtMoney(10) + ")";
       speechTimer = performance.now();
     }
   }
   if (changes.kpiGiftAt && cfg.kpiGiftAt && !demoState) {      // đủ 3 nhiệm vụ → hộp quà + pháo giấy
-    globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true };
+    globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +" + fmtMoney(30, true).toUpperCase(), gift: true };
     promoUntil = performance.now() + 12000;
   }
   if (changes.bossCallAt && cfg.bossCallAt && !demoState) {   // vừa bị gọi lên phòng

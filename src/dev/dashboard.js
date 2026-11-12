@@ -67,7 +67,7 @@ const SPECIAL = [
   ["Tiệc cuối năm (YEP)", "working", { FORCE_YEP: true }, 60000, true],
   ["Sếp gọi lên phòng", "working", { BOSS_CALL: true }, 12000, false],
   ["Lướt mạng, sếp ghé", "slacking", { SLACK_SITE: "tiktok.com", SUSPICION: 80 }, 14000, true],
-  ["Đủ KPI — hộp quà", "working", { PROMO: { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true } }, 4000, false],
+  ["Đủ KPI — hộp quà", "working", { PROMO: { msg: "ĐỦ KPI HÔM NAY! +300K", gift: true } }, 4000, false],
   ["Thăng chức", "working", { PROMO: { name: "Trưởng nhóm" } }, 4000, false],
   ["Cơm trưa chung", "working", { FORCE_VN: "lunch" }, 12000, true],
   ["Cúng thần tài", "working", { FORCE_VN: "altar" }, 12000, true],
@@ -75,6 +75,9 @@ const SPECIAL = [
   ["Group chat 23h", "off", { FORCE_VN: "groupchat" }, 12000, false],
   ["Lương về trễ", "salary", { FORCE_VN: "latepay" }, 12000, false],
   ["Lương đã về", "salary", { FORCE_HOUR: 15 }, 12000, false],
+  ["Tiệc tân gia", "home", { FORCE_VN: "housewarm" }, 12000, false],
+  ["Kẹt xe giờ tan", "home", { FORCE_VN: "traffic" }, 12000, false],
+  ["Ngân hàng gọi (trễ trả góp)", "working", { FORCE_VN: "bankcall" }, 12000, true],
 ];
 // NGÀY LỄ (scenes holiday()): mỗi dịp một nút "Lễ: …" — cảnh văn phòng ban ngày, vòng 24 giây của người đi lại
 const HOLIDAY_NAMES = {

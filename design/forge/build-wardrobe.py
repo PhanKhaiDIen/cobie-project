@@ -2,6 +2,7 @@
 
   src/art/assets/body-v9.png   (8 bộ đồ × 10 tư thế) × khung 64×72, 2 hàng giới (0 nam, 1 nữ)
   src/art/assets/head-v9.png   (10 kiểu tóc × [front, side]) × khung 64×72, 2 hàng giới
+  src/art/assets/head-sleep-v9.png  10 kiểu tóc × đầu ÚP trên tay (tư thế 16 ngủ gục), cùng khung với thân
   design/forge/build/v9-meta.json   headDy theo tư thế (dán vào charsheet.js)
 
 THÂN = khung đồ đã xoá vùng đầu (trên cằm, dải giữa) + tóc cũ thừa dưới cằm.
@@ -31,12 +32,17 @@ POSES = bs.POSES + ["10-walks1", "11-walks2", "12-walkp"]   # 12 = nhịp chuy�
 # ĐỘNG TÁC THÊM (12/11/2026, tuỳ chọn — thiếu thì runtime lùi về dáng gần nhất): 13 vỗ tay · 14 vẫy tay (chính diện)
 # · 15 vươn vai khi ngồi (nghiêng). Đầu nằm CỐ ĐỊNH như mọi tư thế: không đo đỉnh đầu (tay giơ cao làm đo sai).
 POSES += ["13-clap", "14-wave", "15-stretch"]
+# 16 NGỦ GỤC (12/11/2026): ảnh edit từ 08-sit1 (cùng canvas) → căn theo khung ngồi (REF_OF). Đầu KHÔNG ở chỗ cố định:
+# thân xoá đầu theo SLEEP_MASK đo trên ảnh gốc, đầu úp lấy từ wardrobe/hair/<giới>-hNN-sleep → head-sleep-v9.png
+POSES += ["16-sleep"]
+SLEEP = 16
+REF_OF = {16: 8}
 CORE = len(bs.POSES)
 STABLE = 13                                  # bảng màu / tông áo chỉ tính từ 13 khung cũ → thêm động tác không đổi màu cũ
 SIDE = {8, 9, 10, 11, 12, 15}                # khung dùng đầu NGHIÊNG
 RAISED = {7, 14}                             # tay giơ SANG HAI BÊN sát đầu (nhảy, vẫy) → chỉ xoá mặt + tóc + viền tối
 # (vươn vai 15: tay giơ THẲNG trên đỉnh đầu → dải giữa sẽ xoá mất tay; dùng xoá theo hình đầu ngồi như thường)
-FIXED_HEAD = {13, 14, 15}                    # đỉnh đầu lấy theo dáng đứng / ngồi, không đo
+FIXED_HEAD = {13, 14, 15, 16}                    # đỉnh đầu lấy theo dáng đứng / ngồi, không đo
 N_OUTFIT, N_HAIR = 8, 10
 GBASE = {"male": {1: 214.5, 2: 76.8, 3: 254.0}, "female": {1: 219.7, 2: 66.3, 3: 219.2}}
 BASE_V = 160
@@ -156,6 +162,15 @@ def head_top(f):
     return next(y for y in range(FH) if (f[y, CX - 12:CX + 13] >= 0).any())
 
 
+def head_blob(f, col, G):
+    """đầu úp của dáng ngủ gục: mảng màu tóc LỚN NHẤT (lấp lỗ) + da sát nó (tai, trán, gáy)"""
+    lab, n = ndimage.label((f >= 0) & hair_tone(col))
+    if not n:
+        return np.zeros(f.shape, bool)
+    big = ndimage.binary_fill_holes(lab == (np.bincount(lab.ravel())[1:].argmax() + 1))
+    return big | (ndimage.binary_dilation(big, iterations=2) & G.is_skin(col))
+
+
 def encode(col, alpha, code, base_l):
     out = np.zeros(col.shape[:2] + (4,), np.uint8)
     fixed = alpha & (code == 0)
@@ -172,7 +187,7 @@ def encode(col, alpha, code, base_l):
 
 
 def main():
-    body_rows, head_rows, meta = [], [], {}
+    body_rows, head_rows, sleep_rows, meta = [], [], [], {}
     # --only male-o07 female-o01 …: chỉ dựng lại các bộ đồ đó, giữ nguyên phần còn lại của sheet (nhanh)
     only = set(sys.argv[sys.argv.index("--only") + 1:]) if "--only" in sys.argv else None
     old_body = np.asarray(Image.open(REPO / "src/art/assets/body-v9.png").convert("RGBA")) if only else None
@@ -181,7 +196,13 @@ def main():
         G = Gender(who)
         # ---- hình học đầu từ bộ gốc ----
         pal0 = G.pal_v8                      # chỉ số materials.json neo theo palette v8
-        base_frames = [G.frame(s, pal0) if s is not None else None for s in G.base_src]
+        base_frames = [(G.frame(s, pal0, G.base_src[REF_OF[i]]) if i in REF_OF else G.frame(s, pal0)) if s is not None else None
+                       for i, s in enumerate(G.base_src)]
+        # vùng ĐẦU ÚP của dáng ngủ gục = mảng tóc lớn nhất (mặt úp xuống, chỉ thấy tóc) + da sát tóc (tai, trán)
+        sleep_mask = None
+        if base_frames[SLEEP] is not None:
+            c0 = to_rgb(pal0, base_frames[SLEEP])
+            sleep_mask = ndimage.binary_dilation(head_blob(base_frames[SLEEP], c0, G), iterations=1) & (base_frames[SLEEP] >= 0)
         front_top, side_top = head_top(base_frames[0]), head_top(base_frames[8])
         tops = [head_top(f) if f is not None and i not in FIXED_HEAD else (side_top if i in SIDE else front_top)
                 for i, f in enumerate(base_frames)]
@@ -227,7 +248,7 @@ def main():
                 if o > 0 and gen(dirs[pi]).parent.parent == KIT:
                     f = G.frame_own(s, pal, G.base_src[pi])        # ảnh Gemini: khung/cỡ khác → tự căn
                 else:
-                    f = base_frames[pi] if o == 0 else G.frame(s, pal, G.base_src[refi[pi]])
+                    f = base_frames[pi] if o == 0 else G.frame(s, pal, G.base_src[REF_OF.get(refi[pi], refi[pi])])
                 col = to_rgb(pal, f)
                 alpha = f >= 0
                 top = tops[pi]
@@ -238,14 +259,16 @@ def main():
                 adx = np.abs(xx - CX)
                 hm = headmask[1 if pi in SIDE else 0]
                 headzone = hm | ((yy < chin) & (adx <= 17) & hair_tone(col))
-                if pi in RAISED:   # nhảy / vẫy / vươn vai: tay giơ xuyên qua vùng tóc → chỉ xoá mặt + tóc + viền tối
+                if pi == SLEEP:    # ngủ gục: đầu nằm trên tay — xoá theo hình đầu úp đo trên ảnh gốc
+                    headzone = sleep_mask | (ndimage.binary_dilation(sleep_mask, iterations=3) & hair_tone(col))
+                elif pi in RAISED:   # nhảy / vẫy / vươn vai: tay giơ xuyên qua vùng tóc → chỉ xoá mặt + tóc + viền tối
                     headzone = (yy < chin) & ((adx <= 10) | ((adx <= 18) & hair_tone(col))
                                               | (hm & (lum(col) < 45)))
                 # tóc cũ thừa dưới cằm = mảng màu tóc NỐI LIỀN vùng đầu (không ăn cà vạt / viền tay)
                 cand = (f >= 0) & hair_tone(col) & (np.abs(xx - CX) <= 24) & (yy < chin + 16)
                 lab, _ = ndimage.label(cand)
                 ids = np.unique(lab[(yy < chin) & (lab > 0)])
-                oldhair = np.isin(lab, ids) & (yy >= chin)
+                oldhair = np.isin(lab, ids) & (yy >= chin) & (pi != SLEEP)
                 alpha &= ~(headzone | oldhair)
                 code = np.zeros((FH, FW), int)
                 code[G.is_skin(col)] = 1
@@ -276,6 +299,7 @@ def main():
         hrow = np.zeros((FH, FW * N_HAIR * 2, 4), np.uint8)
         if only:
             head_rows.append(old_head[gi * FH:(gi + 1) * FH].copy())
+            sleep_rows.append(np.zeros((FH, FW * N_HAIR, 4), np.uint8))
             continue
         for h in range(N_HAIR):
             for vi, view in enumerate(("front", "side")):
@@ -317,9 +341,32 @@ def main():
                 hrow[:, x:x + FW] = encode(col, alpha, code, base_l)
         head_rows.append(hrow)
 
+        # ---- ĐẦU ÚP (ngủ gục): 10 kiểu tóc, cùng khung với thân tư thế 16 ----
+        srow = np.zeros((FH, FW * N_HAIR, 4), np.uint8)
+        for h in range(N_HAIR if sleep_mask is not None else 0):
+            d = ROOT / "poses" / f"{who}-16-sleep" if h == 0 else ROOT / "wardrobe/hair" / f"{who}-h{h:02d}-sleep"
+            if not gen(d).exists():
+                print(f"  thiếu tóc ngủ {h}"); continue
+            src = bs.load_fg(gen(d))
+            pal = pal0 if h == 0 else G.palette([src])
+            f = G.frame(src, pal, G.base_src[REF_OF[SLEEP]])
+            col = to_rgb(pal, f)
+            alpha = f >= 0
+            L = lum(col)
+            region = ndimage.binary_dilation(head_blob(f, col, G), iterations=1) | sleep_mask
+            alpha &= region & (hair_tone(col) | G.is_skin(col) | (L < 60))
+            code = np.zeros((FH, FW), int)
+            skin = G.is_skin(col) & alpha
+            code[skin] = 1
+            code[alpha & ~skin & hair_tone(col) & (L >= 22)] = 2
+            srow[:, h * FW:(h + 1) * FW] = encode(col, alpha, code, base_l)
+        sleep_rows.append(srow)
+
     assets = REPO / "src/art/assets"
     Image.fromarray(np.concatenate(body_rows, 0), "RGBA").save(assets / "body-v9.png")
     Image.fromarray(np.concatenate(head_rows, 0), "RGBA").save(assets / "head-v9.png")
+    if not only:
+        Image.fromarray(np.concatenate(sleep_rows, 0), "RGBA").save(assets / "head-sleep-v9.png")
     (ROOT / "build" / "v9-meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print("ok")
 

@@ -41,21 +41,31 @@
   #ranks b { width: 7.5em; flex: none; font-weight: 400; }
   #ranks em { width: 6em; flex: none; font-style: normal; color: var(--gold-dk); }
   #ranks span { color: var(--ink-mid); }
+  #shopTabs { display: flex; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 5); }
+  #preview.wide { width: 100%; height: auto; aspect-ratio: 3 / 1; }   /* cửa sổ 520px: co theo bề rộng */
+  .grid .note { grid-column: 1 / -1; color: var(--gold-lt); }
+  .hop-note { color: var(--stamp); }
+  #hop .grid { margin-top: calc(var(--u) * 2); }
+  #hop .desc { color: var(--ink-mid); }
 </style>
 </head>
 <body>
   <section id="rankCard" class="px-paper">
-    <div class="top"><span id="rankName">…</span><span id="coins"><i data-ic="coin"></i><span id="coinNum">0</span> xu</span></div>
+    <div class="top"><span id="rankName">…</span><span id="coins"><i data-ic="coin"></i><span id="coinNum">0đ</span></span></div>
     <div class="track"><i id="rankBar" style="width:0"></i></div>
     <div id="rankNext"></div>
-    <div id="earn">Xu kiếm từ giờ làm thật: 1 giờ làm/họp = 10 xu · giờ tăng ca x2 · ngày lương +150 xu.</div>
+    <div id="earn"></div>
+    <div id="hop"></div>
   </section>
 
   <div id="previewWrap"><canvas id="preview" width="180" height="120"></canvas></div>
   <div id="trialNote"></div>
   <div id="msg"></div>
 
-  <div id="shop"></div>
+  <!-- 2 tab: TÀI SẢN (nhà / xe / nội thất — cảnh về nhà, phòng ngủ) · GÓC BÀN (đồ bày bàn làm việc) -->
+  <div class="tabs" id="shopTabs"><button data-tab="assets" class="on">Tài sản</button><button data-tab="desk">Góc bàn</button></div>
+  <div id="assets"></div>
+  <div id="shop" hidden></div>
 
   <h2>Lộ trình thăng chức · giờ làm + họp thật, ước tính ~6 giờ/ngày làm</h2>
   <div id="ranks"></div>
@@ -65,6 +75,8 @@
 <script src="../art/sprites.js"></script>
 <script src="../art/scenes-strip.js"></script>
 <script src="../art/scenes-fest.js"></script>
+<script src="../art/scenes-home.js"></script>
+<script src="../art/scenes-company.js"></script>
 <script src="../shared/career.js"></script>
 <script src="shop.js"></script>
 </body>
