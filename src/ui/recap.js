@@ -12,8 +12,9 @@ const EVENT_NAMES = [
   "Giờ uống nước", "Đi WC", "Văn thư giao giấy", "Bồ câu đậu bệ kính", "Drone giao hàng",
   "Băng rôn tăng lương", "Mưa + cầu vồng", "Pháo hoa đêm", "UFO", "Sếp đi tuần",
   "Cô lao công lau nhà", "Mất điện", "Shipper trà sữa", "Sinh nhật", "IT sửa máy", "Mèo văn phòng", "Capybara thiền",
+  "Tiệc tất niên",                                     // 22: bar.js ghi khi cảnh YEP công bố giải
 ];
-const RARE = new Set([13, 12, 21, 16]);   // viền vàng
+const RARE = new Set([13, 12, 21, 16, 22]);   // viền vàng
 
 /* ---------- số liệu ---------- */
 function statsOf(mode) {

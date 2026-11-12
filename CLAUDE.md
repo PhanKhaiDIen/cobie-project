@@ -333,6 +333,18 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Soát không cần Chrome: chép recap.html thành trang thử có `chrome.*` giả (storage.get trả số liệu mẫu), mở qua
   launch.json "static", bấm tab, rồi thay body bằng `<img src=canvas.toDataURL()>` để xem đủ khung.
 
+## Tiệc cuối năm — YEP (12/11/2026)
+
+- scenes-strip.js `yepDayKey(d)`: thứ 6 cuối cùng tháng 12 + thứ 6 cách mùng 1 Tết 7-13 ngày (`TET_DATES`); `yepNow()` =
+  ngày đó 16h-22h (hoặc `FORCE_YEP`). renderStrip: working/overtime/slacking → `sceneYEP` (BOSS_CALL vẫn được ưu tiên trước).
+- Vòng 60 giây theo t: 0-18s sếp phát biểu (bong bóng cạnh đầu) · 18-32s bốc thăm (hộp lắc, số nhảy) · 32-60s công bố:
+  băng rôn đổi thành "TRÚNG: …!", giải bay từ hộp xuống trên đầu mình, cả phòng nhảy, pháo giấy.
+- `YEP_PRIZES` [id, tên, trọng số/100, xu]: xe máy 2% (300 xu) · điện thoại 4% · nồi cơm / voucher 14% … chảo 18%.
+  `yepPrize()` băm FNV (ngày tiệc + `PLAYER_NAME` do bar bơm) → mỗi buổi tiệc một giải cố định. Icon `spPrize(id)`.
+- bar.js `recordYepPrize()`: lần đầu thấy `YEP_PRIZE` của ngày đó → `yepPrizes[ngày]`, `yepCoins += xu` (key riêng của
+  bar; `coinBalance` trong career.js đã cộng `yepCoins`), `seenEvents[22]` (sổ sưu tầm mục 22 "Tiệc tất niên", hiếm).
+- Soát: `YEP=1 node tools/peek.js working --t 5000|25000|40000` · `PNAME=Lan` đổi giải · `DATE=2026-12-25T17:00 … --hour 17`.
+
 ## Cách test (không có framework)
 
 - **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.
@@ -432,7 +444,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 **KHO Ý TƯỞNG (12/11/2026, làm dần — ưu tiên ★):**
 - ✅ **Thanh "Sếp nghi ngờ"** (đã làm, nhánh `feat/sep-nghi-ngo` — xem mục riêng bên dưới).
 - ✅ **Truyện 4 khung** (đã làm, nhánh `feat/comic-4-khung`): tab "Truyện 4 khung" trong cửa sổ Tổng kết.
-- ★ **Tiệc cuối năm (YEP)**: sân khấu, bốc thăm — trúng chảo chống dính (thường) / xe máy (siêu hiếm). Hợp mùa 12-1.
+- ✅ **Tiệc cuối năm (YEP)** (đã làm, nhánh `feat/tiec-cuoi-nam` — xem mục riêng).
 - Sự kiện công sở VN: team building (thứ 6 cuối tháng, áo đồng phục, sếp cầm loa) · đi muộn gặp sếp ở thang máy ·
   group chat công ty 23h ("Mọi người ơi…") · cúng thần tài mùng 1/15 âm · đặt cơm trưa chung 11h45 ·
   lương về trễ (F5 app ngân hàng) · mất mạng cả công ty (đứng dậy đi pha cà phê).

@@ -213,7 +213,9 @@ function loop(t) {
   // vừa bị gọi lên phòng → cảnh riêng đè trạng thái hiện tại (XEM THỬ thì không)
   globalThis.BOSS_CALL = !demoState && !!cfg && Date.now() - (cfg.bossCallAt || 0) < BOSS_CALL_MS;
   trackEvent(state, t);
+  globalThis.PLAYER_NAME = (cfg && cfg.name) || "";                // giải tiệc cuối năm cố định theo tên
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
+  recordYepPrize();
   placeSpeech(t);
 }
 
@@ -250,6 +252,23 @@ function trackEvent(state, t) {
   const upd = { seenEvents: seen };
   if (type === 3) upd.bossScoldToday = (cfg.bossScoldToday || 0) + 1;
   chrome.storage.local.set(upd);
+}
+
+// TIỆC CUỐI NĂM: cảnh công bố giải (globalThis.YEP_PRIZE) → ghi MỘT lần mỗi buổi tiệc: yepPrizes[ngày],
+// xu thưởng vào yepCoins (key riêng của bar — background/shop không ghi), sổ sưu tầm mục 22
+function recordYepPrize() {
+  const p = globalThis.YEP_PRIZE;
+  if (!p || demoState || !cfg || p.day === "demo") return;
+  const got = cfg.yepPrizes || {};
+  if (got[p.day]) return;
+  const seen = { ...(cfg.seenEvents || {}) };
+  seen[22] = (seen[22] || 0) + 1;
+  const upd = { yepPrizes: { ...got, [p.day]: { id: p.id, name: p.name } }, yepCoins: (cfg.yepCoins || 0) + p.coins, seenEvents: seen };
+  Object.assign(cfg, upd);                                         // chặn ghi lặp ở khung kế tiếp
+  chrome.storage.local.set(upd);
+  const sp = $("#speech");
+  sp.hidden = false; sp.textContent = `Trúng ${p.name.toLowerCase()}! (+${p.coins} xu)`;
+  speechTimer = performance.now();
 }
 
 async function init() {
@@ -293,7 +312,7 @@ chrome.storage.onChanged.addListener((changes) => {
     speechTimer = performance.now();
   }
   if (changes.reason && !demoState) $("#stateLabel").title = cfg.reason || "";
-  if (changes.careerMinutes || changes.coinPoints || changes.coinsBonus || changes.coinsSpent) {
+  if (changes.careerMinutes || changes.coinPoints || changes.coinsBonus || changes.coinsSpent || changes.yepCoins) {
     updateCareer();
     if (changes.careerMinutes) checkPromo();
   }

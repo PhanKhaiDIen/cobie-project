@@ -89,7 +89,7 @@ function hoursLeftText(hoursLeft) {
   return d > 44 ? `${h} giờ (~${Math.round(d / 22)} tháng)` : `${h} giờ (~${d} ngày làm)`;
 }
 function coinBalance(cfg) {
-  return Math.floor((cfg.coinPoints || 0) / POINTS_PER_COIN) + (cfg.coinsBonus || 0) - (cfg.coinsSpent || 0);
+  return Math.floor((cfg.coinPoints || 0) / POINTS_PER_COIN) + (cfg.coinsBonus || 0) + (cfg.yepCoins || 0) - (cfg.coinsSpent || 0);
 }
 function ownedDecorOf(cfg) {
   const own = new Set(cfg.ownedDecor || []);

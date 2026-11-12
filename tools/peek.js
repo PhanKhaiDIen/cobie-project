@@ -184,6 +184,8 @@ if (E.LEVEL || E.DECOR) {
 if (E.SITE) globalThis.SLACK_SITE = E.SITE;   // cảnh lướt mạng: SITE=youtube.com | tiktok.com | shopee.vn …
 if (E.PROMO) globalThis.PROMO = { name: RANKS[Math.max(1, +(E.LEVEL || 1))].name };
 if (E.KPIGIFT) globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true };   // hộp quà KPI
+if (E.YEP) globalThis.FORCE_YEP = true;   // tiệc cuối năm (--t: 5000 phát biểu, 25000 bốc thăm, 40000 trúng giải)
+if (E.PNAME) globalThis.PLAYER_NAME = E.PNAME;   // tên mình → đổi giải YEP
 if (E.BOSSCALL) globalThis.BOSS_CALL = true;   // phòng giám đốc (thanh Sếp nghi ngờ đầy)
 if (E.SUSP) globalThis.SUSPICION = +E.SUSP;    // ≥ 70 → sếp ghé bàn dày hơn khi lướt mạng
 globalThis.WORK_STATS = { workMin: 120, continuous: +(E.CONT || 10), tabs: +(E.TABS || 8), meetMin: +(E.MEET || 0),

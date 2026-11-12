@@ -1953,6 +1953,130 @@ function sceneBossRoom(ctx, av, f, t, W, H) {
   ctx.fillStyle = "#C8322B"; ctx.font = "bold 8px monospace"; ctx.fillText(msg, x0 + 4, 10);
 }
 
+// TIỆC CUỐI NĂM (YEP): thứ 6 cuối cùng của tháng 12 + thứ 6 cách Tết 7-13 ngày, 16h-22h, đè cảnh văn phòng.
+// Vòng 60 giây: sếp phát biểu (0-18s) → bốc thăm hộp may mắn (18-32s) → công bố giải của MÌNH (32-60s).
+// Giải cố định theo ngày tiệc + tên (globalThis.PLAYER_NAME do bar bơm) — mở lại vẫn ra đúng giải đó.
+const YEP_PRIZES = [   // [id, tên, trọng số / 100, xu thưởng]
+  ["moto", "XE MÁY", 2, 300], ["phone", "ĐIỆN THOẠI ĐỜI MỚI", 4, 200], ["rice", "NỒI CƠM ĐIỆN", 14, 60],
+  ["voucher", "VOUCHER 500K", 14, 60], ["fan", "QUẠT MÁY", 14, 40], ["flask", "BÌNH GIỮ NHIỆT", 18, 30],
+  ["noodle", "THÙNG MÌ TÔM", 16, 30], ["pan", "CHẢO CHỐNG DÍNH", 18, 30],
+];
+function yepDayKey(d) {                         // "YYYY-MM-DD" nếu d là ngày tiệc, không thì null
+  if (d.getDay() !== 5) return null;
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  if (d.getMonth() === 11 && d.getDate() + 7 > 31) return key;                 // thứ 6 cuối cùng tháng 12
+  const day0 = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  for (const s of TET_DATES) {
+    const before = (new Date(s + "T00:00:00") - day0) / 86400000;
+    if (before >= 7 && before <= 13) return key;                               // thứ 6 trước Tết ~1-2 tuần
+  }
+  return null;
+}
+function yepNow() {
+  if (globalThis.FORCE_YEP) return true;
+  const hr = realHour();
+  return hr >= 16 && hr < 22 && !!yepDayKey(realDate());
+}
+function yepPrize() {
+  const seed = (yepDayKey(realDate()) || "demo") + "|" + (globalThis.PLAYER_NAME || "");
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
+  let r = (h >>> 0) % 100;
+  for (const p of YEP_PRIZES) { if (r < p[2]) return p; r -= p[2]; }
+  return YEP_PRIZES[YEP_PRIZES.length - 1];
+}
+function spPrize(ctx, id, x, y) {               // biểu tượng giải ~16×12, (x,y) = góc trên-trái
+  const O = "#1E1826";
+  if (id === "moto") spSil(ctx, x, y, [[2, 6, 12, 3, "#C8322B"], [9, 3, 4, 3, "#C8322B"], [0, 8, 5, 5, "#2A2A33"], [11, 8, 5, 5, "#2A2A33"], [4, 4, 5, 2, "#3A3A46"]], O);
+  else if (id === "phone") spSil(ctx, x + 4, y, [[0, 0, 8, 13, "#2A2A33"], [1, 1, 6, 10, "#6FA8DC"]], O);
+  else if (id === "rice") spSil(ctx, x + 1, y + 2, [[0, 3, 14, 9, "#F2EFE8"], [1, 0, 12, 3, "#D8D4CC"], [6, -1, 2, 1, "#2A2A33"], [3, 6, 8, 2, "#E0588A"]], O);
+  else if (id === "voucher") spSil(ctx, x, y + 3, [[0, 0, 16, 8, "#F2C14E"], [5, 0, 1, 8, "#C8322B"], [8, 2, 6, 1, "#8A6510"], [8, 5, 4, 1, "#8A6510"]], O);
+  else if (id === "fan") spSil(ctx, x + 2, y, [[2, 0, 8, 8, "#BCD8F0"], [5, 3, 2, 2, "#4F6BD8"], [5, 8, 2, 4, "#8A8FA0"], [2, 12, 8, 1, "#8A8FA0"]], O);
+  else if (id === "flask") spSil(ctx, x + 5, y, [[0, 2, 6, 11, "#4EC9A8"], [1, 0, 4, 2, "#2A2A33"], [1, 5, 4, 1, "#7EE0C4"]], O);
+  else if (id === "noodle") spSil(ctx, x, y + 2, [[0, 0, 16, 10, "#E0A23C"], [2, 2, 12, 4, "#C8322B"], [4, 7, 8, 1, "#8A6510"]], O);
+  else spSil(ctx, x, y + 5, [[0, 0, 11, 5, "#2A2A33"], [1, 1, 9, 2, "#4A4A55"], [11, 1, 6, 2, "#5C4332"]], O);   // chảo
+}
+function sceneYEP(ctx, av, f, t, W, H) {
+  const fy = H - 10, cy = fy - 48, wide = W > 560;
+  const ph = (t % 60000) / 1000;
+  px(ctx, 0, 0, W, H, "#1B1424");                                  // hội trường tối
+  const sL = (W * 0.5 - 70) | 0, sW = 140, sY = fy - 8;            // sân khấu
+  for (let x = sL; x < sL + sW; x += 6) px(ctx, x, 0, 4, sY, x % 12 ? "#8C1F2B" : "#A8283A");   // rèm đỏ
+  px(ctx, sL - 4, 0, sW + 8, 4, "#5E1520");
+  // băng rôn: tên tiệc; lúc công bố đổi thành giải của mình (nhấp nháy, giải đặc biệt nền vàng)
+  const prize = yepPrize(), revealing = ph >= 32, special = prize[2] <= 4;
+  const banner = revealing ? (special ? "GIẢI ĐẶC BIỆT: " : "TRÚNG: ") + prize[1] + "!" : "TIỆC TẤT NIÊN " + realDate().getFullYear();
+  const bnW = Math.max(sW - 28, banner.length * 5 + 12), bnX = ((W - bnW) / 2) | 0;
+  px(ctx, bnX, 6, bnW, 14, "#F2C14E"); px(ctx, bnX + 1, 7, bnW - 2, 12, revealing && special && f % 2 ? "#F2C14E" : "#C8322B");
+  ctx.fillStyle = revealing && f % 2 ? "#FBE79B" : "#FFF3D6"; ctx.font = "bold 8px monospace"; ctx.textAlign = "center";
+  ctx.fillText(banner, W / 2, 16); ctx.textAlign = "left";
+  dither(ctx, sL + 30, 20, 80, sY - 20, "#F5E3C0", 2);             // đèn rọi
+  px(ctx, sL - 6, sY, sW + 12, 8, "#4A2E1E"); px(ctx, sL - 6, sY, sW + 12, 1, "#9C6E48");
+  for (let i = 0; i < 8; i++) px(ctx, sL + i * 18 + 4, sY + 3, 3, 2, f % 2 === i % 2 ? "#F2C14E" : "#8A6510");   // đèn viền
+  groundBand(ctx, W, H, "#2E2240", "#281E38", "#3E3058", "#C8322B");
+  const flags = ["#E0588A", "#F2C14E", "#4EC9A8", "#4F6BD8"];       // dây cờ hai bên
+  for (let x = 4, k = 0; x < W; x += 16, k++) if (x < sL - 6 || x > sL + sW + 6) px(ctx, x, 4 + (k % 2), 7, 6, flags[k % 4]);
+  // bàn tròn khăn trắng phía sau khán giả
+  const tables = wide ? [0.08, 0.22, 0.78, 0.92] : [0.1, 0.9];
+  tables.forEach((r) => {
+    const tx = (W * r - 14) | 0;
+    px(ctx, tx, fy - 20, 28, 4, "#F5EFDD"); px(ctx, tx + 2, fy - 16, 24, 6, "#E8E3D6");
+    px(ctx, tx + 5, fy - 24, 3, 4, "#F2C14E"); px(ctx, tx + 13, fy - 25, 4, 5, "#6FA8DC"); px(ctx, tx + 21, fy - 24, 3, 4, "#E0588A");
+  });
+  // SẾP trên sân khấu cầm mic
+  const bx = sL + 30, by = sY - 48;
+  const talking = ph < 18, drawing = ph >= 18 && ph < 32, reveal = ph >= 32;
+  drawChar(ctx, BOSS, talking && f % 6 < 3 ? BODY_SCOLD1 : BODY_STAND, "happy", bx, by, 2.0, false);
+  px(ctx, bx + 24, by + 18, 2, 6, "#2A2A33"); px(ctx, bx + 23, by + 16, 4, 3, "#4A4A55");      // mic
+  // hộp bốc thăm: lắc khi đang bốc
+  const shake = drawing ? (f % 2 ? 1 : -1) : 0, hx = sL + 92 + shake, hy = sY - 18;
+  spSil(ctx, hx, hy, [[0, 4, 20, 14, "#C8322B"], [-1, 0, 22, 4, "#E0588A"], [8, 6, 4, 8, "#F2C14E"]]);
+  if (!reveal) { ctx.fillStyle = "#FFF3D6"; ctx.font = "bold 8px monospace"; ctx.fillText("?", hx + 8, hy + 16); }
+  // khán giả: đồng nghiệp đứng vỗ tay / nhảy khi công bố
+  const crowd = wide ? [0.12, 0.26, 0.74, 0.88] : [0.08, 0.84];
+  crowd.forEach((r, i) => {
+    const who = (globalThis.FRIENDS && globalThis.FRIENDS[i] && globalThis.FRIENDS[i].av) || STAFF[i % STAFF.length];
+    const pose = reveal ? ((f + i) % 2 ? BODY_DANCE1 : BODY_DANCE2) : drawing ? BODY_STAND : (f + i) % 4 < 2 ? BODY_STAND : BODY_COFFEE;
+    drawChar(ctx, who, pose, "happy", (W * r - 16) | 0, cy, 2.0, r > 0.5);
+  });
+  // MÌNH đứng trước sân khấu bên trái; trúng giải thì nhảy + giải bay trên đầu
+  const mx = sL - 38;
+  drawChar(ctx, av, reveal ? (f % 2 ? BODY_DANCE1 : BODY_DANCE2) : BODY_STAND, reveal ? "happy" : "focus", mx, cy, 2.0, false);
+  globalThis.YEP_PRIZE = reveal ? { day: yepDayKey(realDate()) || "demo", id: prize[0], name: prize[1], coins: prize[3] } : null;
+  if (drawing) {                                                   // trống dồn: số nhảy loạn trên hộp
+    ctx.fillStyle = f % 2 ? "#F2C14E" : "#FFFFFF"; ctx.font = "bold 8px monospace";
+    ctx.fillText(String((f * 37) % 90 + 10), hx + 3, hy - 4);
+  }
+  if (reveal) {
+    const k = Math.min(1, (ph - 32) / 2.5);                         // giải bay từ hộp xuống tay mình
+    const gx = (hx + 2 + (mx + 8 - hx - 2) * k) | 0, gy = (hy - 14 - Math.sin(k * 3.14) * 16 + (k >= 1 ? 0 : 0)) | 0;
+    if (k >= 1) for (let i = 0; i < 6; i++) {                       // lấp lánh
+      const a = f + i * 2;
+      px(ctx, gx + 8 + Math.round(Math.cos(a) * 12), gy + 6 + Math.round(Math.sin(a) * 8), 2, 2, i % 2 ? "#FBE79B" : "#FFFFFF");
+    }
+    spPrize(ctx, prize[0], gx, k >= 1 ? cy - 16 + (f % 2) : gy);
+    globalThis.SCENE_BUBBLE = true;                                 // lời công bố nằm trên băng rôn
+    for (let i = 0; i < Math.ceil(W / 30); i++) {                   // pháo giấy
+      const cx2 = (i * 47 + 11) % W, cy2 = ((t / 11 + i * 53) % (H + 10)) - 5;
+      px(ctx, cx2, cy2 | 0, 2, 3, flags[i % 4]);
+    }
+  } else if (talking) {
+    globalThis.SCENE_BUBBLE = true;
+    const lines = ["CẢM ƠN CẢ NHÀ MỘT NĂM VẤT VẢ!", "NĂM SAU KPI GẤP ĐÔI NHA!", "GIỜ LÀ PHẦN BỐC THĂM!!"];
+    const msg = lines[Math.min(2, Math.floor(ph / 6))], bw = msg.length * 5 + 8;
+    const x0 = Math.max(2, Math.min(bx + 34, W - bw - 2)), y0 = by + 4;   // cạnh đầu sếp, không che mặt
+    px(ctx, x0 - 1, y0 - 1, bw + 2, 13, "#1E1826"); px(ctx, x0, y0, bw, 11, "#FFFFFF");
+    px(ctx, x0 - 3, y0 + 4, 3, 3, "#1E1826");
+    ctx.fillStyle = "#2A3A7A"; ctx.font = "bold 8px monospace"; ctx.fillText(msg, x0 + 4, y0 + 8);
+  } else {
+    globalThis.SCENE_BUBBLE = true;
+    const msg = "BỐC THĂM" + ".".repeat(1 + (f % 3)), bw = 58;
+    px(ctx, hx + 22, hy - 14, bw + 2, 13, "#1E1826"); px(ctx, hx + 23, hy - 13, bw, 11, "#FFFFFF");
+    ctx.fillStyle = "#C8322B"; ctx.font = "bold 8px monospace"; ctx.fillText(msg, hx + 27, hy - 5);
+  }
+}
+
 function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   Wr = Wr | 0; Hr = Hr | 0;
   const W = Math.floor(Wr / SCENE_SCALE), H = Math.floor(Hr / SCENE_SCALE);
@@ -1964,7 +2088,10 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   const f = Math.floor(t / 280);
   ctx.clearRect(0, 0, W, H);
   if (globalThis.BOSS_CALL) state = "bosscall";                     // bị gọi lên phòng: đè mọi cảnh
+  else if ((state === "working" || state === "overtime" || state === "slacking") && yepNow()) state = "yep";
+  globalThis.YEP_PRIZE = null;
   switch (state) {
+    case "yep":      sceneYEP(ctx, av, f, t, W, H); break;
     case "bosscall": sceneBossRoom(ctx, av, f, t, W, H); break;
     case "working":  sceneWork(ctx, av, f, t, W, H); break;
     case "overtime": sceneOT(ctx, av, f, t, W, H); break;
