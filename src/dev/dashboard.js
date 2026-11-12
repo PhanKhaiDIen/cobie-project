@@ -82,7 +82,10 @@ const HOLIDAY_NAMES = {
   reunif: "30/4", national: "2/9", midautumn: "Trung thu", women2010: "20/10", teacher: "20/11", sale: "Sale ngày đôi",
 };
 Object.entries(HOLIDAY_NAMES).forEach(([id, nm]) => SPECIAL.push(["Lễ: " + nm, "working", { FORCE_HOLIDAY: id }, 24000, true]));
-const SPECIAL_FLAGS = ["FORCE_YEP", "BOSS_CALL", "PROMO", "FORCE_VN", "SLACK_SITE", "SUSPICION", "FORCE_HOLIDAY"];
+const SPECIAL_FLAGS = ["FORCE_YEP", "BOSS_CALL", "PROMO", "FORCE_VN", "SLACK_SITE", "SUSPICION", "FORCE_HOLIDAY", "FORCE_DECOR"];
+// "Chỉ trang trí": nút Lễ ép FORCE_DECOR thay FORCE_HOLIDAY — xem những ngày treo trang trí mà chưa tới cao điểm
+// (không người đi lại, không thoại, không tuyết / pháo hoa)
+let decorOnly = false;
 let special = null;          // { i, st } — st = đồng hồ riêng của cảnh (ms), tua / tạm dừng như sự kiện
 let userHour = false;        // đã kéo thanh giờ → không tự ép 10h nữa
 const spGrid = $("#spGrid");
@@ -106,6 +109,12 @@ spOff.onclick = () => {
   spGrid.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
 };
 spGrid.appendChild(spOff);
+const decoBtn = document.createElement("button");
+decoBtn.className = "chip natural";
+decoBtn.textContent = "Lễ: chỉ trang trí";
+decoBtn.title = "Bật: các nút Lễ chỉ hiện trang trí (ngày trước / sau cao điểm), không có hoạt cảnh";
+decoBtn.onclick = () => { decorOnly = !decorOnly; decoBtn.classList.toggle("on", decorOnly); };
+spGrid.appendChild(decoBtn);
 grid.addEventListener("click", () => {                  // bấm sự kiện văn phòng → tắt cảnh đặc biệt
   if (!forced) return;
   special = null;
@@ -136,6 +145,7 @@ function applySpecial() {
   if (!special) { if (!userHour) globalThis.FORCE_HOUR = null; return null; }
   const [, state, flags, , day] = SPECIAL[special.i];
   Object.assign(globalThis, flags);
+  if (decorOnly && flags.FORCE_HOLIDAY) { globalThis.FORCE_DECOR = flags.FORCE_HOLIDAY; globalThis.FORCE_HOLIDAY = null; }
   if (!userHour && !("FORCE_HOUR" in flags)) globalThis.FORCE_HOUR = day ? 10 : null;
   return state;
 }
@@ -262,9 +272,9 @@ function refreshDays() {
   const from = globalThis.FORCE_DATE ? new Date(globalThis.FORCE_DATE) : new Date();
   const out = [];
   const saved = globalThis.FORCE_DATE;
-  const savedHol = globalThis.FORCE_HOLIDAY;
-  globalThis.FORCE_HOLIDAY = null;                         // lịch tính theo ngày thật, không theo nút ép lễ
-  let prevHol = null;
+  const savedHol = globalThis.FORCE_HOLIDAY, savedDeco = globalThis.FORCE_DECOR;
+  globalThis.FORCE_HOLIDAY = globalThis.FORCE_DECOR = null;   // lịch tính theo ngày thật, không theo nút ép lễ
+  let prevHol = null, prevDeco = null;
   for (let i = 0; i < 200 && out.length < 10; i++) {
     const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, 12);
     const dow = d.getDay(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
@@ -274,15 +284,17 @@ function refreshDays() {
     if ((ld === 1 || ld === 15) && dow !== 0 && dow !== 6) tags.push((ld === 1 ? "mùng 1" : "rằm") + " — cúng thần tài đầu ca");
     if (dow === 5 && d.getDate() + 7 > dim && !yepDayKey(d)) tags.push("team building chiều");
     globalThis.FORCE_DATE = d.toISOString();
-    const sale = saleDay(), hl = holiday();
+    const sale = saleDay(), hl = holiday(), dc = holidayDecor();
     globalThis.FORCE_DATE = saved;
+    if (dc && dc !== "sale" && dc !== prevDeco && dc !== hl) tags.push("treo trang trí " + HOLIDAY_NAMES[dc]);
+    prevDeco = dc;
     if (sale) tags.push("săn sale " + sale);
     const multiDay = ["tet", "xmas", "halloween", "midautumn", "reunif", "national"].includes(hl);
     if (hl && hl !== "sale" && hl !== prevHol) tags.push((multiDay ? "bắt đầu " : "ngày ") + HOLIDAY_NAMES[hl]);
     prevHol = hl;
     if (tags.length) out.push(`<div><em>${d.getDate()}/${d.getMonth() + 1}</em> — ${tags.join(" · ")}</div>`);
   }
-  globalThis.FORCE_HOLIDAY = savedHol;
+  globalThis.FORCE_HOLIDAY = savedHol; globalThis.FORCE_DECOR = savedDeco;
   $("#daysList").innerHTML = out.join("") || "<div>…</div>";
 }
 refreshDays();
