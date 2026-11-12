@@ -1,7 +1,8 @@
 // ===== HỆ SPRITE v9 — nhân vật Codex 2 LỚP: THÂN (bộ đồ) + ĐẦU (kiểu tóc), nhuộm theo ĐỘ SÁNG =====
-// body-v9.png 6144×144: 8 bộ đồ × 12 tư thế (10-11 = đi ngang nhìn phải) × khung 64×72, 2 hàng (0 nam / 1 nữ). Vùng đầu đã xoá.
+// body-v9.png 8192×144: 8 bộ đồ × 16 tư thế (10-12 = đi ngang nhìn phải, 13 vỗ tay, 14 vẫy tay, 15 vươn vai ngồi)
+//   × khung 64×72, 2 hàng (0 nam / 1 nữ). Vùng đầu đã xoá.
 // head-v9.png 1280×144: 10 kiểu tóc × [chính diện, nghiêng] × khung 64×72 — vẽ chồng lên thân,
-//   tư thế ≥ 8 (ngồi, đi ngang) dùng bản nghiêng. Đầu nằm cùng chỗ ở mọi tư thế (headDy = 0).
+//   tư thế trong SIDE_POSES (ngồi, đi ngang, vươn vai) dùng bản nghiêng. Đầu nằm cùng chỗ ở mọi tư thế (headDy = 0).
 // Nguồn: design/forge (Codex → gen-wardrobe.py → build-wardrobe.py) — đừng sửa tay.
 // Vật liệu nhuộm được = màu cờ mang độ sáng v, runtime: màu = tông chọn × v/160
 //   da (v,0,v) · tóc (0,v,v) · áo (0,v,0). Còn lại (viền, quần, váy, giày, cà vạt) giữ nguyên.
