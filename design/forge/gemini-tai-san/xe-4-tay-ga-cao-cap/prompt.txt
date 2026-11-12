@@ -1,0 +1,8 @@
+Create ONE game asset image: A premium large automatic scooter (generic luxury scooter): glossy black body with gold trim lines, long flat seat, sharp LED headlight, big wheels with gold rims, no brand marks.
+
+STYLE (match the attached reference image exactly): chunky pixel art game asset, the SAME pixel size, the same dark 1-pixel outline weight and the same soft cel shading (2-3 tones per material, light from the top-left) as the attached office-worker character sprite. Cosy, warm, slightly cute Vietnamese office-life game look, readable at small size, clean silhouette, no dithering noise, no anti-aliased blur.
+VIEW: flat orthographic SIDE view, the vehicle faces RIGHT (front of the vehicle on the right side of the image), both wheels touching the ground line, NO perspective, NO 3/4 angle, the ground line is perfectly horizontal at the bottom.
+SCALE: the attached character is the scale reference (he is 1 'person' tall). Its seat is at the knee height of a standing person; the scooter is 1.1 people long.
+FRAMING: the whole object fully visible and centred, nothing cropped, the object fills about 80% of the image.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the object, no ground shadow, no floor, no sky, no glow.
+DO NOT draw: any person or rider, text, letters, numbers, logos, brand names, license plate characters, watermark, signature, UI, border or frame.

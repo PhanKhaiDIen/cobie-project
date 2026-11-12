@@ -1,0 +1,8 @@
+Create ONE game asset image: A narrow two-storey Vietnamese rented room with a mezzanine (phong tro co gac): beige plaster walls, a terracotta roof edge, a folding steel accordion gate on the ground floor, a small window with a flower pot on the upper floor, an air-conditioner outdoor unit on the wall, a lit window next to the gate.
+
+STYLE (match the attached reference image exactly): chunky pixel art game asset, the SAME pixel size, the same dark 1-pixel outline weight and the same soft cel shading (2-3 tones per material, light from the top-left) as the attached office-worker character sprite. Cosy, warm, slightly cute Vietnamese office-life game look, readable at small size, clean silhouette, no dithering noise, no anti-aliased blur.
+VIEW: flat orthographic FRONT view of the facade (like a side-scrolling platformer background building), NO perspective, NO 3/4 angle, the ground line is perfectly horizontal at the bottom.
+SCALE: the attached character is the scale reference (he is 1 'person' tall). The gate is 1.3 people tall; the building is about 1.4 people wide and 1.4 people tall (slightly taller than wide).
+FRAMING: the whole object fully visible and centred, nothing cropped (the very top of a tall tower may touch the top edge), the object fills about 80% of the image.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the object, no ground shadow, no floor, no sky, no glow.
+DO NOT draw: any person or rider, text, letters, numbers, logos, brand names, license plate characters, watermark, signature, UI, border or frame.
