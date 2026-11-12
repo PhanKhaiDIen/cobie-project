@@ -322,6 +322,17 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   scratchpad `kpi-sim.js` (giả Date + chrome.*, `new Function` trên mã background, chạy detect(true) mỗi phút 8h-20h).
 - Soát cảnh: `KPIGIFT=1 node tools/peek.js working --t 2000`.
 
+## Truyện 4 khung (12/11/2026)
+
+- recap.js `comicPanels()` chọn 4 cảnh theo số liệu hôm nay: (1) sáng vào ca / thứ Hai cà phê · (2) họp ≥ 30' → phòng họp,
+  có giải lao → pantry, không thì shipper trà sữa (ev 17) · (3) bị gọi lên phòng → `BOSS_CALL`, lướt ≥ 10' → slacking `t=5600`
+  (sếp đứng sau lưng), bị la → ev 3, không thì cày deadline · (4) tăng ca ≥ 30' → OT 21h30, đủ KPI → hộp quà, không thì về nhà.
+- `drawComic()` vẽ mỗi khung bằng renderStrip 480×192 → phóng ĐÚNG ×2 (160×64 pixel thẻ); ép cờ toàn cục
+  (`PANEL_FLAGS`: FORCE_HOUR/FORCE_EVENT/BOSS_CALL/PROMO/SLACK_SITE/…) rồi trả lại như cũ. `t < 10000` = chu kỳ 0 chưa
+  có sự kiện ngẫu nhiên. Lưu ảnh: `dong-nghiep-ao-truyen-<ngày>.png`.
+- Soát không cần Chrome: chép recap.html thành trang thử có `chrome.*` giả (storage.get trả số liệu mẫu), mở qua
+  launch.json "static", bấm tab, rồi thay body bằng `<img src=canvas.toDataURL()>` để xem đủ khung.
+
 ## Cách test (không có framework)
 
 - **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.
@@ -420,7 +431,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 
 **KHO Ý TƯỞNG (12/11/2026, làm dần — ưu tiên ★):**
 - ✅ **Thanh "Sếp nghi ngờ"** (đã làm, nhánh `feat/sep-nghi-ngo` — xem mục riêng bên dưới).
-- ★ **Comic 4 khung cuối ngày**: tự ghép 4 khoảnh khắc trong ngày (renderStrip) → ảnh để đăng story.
+- ✅ **Truyện 4 khung** (đã làm, nhánh `feat/comic-4-khung`): tab "Truyện 4 khung" trong cửa sổ Tổng kết.
 - ★ **Tiệc cuối năm (YEP)**: sân khấu, bốc thăm — trúng chảo chống dính (thường) / xe máy (siêu hiếm). Hợp mùa 12-1.
 - Sự kiện công sở VN: team building (thứ 6 cuối tháng, áo đồng phục, sếp cầm loa) · đi muộn gặp sếp ở thang máy ·
   group chat công ty 23h ("Mọi người ơi…") · cúng thần tài mùng 1/15 âm · đặt cơm trưa chung 11h45 ·

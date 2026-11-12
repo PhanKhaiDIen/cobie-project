@@ -123,6 +123,72 @@ function drawCard() {
   g.textAlign = "left";
 }
 
+/* ---------- TRUYỆN 4 KHUNG: một ngày của mình kể bằng 4 cảnh thật ---------- */
+// Mỗi khung = renderStrip với giờ / sự kiện / cờ ép (FORCE_HOUR, FORCE_EVENT, BOSS_CALL, PROMO…) chọn theo
+// số liệu hôm nay. Cảnh vẽ vào canvas 480×192 rồi phóng đúng ×2 (= 160×64 pixel thẻ) để giữ pixel sắc.
+const PANEL_FLAGS = ["FORCE_HOUR", "FORCE_EVENT", "BOSS_CALL", "PROMO", "SLACK_SITE", "SLACK_DEMO", "SUSPICION", "WORK_STATS"];
+function comicPanels() {
+  const work = cfg.workMinutesToday || 0, meet = cfg.meetingMinutesToday || 0, slack = cfg.slackMinutesToday || 0;
+  const ot = cfg.overtimeMinutesToday || 0, calls = cfg.bossCallsToday || 0, scold = cfg.bossScoldToday || 0;
+  const qs = cfg.quests || [], kpiAll = qs.length && qs.every((q) => q.done);
+  const ws = Number(cfg.workStart ?? 9), we = Number(cfg.workEnd ?? 18);
+  const monday = new Date().getDay() === 1;
+  const p = [];
+  // 1. buổi sáng
+  p.push({ state: "working", hour: ws - 0.3, t: 4000,
+    cap: monday ? "Sáng thứ Hai. Cà phê là chân ái." : `${ws}h kém — vào ca, mở máy.` });
+  // 2. giữa buổi
+  if (meet >= 30) p.push({ state: "meeting", hour: ws + 1.5, t: 4000, cap: `Họp ${hm(meet)}. "5 phút thôi mà…"` });
+  else if ((cfg.breaksToday || 0) > 0) p.push({ state: "break", hour: 10.5, t: 4000, cap: "Đứng dậy pha ly cà phê." });
+  else p.push({ state: "working", hour: 11, t: 4000, ev: { type: 17, k: 0.55 }, cap: "Trà sữa tới! Cả phòng sống lại." });
+  // 3. cao trào
+  if (calls > 0) p.push({ state: "working", hour: 14.5, t: 4000, call: true, cap: `Bị sếp gọi lên phòng${calls > 1 ? " " + calls + " lần" : ""}…` });
+  else if (slack >= 10) p.push({ state: "slacking", hour: 14.5, t: 5600, site: cfg.slackHost || "youtube.com", cap: `Lướt mạng ${hm(slack)}… sếp đi ngang.` });
+  else if (scold > 0) p.push({ state: "working", hour: 14.5, t: 4000, ev: { type: 3, k: 0.5 }, cap: "Có người ngủ gật. Sếp nổi giận." });
+  else p.push({ state: "working", hour: 15, t: 4000, deadline: true, cap: `Cày ${hm(cfg.longestStreakToday || work)} không rời ghế.` });
+  // 4. kết
+  if (ot >= 30) p.push({ state: "overtime", hour: 21.5, t: 4000, cap: `Tăng ca ${hm(ot)}. Văn phòng chỉ còn mình.` });
+  else if (kpiAll) p.push({ state: "working", hour: we - 0.5, t: 3000, gift: true, cap: "Đủ KPI — mở hộp quà!" });
+  else p.push({ state: "home", hour: we + 1, t: 4000, cap: "Tan làm. Về nhà thôi!" });
+  return p;
+}
+function drawComic() {
+  g.imageSmoothingEnabled = false;
+  R(0, 0, 180, 320, C.wood);
+  for (let y = 18; y < 320; y += 22) R(0, y, 180, 1, C.plank);
+  const name = cfg.name || "Bé Na", now = new Date();
+  box(10, 5, 160, 27, C.paper, C.paperLt, C.paperDk);
+  T("MỘT NGÀY CỦA " + name.toUpperCase(), 90, 18, name.length > 10 ? 40 : 48, C.ink, "center");
+  T(`${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} · ${RANKS[rankIndex(cfg.careerMinutes)].name}`, 90, 28, 32, C.mid, "center");
+  const saved = {};
+  PANEL_FLAGS.forEach((k) => (saved[k] = globalThis[k]));
+  globalThis.CAREER = careerForScene(cfg);
+  comicPanels().forEach((pn, i) => {
+    const y = 38 + i * 68;
+    box(10, y, 160, 64, "#14121F");
+    try {
+      globalThis.FORCE_HOUR = pn.hour; globalThis.FORCE_EVENT = pn.ev || null;
+      globalThis.BOSS_CALL = !!pn.call; globalThis.PROMO = pn.gift ? { msg: "ĐỦ KPI! +30 XU", gift: true } : null;
+      globalThis.SLACK_SITE = pn.site || ""; globalThis.SLACK_DEMO = false; globalThis.SUSPICION = 0;
+      globalThis.WORK_STATS = { workMin: pn.deadline ? 400 : 120, continuous: 10, tabs: cfg.maxTabsToday || 8,
+                                meetMin: cfg.meetingMinutesToday || 0, workEnd: Number(cfg.workEnd ?? 18) };
+      const strip = document.createElement("canvas");
+      strip.width = 480; strip.height = 192;
+      renderStrip(strip.getContext("2d"), cfg.avatar || {}, pn.state, pn.t, 480, 192);
+      g.drawImage(strip, 10 * U, y * U, 160 * U, 64 * U);
+    } catch (e) { fail(e); }
+    // ô lời dẫn kiểu truyện tranh: giấy kem góc dưới-trái + số khung
+    const cw = Math.min(150, pn.cap.length * 3.3 + 8);
+    box(12, y + 53, cw, 9, C.paperLt, null, C.paperDk);
+    T(pn.cap, 15, y + 60, 32, C.ink);
+    box(160, y + 2, 8, 8, C.stamp);
+    T(String(i + 1), 164, y + 8.5, 32, C.paperLt, "center");
+  });
+  PANEL_FLAGS.forEach((k) => (globalThis[k] = saved[k]));
+  T("đồng nghiệp ảo — một ngày công sở pixel", 90, 316, 32, C.paperDk, "center");
+  g.textAlign = "left";
+}
+
 /* ---------- sổ sưu tầm ---------- */
 function drawBook() {
   const seen = cfg.seenEvents || {};
@@ -147,7 +213,10 @@ function show(tab) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   $("#cardPane").hidden = tab === "book";
   $("#bookPane").hidden = tab !== "book";
-  try { if (tab === "book") drawBook(); else { mode = tab; drawCard(); } } catch (e) { fail(e); }
+  try {
+    if (tab === "book") drawBook();
+    else { mode = tab; if (tab === "comic") drawComic(); else drawCard(); }
+  } catch (e) { fail(e); }
 }
 document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
 
@@ -155,7 +224,7 @@ $("#saveBtn").onclick = () => cv.toBlob((blob) => {
   const a = document.createElement("a");
   const d = new Date();
   a.href = URL.createObjectURL(blob);
-  a.download = `dong-nghiep-ao-${mode === "day" ? "hom-nay" : "7-ngay"}-${d.getFullYear()}${d.getMonth() + 1}${d.getDate()}.png`;
+  a.download = `dong-nghiep-ao-${mode === "day" ? "hom-nay" : mode === "comic" ? "truyen" : "7-ngay"}-${d.getFullYear()}${d.getMonth() + 1}${d.getDate()}.png`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   $("#hint").textContent = "Đã lưu ảnh vào thư mục Tải xuống.";
