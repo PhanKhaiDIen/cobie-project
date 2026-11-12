@@ -104,9 +104,16 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 - `body-v9.png` 6656×144: 8 bộ đồ (`wear`) × 13 tư thế (`POSE_COUNT`) × khung 64×72, hàng 0 nam / 1 nữ;
   vùng đầu đã xoá. Tư thế 0-9 như v7; 10-11 = sải bước đi ngang (nhìn phải), 12 = chuyển chân
   (dùng cho cả nhịp 12 và 13 của chu kỳ đi 4 khung). Thiếu ô 12 → giữ khung sải 10-11; thiếu 10-11 → đi chính diện.
-- NPC model riêng `<model>-v9.png` 448×72 (`NPC_MODELS` = boss, cleaner): 7 cột đứng · sải A · chuyển ·
-  sải B · chuyển · hành động 1 · hành động 2 (sếp la / lao công lau). Khung sprites.js 14-15 = hành động.
-  Dựng bằng `build-npc.py` (bảng `MODELS`) từ ảnh trong `design/forge/gemini-<tên>/`.
+- NPC model riêng `<model>-v9.png` 1216×72 (`NPC_MODELS` = boss, cleaner, shipper, it): 7 cột đứng · sải A · chuyển ·
+  sải B · chuyển · hành động 1 · hành động 2 (sếp la / lao công lau; khung 14-15) + 6 ĐỘNG TÁC CÓ TÊN × 2 cột
+  (`ACTS` build-npc.py = `NPC_ACTS` charsheet.js: bow · give · clap · mic · carry · fix → khung 16 + 2·i,
+  `BODY_BOW1/2 … BODY_FIX1/2` sprites.js). Ô động tác trống → đứng; tư thế model không có (ngồi, gõ, nhảy) → thân thường.
+  Cảnh hỏi `npcHasAct(model, act)` để chỉ vẽ đạo cụ bằng code khi chưa có ảnh. Bảng màu tính từ 7 khung gốc (thêm
+  động tác không đổi màu sheet cũ). Dựng bằng `build-npc.py <model>` từ ảnh trong `design/forge/gemini-<tên>/`.
+- ẢNH ĐỘNG TÁC bằng Codex: `gen-npc-acts.py boss|shipper|it [tên…]` — edit ảnh nền (khung đi nghiêng của SẾP → cùng cỡ,
+  cùng chỗ, nhìn PHẢI) chỉ đổi tư thế, tay KHÔNG (đạo cụ lì xì / hoa / hộp do cảnh vẽ → một dáng dùng nhiều dịp).
+  Shipper / IT: ảnh đứng = edit nhân viên đã duyệt (wardrobe male-o03 / o02), khung đi = thay người trên khung đi
+  của sếp. Lượt chạy ở `design/forge/wardrobe-npc/` (không vào repo). ~200 ảnh = 1 lần đầy quota (số liệu 11/11).
   `head-v9.png` 1280×144: 10 kiểu tóc (`hair`) × [chính diện, nghiêng]; tư thế ≥ 8 dùng nghiêng.
   Đầu cùng chỗ ở mọi tư thế (headDy = 0). Runtime: tóc DƯỚI cằm vẽ trước thân (rủ sau vai,
   không che tay nhảy), phần trên cằm vẽ sau — `HEAD_SPLIT` [[30,30],[29,29]] trong charsheet.js.
@@ -515,7 +522,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Cardigan nữ (female-o07, ô wear 7 tư thế 10-12 trống trong body-v9) chưa có dáng đi ngang:
   cần 2 ảnh sải bước + 1 ảnh khép chân (ChatGPT, theo `design/forge/gemini-walkp/HUONG-DAN.txt`).
 - Comment đầu `src/art/charsheet.js` còn ghi "6144×144, 12 tư thế" — thực tế 6656×144, 13 tư thế.
-- NPC khác (shipper, IT, văn thư) có thể làm model riêng như sếp: thêm vào `MODELS` (build-npc.py)
+- Văn thư (COURIER) chưa có model riêng (shipper + IT đã có 12/11): thêm vào `MODELS` + `JOBS` (gen-npc-acts.py)
   + `NPC_MODELS` (charsheet.js) + `model: "<tên>"` trong scenes.
 - Dashboard Thử chưa có capybara và chọn loại trang lướt (SITE) — hiện thử bằng `tools/peek.js`. (Ngày giả đã có.)
 - Mặt theo tâm trạng (cười khi nhảy, cúi nhìn điện thoại) đã mất từ v9; tóc dựng/búi chạm mép khung.
