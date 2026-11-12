@@ -475,11 +475,12 @@ const ITGUY   = { model: "it", gender: 0, skin: 0, hair: 3, wear: 2, hairColor: 
    TRONG VP:   3 sếp la ngủ gật · 4 rời văn phòng · 5 uống nước · 6 đi WC · 7 văn thư giao giấy
                14 sếp đi tuần (ai lười vội cày) · 15 lao công đẩy xe · 16 mất điện
                17 shipper trà sữa · 18 sinh nhật · 19 IT sửa máy · 20 mèo văn phòng */
-// văn thư (sự kiện 7): chỗ đứng trao giấy ở từng bàn còn vừa màn hình, từ phải (cửa) sang trái — đứng SAU LƯNG
-// ghế (bên trái người ngồi, không bị màn hình che), quay PHẢI về phía người nhận. Trả về [{x, sx}] (sx = chỗ ngồi).
+// văn thư (sự kiện 7): chỗ đứng trao giấy ở từng bàn còn vừa màn hình, từ phải (cửa) sang trái — đứng ở ĐẦU BÀN bên
+// phải, ĐỐI DIỆN người ngồi (người ngồi quay phải nhìn màn hình), quay TRÁI đưa giấy qua mặt bàn. Không đứng sau lưng
+// ghế (người dùng: "phải đưa trước mặt"), không đứng sát màn hình (bị che). Trả về [{x, sx}] (sx = chỗ ngồi).
 function COURIER_STOPS(W, SLOTS, wr) {
   return SLOTS.map((p) => ({ sx: (W * p) | 0 })).filter((s) => s.sx + 66 < wr)
-    .map((s) => ({ x: Math.max(0, s.sx - 30), sx: s.sx })).sort((a, b) => b.x - a.x);
+    .map((s) => ({ x: s.sx + 62, sx: s.sx })).sort((a, b) => b.x - a.x);
 }
 // (7 văn thư 30 giây: dừng giao giấy ở TỪNG bàn)
 const EVT_DUR = [9000, 9000, 20000, 13000, 11000, 12000, 16000, 30000,
@@ -1280,11 +1281,11 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     // quỳ sửa máy: máy tính ở bàn BÊN PHẢI chỗ quỳ → luôn quay phải (không theo hướng vừa đi vào)
     const turn = WALK_SIDE.includes(wPose) || [BODY_ACT1, BODY_ACT2, BODY_CARRY1, BODY_CARRY2].includes(wPose);
     const hop = walker.cheer && wm ? (Math.floor(t / 180) % 2) * 3 : 0;   // nhún nhảy ăn mừng
-    // trao giấy: đứng sau lưng ghế, người nhận ngồi BÊN PHẢI → luôn quay phải
-    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy - hop, 2.0, walker.give ? false : turn ? goLeft : false);
+    // trao giấy: đứng đầu bàn ĐỐI DIỆN người ngồi, người nhận ở BÊN TRÁI → luôn quay trái
+    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy - hop, 2.0, walker.give ? true : turn ? goLeft : false);
     if (walker.papers && walker.give) {                             // tờ giấy trên tay đưa ra
-      px(ctx, walker.x + 29, cy + 18, 9, 6, "#E8EDF2"); px(ctx, walker.x + 29, cy + 18, 9, 1, "#C9C4D4");
-      px(ctx, walker.x + 30, cy + 20, 7, 1, "#9AA2B5");
+      px(ctx, walker.x - 6, cy + 18, 9, 6, "#E8EDF2"); px(ctx, walker.x - 6, cy + 18, 9, 1, "#C9C4D4");
+      px(ctx, walker.x - 5, cy + 20, 7, 1, "#9AA2B5");
     } else if (walker.papers) {                                     // chồng tài liệu
       px(ctx, walker.x + 9, cy + 26, 13, 7, "#E8EDF2");
       px(ctx, walker.x + 9, cy + 26, 13, 1, "#C9C4D4");

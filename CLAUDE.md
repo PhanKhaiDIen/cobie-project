@@ -237,8 +237,9 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   Sự kiện nhắm slot: SLOT_EVENTS=[3,4,5,6,19] → chỗ NGẪU NHIÊN trong các NPC còn vừa màn hình (băm chu kỳ + loại,
   cố định cả lượt; `FORCE_EVENT.slot` / peek `SLOT=` ép chỗ), không bao giờ player. Người dùng: "sếp la nhân viên ngủ
   gật ngẫu nhiên không phải 1 người".
-  Văn thư (7, 30 giây): `COURIER_STOPS` — dừng ở TỪNG bàn (cả bàn mình) từ cửa sang trái, đứng sau lưng ghế quay phải
-  trao giấy (BODY_GIVE), để lại xấp giấy trên bàn đã giao; 25% cuối quay ra cửa.
+  Văn thư (7, 30 giây): `COURIER_STOPS` — dừng ở TỪNG bàn (cả bàn mình) từ cửa sang trái, đứng ĐẦU BÀN bên
+  phải (`sx + 62`) ĐỐI DIỆN người ngồi, quay trái trao giấy qua mặt bàn (BODY_GIVE) — người dùng: "phải đưa trước mặt",
+  không đứng sau lưng ghế; `sx + 30` thì bị màn hình che. Để lại xấp giấy trên bàn đã giao; 25% cuối quay ra cửa.
   LƯU Ý peek: `peek.js working ev:7` render 2 KHUNG (cảnh thường + sự kiện) — xem riêng sự kiện: `peek.js ev:7`.
   Walker đi SAU dãy bàn (bị bàn che chân = chiều sâu); riêng sếp la + IT đi lối TRƯỚC
   (walker.front). Hook test: `globalThis.FORCE_EVENT={type,k}`, `globalThis.FORCE_HOUR`.
