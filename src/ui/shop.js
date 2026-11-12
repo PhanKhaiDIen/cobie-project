@@ -1,14 +1,37 @@
-// CỬA HÀNG GÓC BÀN + LỘ TRÌNH THĂNG CHỨC — mở bằng nút 🛒 trên thanh.
-// Đọc / ghi chrome.storage.local (KHÔNG gửi đi đâu). Trang này chỉ ghi coinsSpent / ownedDecor /
-// deskDecor; xu kiếm được + kinh nghiệm do background.js ghi (xem src/shared/career.js).
+// CỬA HÀNG (TÀI SẢN + GÓC BÀN) + LỘ TRÌNH THĂNG CHỨC — mở bằng nút 🛒 trên thanh.
+// Đọc / ghi chrome.storage.local (KHÔNG gửi đi đâu). Trang này chỉ ghi coinsSpent / ownedDecor / deskDecor /
+// ownedAssets / house / vehicle; xu kiếm được + kinh nghiệm do background.js ghi (xem src/shared/career.js).
 const $ = (s) => document.querySelector(s);
 const pv = $("#preview"), pg = pv.getContext("2d");
 pg.imageSmoothingEnabled = false;
 let cfg = {};
-let trial = null;          // { slot, id } đang XEM THỬ trên ô xem trước (chưa mua)
+let trial = null;          // { slot, id } đang XEM THỬ trên ô xem trước (chưa mua) — tab tài sản: { asset, id }
+let tab = "assets";        // "assets" | "desk"
+
+/* ---------------- ô xem trước TÀI SẢN: cảnh về nhà / phòng ngủ thật, áp món đang xem thử ---------------- */
+function drawHomePreview(t) {
+  const Wr = pv.width, Hr = pv.height;
+  const W = Math.floor(Wr / SCENE_SCALE), H = Math.floor(Hr / SCENE_SCALE);
+  const ctx = scaledCtx(pg, SCENE_SCALE, W, H, Wr, Hr);
+  const home = homeForScene(cfg);
+  if (trial && trial.asset === "house") Object.assign(home, { house: trial.id, houseLv: HOUSES.findIndex((h) => h.id === trial.id) });
+  if (trial && trial.asset === "vehicle") home.vehicle = trial.id;
+  if (trial && trial.asset === "furniture" && !home.furniture.includes(trial.id)) home.furniture = [trial.id, ...home.furniture].slice(0, HOUSES[home.houseLv].room);
+  const saved = globalThis.CAREER;
+  globalThis.CAREER = { ...(saved || {}), home };
+  ctx.clearRect();
+  try {
+    if (trial && trial.asset === "furniture") sceneSleep(ctx, Math.floor(t / 280), W, H);
+    else if (Sheets.ready) {                                         // xe: đang chạy về · nhà: đứng trước nhà
+      const tt = trial && trial.asset === "vehicle" ? t % 16000 : 16000 + (t % 24000);
+      sceneHomeLife(ctx, cfg.avatar || {}, tt, Math.floor(tt / 280), W, H);
+    }
+  } finally { globalThis.CAREER = saved; }
+}
 
 /* ---------------- ô xem trước: ghế + bàn + nhân vật, vẽ bằng đúng code của cảnh ---------------- */
 function drawPreview(t) {
+  if (tab === "assets") return drawHomePreview(t);
   const Wr = pv.width, Hr = pv.height;
   const W = Math.floor(Wr / SCENE_SCALE), H = Math.floor(Hr / SCENE_SCALE);
   const ctx = scaledCtx(pg, SCENE_SCALE, W, H, Wr, Hr);
@@ -130,15 +153,81 @@ async function buy(it) {
   say(`Đã mua ${it.name} (−${fmtMoney(it.price)}) và bày lên bàn!`);
 }
 
+/* ---------------- TÀI SẢN: nhà · xe · nội thất ---------------- */
+function renderAssets() {
+  const own = ownedAssetsOf(cfg), home = homeForScene(cfg), bal = coinBalance(cfg), room = HOUSES[home.houseLv].room;
+  const root = $("#assets");
+  root.innerHTML = "";
+  for (const [group, [title, list]] of Object.entries(ASSET_GROUPS)) {
+    const h = document.createElement("h2");
+    h.textContent = title + (group === "furniture" ? ` · ${home.furniture.length}/${room} chỗ bày (nhà to bày được nhiều hơn)` : "");
+    root.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const it of list) {
+      const has = own.has(it.id);
+      const on = group === "furniture" ? home.furniture.includes(it.id) : home[group] === it.id;
+      const card = document.createElement("div");
+      card.className = "item px-paper" + (on ? " on" : "") + (trial && trial.asset === group && trial.id === it.id && !on ? " trial" : "");
+      card.innerHTML = `<b></b><div class="row"><span class="price"></span><button class="key"></button></div>`;
+      card.querySelector("b").textContent = it.name;
+      const price = card.querySelector(".price");
+      price.textContent = has ? (it.price ? "đã có" : "có sẵn") : fmtMoney(it.price);
+      if (has) price.classList.add("owned");
+      const btn = card.querySelector("button");
+      if (on) { btn.innerHTML = pxIcon("check") + (group === "furniture" ? "Đang bày" : "Đang dùng"); btn.className = "key leaf"; btn.disabled = true; }
+      else if (has && group !== "furniture") { btn.textContent = group === "house" ? "Dọn về ở" : "Đi xe này"; btn.className = "key plain"; btn.onclick = (e) => { e.stopPropagation(); useAsset(group, it.id); }; }
+      else if (has) { btn.textContent = "Hết chỗ"; btn.className = "key plain"; btn.disabled = true; }
+      else { btn.innerHTML = pxIcon("coin") + "Mua"; btn.disabled = bal < it.price; btn.onclick = (e) => { e.stopPropagation(); buyAsset(group, it); }; }
+      card.onclick = () => {
+        trial = on ? null : { asset: group, id: it.id };
+        $("#trialNote").textContent = trial ? "Đang xem thử: " + it.name + (has ? "" : " (chưa mua)") : "";
+        renderAssets();
+      };
+      grid.appendChild(card);
+    }
+    root.appendChild(grid);
+  }
+}
+async function useAsset(group, id) {
+  await chrome.storage.local.set({ [group]: id });
+  trial = null; $("#trialNote").textContent = "";
+  say(group === "house" ? "Đã dọn về nhà mới — tối nay về là thấy!" : "Mai đi làm bằng xe này nhé!");
+}
+async function buyAsset(group, it) {
+  const cur = await chrome.storage.local.get(null);               // số dư MỚI NHẤT
+  if (ownedAssetsOf(cur).has(it.id)) return group === "furniture" ? null : useAsset(group, it.id);
+  if (coinBalance(cur) < it.price) return say(`Chưa đủ tiền: cần ${fmtMoney(it.price)}, đang có ${fmtMoney(coinBalance(cur))}.`, true);
+  const upd = { coinsSpent: (cur.coinsSpent || 0) + it.price, ownedAssets: [...(cur.ownedAssets || []), it.id] };
+  if (group !== "furniture") upd[group] = it.id;                   // nhà / xe mua xong dùng luôn
+  await chrome.storage.local.set(upd);
+  trial = null; $("#trialNote").textContent = "";
+  say(`Đã mua ${it.name} (−${fmtMoney(it.price)})!` + (group === "house" ? " Chúc mừng tân gia!" : ""));
+}
+function setTab(name) {
+  tab = name; trial = null; $("#trialNote").textContent = "";
+  document.querySelectorAll("#shopTabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  $("#assets").hidden = name !== "assets";
+  $("#shop").hidden = name !== "desk";
+  // tài sản: khung xem trước RỘNG (nhà + xe), góc bàn: khung cũ
+  pv.width = name === "assets" ? 360 : 180;
+  pv.classList.toggle("wide", name === "assets");
+  pg.imageSmoothingEnabled = false;
+}
+document.querySelectorAll("#shopTabs button").forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
+
 chrome.storage.onChanged.addListener((changes) => {
   for (const k in changes) cfg[k] = changes[k].newValue;
   renderRank();
   renderShop();
+  renderAssets();
 });
 
 (async () => {
   cfg = await chrome.storage.local.get(null);
   renderRank();
   renderShop();
+  renderAssets();
+  setTab("assets");
   requestAnimationFrame(loop);
 })();
