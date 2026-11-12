@@ -26,6 +26,9 @@ const DYE_BASE = 160;
 // hàng cổ (đỉnh đầu + NECK trong build-wardrobe.py) theo [giới][chính diện, nghiêng]:
 // head-v9 phía trên vẽ đè thân, phía dưới (tóc dài) vẽ sau thân
 const HEAD_SPLIT = [[30, 30], [29, 29]];
+// ĐỘ LỆCH ĐẦU theo cột thân [nam, nữ] (headDy trong design/forge/build/v9-meta.json): khung đi ngang 11 thân thấp hơn 1px,
+// khung 12 của nam cao hơn 1px — không bù thì hở 1 hàng cổ giữa cằm và vai (người dùng báo lỗi cổ nhân vật nữ 12/11/2026)
+const HEAD_DY = [{ 11: 1, 12: -1 }, { 11: 1 }];
 
 // Mỗi lựa chọn màu = tông gốc (cùng thứ tự với ô màu ở palette.js)
 const SKIN_TONES = ["#F8CBA6", "#EFBE93", "#D29B6E", "#B97B4F", "#8E5B38", "#6B4226"];
@@ -209,9 +212,10 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
       if (flip) ctx.restore();
       return true;
     }
-    ctx.drawImage(b.head, hx, hy + split, SHEET_W, SHEET_H - split, dx, y + split * scale, dw, (SHEET_H - split) * scale);
+    const hdy = (HEAD_DY[g][pose] || 0) * scale;
+    ctx.drawImage(b.head, hx, hy + split, SHEET_W, SHEET_H - split, dx, y + hdy + split * scale, dw, (SHEET_H - split) * scale);
     ctx.drawImage(b.body, (wear * POSE_COUNT + pose) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
-    ctx.drawImage(b.head, hx, hy, SHEET_W, split, dx, y, dw, split * scale);
+    ctx.drawImage(b.head, hx, hy, SHEET_W, split, dx, y + hdy, dw, split * scale);
   }
   if (flip) ctx.restore();
   return true;
