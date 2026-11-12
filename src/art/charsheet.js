@@ -9,7 +9,12 @@
 
 const SHEET_W = 64, SHEET_H = 72;   // khung sheet
 const BODY_W = 48;                  // bề rộng thân danh nghĩa — khung dư 8px mỗi bên cho tay dang
-const POSE_COUNT = 13, WEAR_COUNT = 8, HAIR_COUNT = 10;   // tư thế 10-11 = đi ngang (nhìn phải)
+// tư thế 10-11 = đi ngang (nhìn phải) · 12 chuyển chân · 13 vỗ tay · 14 vẫy tay · 15 vươn vai khi ngồi (12/11/2026)
+const POSE_COUNT = 16, WEAR_COUNT = 8, HAIR_COUNT = 10;
+const SIDE_POSES = new Set([8, 9, 10, 11, 12, 15]);       // cột thân dùng ĐẦU NGHIÊNG (khớp SIDE build-wardrobe.py)
+// khung của cảnh → cột thân cho động tác nhân viên (BODY_CLAP1/2 = 20/21, BODY_WAVE = 28, BODY_STRETCH = 29)
+const EMP_POSE = { 20: 13, 21: 7, 28: 14, 29: 15 };
+const EMP_FALLBACK = { 13: 7, 7: 7, 14: 0, 15: 8 };        // bộ đồ chưa có ảnh → nhảy / đứng / ngồi gõ
 const DYE_BASE = 160;
 // hàng cổ (đỉnh đầu + NECK trong build-wardrobe.py) theo [giới][chính diện, nghiêng]:
 // head-v9 phía trên vẽ đè thân, phía dưới (tóc dài) vẽ sau thân
@@ -59,7 +64,7 @@ const Sheets = { ready: false, npc: {} };
 // đứng · sải A · chuyển · sải B · chuyển · hành động 1 · hành động 2, rồi mỗi ĐỘNG TÁC có tên (NPC_ACTS,
 // cùng thứ tự ACTS trong build-npc.py) thêm 2 cột = khung 16 + 2·i (BODY_BOW1/2, BODY_GIVE1/2… sprites.js).
 // Chưa có file → dùng model thường. Ô động tác trống → đứng yên. Tư thế model không có (ngồi, gõ…) → thân thường.
-const NPC_MODELS = ["boss", "cleaner", "shipper", "it"];
+const NPC_MODELS = ["boss", "cleaner", "shipper", "it", "courier"];
 const NPC_ACTS = ["bow", "give", "clap", "mic", "carry", "fix"];
 // model đã có ảnh động tác chưa — cảnh dùng để quyết định có vẽ thêm đạo cụ bằng code không (vd mic khi chưa có)
 function npcHasAct(model, act) {
@@ -157,17 +162,22 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
   if (npcSheet && npcCol == null) npcSheet = null;               // tư thế model không có → vẽ bằng thân thường
   else if (npcSheet && npcCol >= 7 && !(Sheets.npcHas[av.model] || [])[npcCol]) npcCol = 0;   // động tác chưa có ảnh → đứng
   const isBoss = !!npcSheet;                                   // (tên cũ: mọi NPC model riêng)
-  // khung 12-13 = nhịp CHUYỂN CHÂN của chu kỳ đi 4 khung; nhân viên chưa có → giữ khung sải 10-11
-  // khung 14-15 = sếp LA MẮNG (chỉ sheet sếp có) → nhân vật thường đứng yên
-  if (!isBoss && frame >= 14) { frame = 0; flip = false; }
-  let wear = av.wear;
+  // pose = CỘT trên body-v9 (khác số khung của cảnh: khung 13 = nhịp đi, cột 13 = vỗ tay)
+  let pose = frame, wear = av.wear;
   if (!isBoss) {
     const has = (p) => Sheets.bodyHas[g][wear * POSE_COUNT + p];
     if (!has(0)) wear = 0;                                   // bộ đồ chưa sinh → đồ mặc định
-    // khung 12-13 = nhịp CHUYỂN CHÂN (một ô 12 dùng cho cả hai) — thiếu thì giữ khung sải 10-11
-    if (frame >= 12) frame = has(12) ? 12 : frame - 2;
-    // bộ đồ chưa có khung đi ngang → lùi về đi thẳng 1-2, khỏi lật
-    if (frame >= 10 && !has(frame)) { frame = frame === 12 ? 1 : frame - 9; flip = false; }
+    if (EMP_POSE[frame] != null) {
+      // động tác nhân viên: vỗ tay (khung 20 → cột 13, khung 21 → dáng nhảy 7 xen kẽ), vẫy tay, vươn vai ngồi
+      pose = EMP_POSE[frame];
+      if (!has(pose)) pose = EMP_FALLBACK[pose];
+    } else if (frame >= 14) { pose = 0; flip = false; }      // khung NPC (sếp la, động tác NPC) → đứng yên
+    else {
+      // khung 12-13 = nhịp CHUYỂN CHÂN (một ô 12 dùng cho cả hai) — thiếu thì giữ khung sải 10-11
+      if (pose >= 12) pose = has(12) ? 12 : pose - 2;
+      // bộ đồ chưa có khung đi ngang → lùi về đi thẳng 1-2, khỏi lật
+      if (pose >= 10 && !has(pose)) { pose = pose === 12 ? 1 : pose - 9; flip = false; }
+    }
   }
   ctx.imageSmoothingEnabled = false;
   // flip = đi sang TRÁI: lật gương quanh khung, mọi lớp vẽ tại x = 0 trong hệ đã lật
@@ -176,13 +186,13 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
     ctx.drawImage(npcSheet, npcCol * SHEET_W, 0, SHEET_W, SHEET_H, dx, y, dw, dh);
   } else {
     let hair = av.hair;
-    const view = frame >= 8 ? 1 : 0;
+    const view = SIDE_POSES.has(pose) ? 1 : 0;
     if (!Sheets.headHas[g][hair * 2 + view]) hair = 0;
     // tóc dài dưới cằm vẽ SAU thân (rủ sau vai) → tay giơ lên khi nhảy không bị tóc che;
     // phần đầu trên cằm vẽ đè lên thân
     const hx = (hair * 2 + view) * SHEET_W, hy = g * SHEET_H, split = HEAD_SPLIT[g][view];
     ctx.drawImage(b.head, hx, hy + split, SHEET_W, SHEET_H - split, dx, y + split * scale, dw, (SHEET_H - split) * scale);
-    ctx.drawImage(b.body, (wear * POSE_COUNT + frame) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
+    ctx.drawImage(b.body, (wear * POSE_COUNT + pose) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
     ctx.drawImage(b.head, hx, hy, SHEET_W, split, dx, y, dw, split * scale);
   }
   if (flip) ctx.restore();
