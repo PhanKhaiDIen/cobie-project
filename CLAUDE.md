@@ -107,7 +107,7 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 
 ## Hệ sprite v9 — ĐANG DÙNG (2 lớp THÂN + ĐẦU, tủ đồ Codex)
 
-- `body-v9.png` 8192×144: 8 bộ đồ (`wear`) × 16 tư thế (`POSE_COUNT`) × khung 64×72, hàng 0 nam / 1 nữ;
+- `body-v9.png` 8704×144: 8 bộ đồ (`wear`) × 17 tư thế (`POSE_COUNT`, đọc từ bề rộng ảnh) × khung 64×72, hàng 0 nam / 1 nữ;
   vùng đầu đã xoá. Tư thế 0-9 như v7; 10-11 = sải bước đi ngang (nhìn phải), 12 = chuyển chân
   (dùng cho cả nhịp 12 và 13 của chu kỳ đi 4 khung). Thiếu ô 12 → giữ khung sải 10-11; thiếu 10-11 → đi chính diện.
   ĐỘNG TÁC NHÂN VIÊN (12/11/2026): cột 13 vỗ tay · 14 vẫy tay (chính diện) · 15 vươn vai khi ngồi (nghiêng).
@@ -557,7 +557,32 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
    `design/forge/build/`, `.forge/`, thư mục lượt Codex lỗi, `.claude/settings.local.json`, bộ nhớ Claude
    (`~/.claude/projects/…/memory` — 2 quy tắc trong đó đã chép vào mục "Quy tắc bắt buộc").
 
-## Tình trạng hiện tại (cập nhật 12/11/2026 cuối phiên, main tại a620282 = PR #14)
+## Tình trạng hiện tại (cập nhật 12/11/2026 tối, main tại a620282 = PR #14)
+
+**BẮT ĐẦU PHIÊN MỚI (máy khác) — đọc trước:**
+1. `git fetch && git switch feat/tra-gop-tan-gia && git pull` — đây là nhánh CUỐI của chuỗi chưa merge, chứa TẤT CẢ việc
+   từ PR #14 tới nay. Chưa mở PR: mở PR từ `feat/tra-gop-tan-gia` vào main (tiêu đề + mô tả đã soạn trong phiên trước, viết
+   lại theo khung PR ở mục Git nếu cần). Sau merge: `git switch main && git pull`, hỏi người dùng trước khi xoá nhánh.
+2. Chrome → `chrome://extensions` → Load unpacked đúng thư mục repo ở máy đó → reload, đóng / mở lại thanh (sheet đổi cỡ).
+3. CHƯA soát trong Chrome thật: mọi thứ từ PR #14 tới nay mới soát bằng `tools/peek.js` + trang thử giả `chrome.*`
+   (preview/*-test.html, gitignore — dựng lại bằng cách chép src/ui/*.html, đổi đường dẫn `../` thành `/src/`, chèn
+   `chrome` giả; mở qua `.claude/launch.json` "static" cổng 8765).
+4. Việc dở dang / cần làm tiếp:
+   - LỖI CỔ NHÂN VẬT NỮ (người dùng báo): hàng 29 trống giữa cằm (lớp đầu, HEAD_SPLIT 29) và thân → cổ thủng thấy nền.
+     Đã sửa `build-wardrobe.py` (nữ: `hm & (yy < chin)` — thân giữ lại cổ) và dựng lại `--only female-o00 … female-o07`.
+     Kiểm lại: ghép body + head nữ, hàng 29 phải kín; ô nam phải không đổi (so `design/forge/build/body-v9-truoc-co.png`).
+   - Dáng ngủ gục còn thiếu ảnh (Codex hết quota): đồ nữ o05-o07, đồ nam o06-o07, tóc úp 6-9 → xem mục Hệ sprite v9.
+   - Kiểm tra quota Codex (`codex` → `/status`) trước khi chạy tiếp; ưu tiên người dùng tự vẽ bằng ChatGPT/Gemini.
+5. Đổi máy: dữ liệu extension (nhân vật, tiền, tài sản, sổ) nằm trong Chrome từng máy → ✎ THÔNG TIN → XUẤT / NHẬP.
+
+**CHUỖI NHÁNH CHƯA MERGE (mỗi nhánh tách từ nhánh trước, nhánh cuối chứa tất cả):**
+`feat/dashboard-su-kien-dac-biet` → `feat/hoat-canh-ngay-le` → `feat/dong-tac-npc` → `feat/dong-tac-nhan-vien` →
+`fix/su-kien-van-thu-sep-la` → `feat/trang-tri-le-dai-ngay` (trang trí lễ 7 lớp, scenes-fest.js) → `fix/chon-cho-su-kien`
+(sửa sập cảnh WC) → `feat/ngu-guc-xuong-ban` (dáng ngủ gục ảnh thật, tiền hiển thị bằng đồng, lên cấp tăng lương) →
+`feat/tai-san` (nhịp 2 tháng, nhà / xe / nội thất) → `feat/su-kien-chua-thay` (ưu tiên sự kiện chưa gặp, chấm đỏ icon) →
+`feat/nhay-viec` (nhảy việc, văn phòng startup / ngân hàng) → `feat/do-mua-rap-chieu` (đồ theo mùa, rạp chiếu) →
+`feat/tra-gop-tan-gia` (trả góp, kẹt xe, tân gia, ẢNH nhà / xe người dùng vẽ, cảnh đi làm / tan ca, nút "Nhà tôi",
+sửa cổ nhân vật nữ).
 
 **ĐÃ MERGE VÀO main** (PR #5 → #14):
 - Nền tảng: sprite v9 2 lớp, 21 sự kiện, thẻ tổng kết + sổ sưu tầm, mã nhân vật, ngành, xuất/nhập dữ liệu (trước #5).
@@ -567,8 +592,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   tâm trạng/năng lượng · KPI ngày + chuỗi ngày (hiện rõ trên thẻ) · truyện 4 khung · tiệc cuối năm YEP · 5 sự kiện
   công sở VN + giờ về theo giờ tan cài đặt · ô phút lướt · quy ước commit/PR chuyên nghiệp.
 
-**CHƯA MERGE — 23 commit trên MỘT chuỗi nhánh, mở PR từ nhánh CUỐI `fix/su-kien-van-thu-sep-la` vào main là đủ**
-(các nhánh giữa: feat/dashboard-su-kien-dac-biet → feat/hoat-canh-ngay-le → feat/dong-tac-npc → feat/dong-tac-nhan-vien):
+**Phần đầu chuỗi (tới `fix/su-kien-van-thu-sep-la`) — đã nằm trong `feat/tra-gop-tan-gia`:**
 - Dashboard 🧪 tab "Đặc biệt": 11 nút ép cảnh + 11 nút "Lễ: …", ngày giả, lịch ngày đặc biệt sắp tới.
 - Hoạt cảnh 11 dịp lễ (Tết, Noel, Halloween, Valentine, 8/3, 30/4, 2/9, Trung thu, 20/10, 20/11, sale).
 - Động tác NPC: sếp (vái, trao, vỗ tay, mic), model riêng shipper / IT / văn thư — 35 ảnh Codex.
