@@ -37,7 +37,7 @@ function drawPreview(t) {
   const ctx = scaledCtx(pg, SCENE_SCALE, W, H, Wr, Hr);
   const f = Math.floor(t / 280), fy = H - 10, cy = fy - 48, sx = 18, deskX = sx + 28;
   const P = HI_DAY;
-  const rank = RANKS[rankIndex(cfg.careerMinutes)];
+  const rank = RANKS[rankIndex(careerMin(cfg))];
   const decor = deskDecorOf(cfg);
   if (trial) decor[trial.slot] = trial.id;
   ctx.clearRect();
@@ -64,15 +64,15 @@ function loop(t) {
 
 /* ---------------- thẻ cấp bậc + lộ trình ---------------- */
 function renderRank() {
-  const pr = careerProgress(Math.max(0, cfg.careerMinutes || 0));
+  const pr = careerProgress(careerMin(cfg));
   $("#rankName").textContent = pr.rank.name;
   $("#coinNum").textContent = fmtMoney(coinBalance(cfg));
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
   $("#rankNext").textContent = pr.next
-    ? `Còn ${hoursLeftText(pr.hoursLeft)} nữa lên ${pr.next.name} → lương ${payText(pr.idx + 1)}, ${RANK_PERKS[pr.idx + 1]}`
+    ? `Còn ${hoursLeftText(pr.hoursLeft)} nữa lên ${pr.next.name} → lương ${payText(pr.idx + 1, cfg.jobHops || 0)}, ${RANK_PERKS[pr.idx + 1]}`
     : "Đỉnh cao sự nghiệp. Không còn ai để báo cáo.";
-  $("#earn").textContent = `Lương ${pr.rank.name.toLowerCase()}: ${payText(pr.idx)} (làm, họp) · tăng ca x2 · ` +
-    `ngày lương thưởng ${fmtMoney(paydayBonusOf(pr.idx))}. Lên cấp là tăng lương.`;
+  $("#earn").textContent = `Lương ${pr.rank.name.toLowerCase()}: ${payText(pr.idx, cfg.jobHops || 0)} (làm, họp) · tăng ca x2 · ` +
+    `ngày lương thưởng ${fmtMoney(paydayBonusOf(pr.idx, cfg.jobHops || 0))}. Lên cấp là tăng lương.`;
   $("#ranks").innerHTML = "";
   RANKS.forEach((r, i) => {
     const d = document.createElement("div");
@@ -82,9 +82,52 @@ function renderRank() {
     d.querySelector("b").textContent = r.name;
     d.querySelector("em").textContent = i ? r.t : "bắt đầu";
     d.querySelector("em").title = r.h + " giờ làm + họp";
-    d.querySelector("span").textContent = "Lương " + payText(i) + ". " + RANK_PERKS[i];
+    d.querySelector("span").textContent = "Lương " + payText(i, cfg.jobHops || 0) + ". " + RANK_PERKS[i];
     $("#ranks").appendChild(d);
   });
+  renderHop(pr);
+}
+
+/* ---------------- NHẢY VIỆC: lên Chủ tịch → sang công ty mới, về thực tập, lương ×HOP_PAY, giữ tiền + tài sản ---------------- */
+function renderHop(pr) {
+  const box = $("#hop"), co = companyOf(cfg), hops = cfg.jobHops || 0;
+  $("#rankName").textContent = pr.rank.name + " · " + co.name;
+  box.innerHTML = "";
+  const note = document.createElement("div");
+  note.className = "hop-note";
+  if (pr.idx < RANKS.length - 1) {
+    note.textContent = (hops ? `Đã qua ${hops + 1} công ty, lương đang ×${String(+hopFactor(cfg).toFixed(2)).replace(".", ",")}. ` : "") +
+      "Lên Chủ tịch sẽ được nhảy việc sang công ty khác: văn phòng mới, lương khởi điểm ×1,5.";
+    box.appendChild(note);
+    return;
+  }
+  note.textContent = `Đã lên đỉnh ở ${co.name}. Nhảy việc: về thực tập ở công ty mới nhưng lương ×1,5, giữ nguyên tiền, nhà, xe, sổ sưu tầm.`;
+  box.appendChild(note);
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  COMPANIES.filter((c) => c.id !== co.id).forEach((c) => {
+    const card = document.createElement("div");
+    card.className = "item px-paper";
+    card.innerHTML = `<b></b><span class="desc"></span><div class="row"><span class="price"></span><button class="key"></button></div>`;
+    card.querySelector("b").textContent = c.name;
+    card.querySelector(".desc").textContent = c.desc;
+    card.querySelector(".price").textContent = "Thực tập " + payText(0, hops + 1);
+    const btn = card.querySelector("button");
+    btn.textContent = "Nộp đơn";
+    btn.onclick = () => jobHop(c);
+    grid.appendChild(card);
+  });
+  box.appendChild(grid);
+}
+async function jobHop(c) {
+  const cur = await chrome.storage.local.get(null);
+  if (rankIndex(careerMin(cur)) < RANKS.length - 1) return say("Phải lên Chủ tịch mới nhảy việc được.", true);
+  if (!confirm(`Nghỉ việc ở ${companyOf(cur).name} để sang ${c.name}?\nVề lại thực tập sinh, lương ×1,5, giữ nguyên tiền và tài sản.`)) return;
+  await chrome.storage.local.set({
+    careerOffset: cur.careerMinutes || 0, jobHops: (cur.jobHops || 0) + 1, company: c.id,
+    careerLevelSeen: 0,                                            // bar ăn mừng lại từng cấp ở công ty mới
+  });
+  say(`Chào mừng tới ${c.name}! Ngày đầu đi làm nhớ mang theo CV.`);
 }
 
 /* ---------------- cửa hàng ---------------- */
@@ -93,7 +136,7 @@ function say(text, err) {
   m.textContent = text; m.className = err ? "err" : "";
 }
 function renderShop() {
-  const owned = ownedDecorOf(cfg), decor = deskDecorOf(cfg), lvl = rankIndex(cfg.careerMinutes), bal = coinBalance(cfg);
+  const owned = ownedDecorOf(cfg), decor = deskDecorOf(cfg), lvl = rankIndex(careerMin(cfg)), bal = coinBalance(cfg);
   const root = $("#shop");
   root.innerHTML = "";
   for (const slot of Object.keys(DECOR_SLOTS)) {
@@ -140,7 +183,7 @@ async function equip(slot, id) {
 async function buy(it) {
   // đọc lại số liệu MỚI NHẤT trước khi trừ xu (background có thể vừa cộng thêm)
   const cur = await chrome.storage.local.get(null);
-  const lvl = rankIndex(cur.careerMinutes);
+  const lvl = rankIndex(careerMin(cur));
   if ((it.lv || 0) > lvl) return say("Cần lên " + RANKS[it.lv].name + " mới mua được.", true);
   if (ownedDecorOf(cur).has(it.id)) return equip(it.slot, it.id);
   if (coinBalance(cur) < it.price) return say(`Chưa đủ tiền: cần ${fmtMoney(it.price)}, đang có ${fmtMoney(coinBalance(cur))}.`, true);

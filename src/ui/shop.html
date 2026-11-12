@@ -44,6 +44,9 @@
   #shopTabs { display: flex; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 5); }
   #preview.wide { width: 100%; height: auto; aspect-ratio: 3 / 1; }   /* cửa sổ 520px: co theo bề rộng */
   .grid .note { grid-column: 1 / -1; color: var(--gold-lt); }
+  .hop-note { color: var(--stamp); }
+  #hop .grid { margin-top: calc(var(--u) * 2); }
+  #hop .desc { color: var(--ink-mid); }
 </style>
 </head>
 <body>
@@ -52,6 +55,7 @@
     <div class="track"><i id="rankBar" style="width:0"></i></div>
     <div id="rankNext"></div>
     <div id="earn"></div>
+    <div id="hop"></div>
   </section>
 
   <div id="previewWrap"><canvas id="preview" width="180" height="120"></canvas></div>
@@ -72,6 +76,7 @@
 <script src="../art/scenes-strip.js"></script>
 <script src="../art/scenes-fest.js"></script>
 <script src="../art/scenes-home.js"></script>
+<script src="../art/scenes-company.js"></script>
 <script src="../shared/career.js"></script>
 <script src="shop.js"></script>
 </body>

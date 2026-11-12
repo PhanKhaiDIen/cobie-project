@@ -9,7 +9,8 @@
 //   coinsSpent     xu đã tiêu ở cửa hàng                        — shop.js
 //   ownedDecor     ["lamp", …] đồ đã mua                        — shop.js
 //   deskDecor      { left, right, floor } id đang bày ("" = trống) — shop.js
-//   careerLevelSeen cấp đã ăn mừng                              — bar.js
+//   careerLevelSeen cấp đã ăn mừng                              — bar.js (shop đặt về 0 lúc nhảy việc)
+//   careerOffset / jobHops / company  NHẢY VIỆC: phút đã làm ở các công ty cũ, số lần nhảy, công ty hiện tại — shop.js
 // Số dư = floor(coinPoints / POINTS_PER_COIN) + coinsBonus - coinsSpent  (không trang nào ghi đè trang khác).
 
 const POINTS_PER_COIN = 6;      // 1 giờ làm ≈ 10 xu, tăng ca ≈ 20 xu
@@ -30,9 +31,21 @@ const RANKS = [
   { name: "Giám đốc",      h: 180, pay: 40, t: "≈ 6 tuần",    card: "#E0606A", chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
   { name: "Chủ tịch",      h: 270, pay: 60, t: "≈ 2 tháng",   card: "#E8B04A", chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
 ];
-// lương theo cấp để hiện: "150.000đ/giờ" · thưởng ngày lương cũng nhân theo cấp
-const payText = (lvl) => fmtMoney(RANKS[lvl].pay) + "/giờ";
-const paydayBonusOf = (lvl) => Math.round(PAYDAY_BONUS * RANKS[lvl].pay / 10);
+// NHẢY VIỆC (12/11/2026, lộ trình nhịp 2 tháng bước 3): lên Chủ tịch xong được nghỉ sang công ty khác — về lại thực
+// tập (cấp tính từ careerMin = careerMinutes − careerOffset) nhưng lương ×HOP_PAY mỗi lần nhảy; GIỮ tiền, nhà, xe, sổ.
+// Mỗi công ty một văn phòng riêng (scenes-strip.js COMPANY_THEME). background.js đọc careerOffset + jobHops để tính lương.
+const HOP_PAY = 1.5;
+const COMPANIES = [
+  { id: "office",  name: "Công ty Văn Phòng Xanh", desc: "Văn phòng kính lầu cao — nơi mọi chuyện bắt đầu" },
+  { id: "startup", name: "Startup Tên Lửa",        desc: "Ghế lười, bàn bóng bàn, máy arcade, logo neon hồng" },
+  { id: "bank",    name: "Ngân hàng Kim Long",     desc: "Sàn đá, két sắt, cây ATM, cả phòng vest chỉnh tề" },
+];
+const careerMin = (cfg) => Math.max(0, (cfg.careerMinutes || 0) - (cfg.careerOffset || 0));
+const hopFactor = (cfg) => Math.pow(HOP_PAY, cfg.jobHops || 0);
+const companyOf = (cfg) => COMPANIES.find((c) => c.id === cfg.company) || COMPANIES[0];
+// lương theo cấp để hiện: "1.500.000đ/giờ" · thưởng ngày lương cũng nhân theo cấp (và số lần nhảy việc)
+const payText = (lvl, hops = 0) => fmtMoney(RANKS[lvl].pay * Math.pow(HOP_PAY, hops)) + "/giờ";
+const paydayBonusOf = (lvl, hops = 0) => Math.round(PAYDAY_BONUS * RANKS[lvl].pay / 10 * Math.pow(HOP_PAY, hops));
 // mã nhân viên cố định theo tên: "NV-0214"
 function empCodeOf(name) {
   let h = 7;
@@ -172,5 +185,6 @@ function deskDecorOf(cfg) {
 }
 // gói gọn cho scenes: globalThis.CAREER = careerForScene(cfg)
 function careerForScene(cfg) {
-  return { level: rankIndex(cfg.careerMinutes), decor: deskDecorOf(cfg), name: cfg.name || "", home: homeForScene(cfg) };
+  return { level: rankIndex(careerMin(cfg)), decor: deskDecorOf(cfg), name: cfg.name || "", home: homeForScene(cfg),
+           company: companyOf(cfg).id };
 }

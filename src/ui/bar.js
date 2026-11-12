@@ -143,8 +143,9 @@ function updateStats() {
 
 /* ---------------- thăng chức + xu (src/shared/career.js) ---------------- */
 function updateCareer() {
-  const pr = careerProgress(Math.max(0, cfg.careerMinutes || 0));
+  const pr = careerProgress(careerMin(cfg));
   $("#rankPill").textContent = pr.rank.name;
+  $("#rankPill").title = companyOf(cfg).name + (cfg.jobHops ? ` · đã qua ${cfg.jobHops + 1} công ty` : "");
   $("#idSide").style.setProperty("--rank-col", pr.rank.card);
   $("#empCode").textContent = empCodeOf(cfg.name);
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
@@ -170,14 +171,14 @@ function drawPortrait() {
 let promoUntil = 0;
 function checkPromo() {
   if (cfg.careerMinutes == null || cfg.careerMinutes < 0) return;   // background chưa khởi tạo
-  const lvl = rankIndex(cfg.careerMinutes);
+  const lvl = rankIndex(careerMin(cfg));
   const seen = cfg.careerLevelSeen;
   if (seen != null && lvl <= seen) return;
   if (lvl > 0) {
     globalThis.PROMO = { name: RANKS[lvl].name };
     promoUntil = performance.now() + 12000;
     const sp = $("#speech");
-    sp.hidden = false; sp.textContent = "LÊN " + RANKS[lvl].name.toUpperCase() + " RỒI!! Lương mới " + payText(lvl) + "!";
+    sp.hidden = false; sp.textContent = "LÊN " + RANKS[lvl].name.toUpperCase() + " RỒI!! Lương mới " + payText(lvl, cfg.jobHops || 0) + "!";
     speechTimer = performance.now();
   }
   cfg.careerLevelSeen = lvl;

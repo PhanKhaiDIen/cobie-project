@@ -64,7 +64,7 @@ function box(x, y, w, h, fill, lt, dk) {                 // khối nổi: viền
 }
 function drawCard() {
   const s = statsOf(mode), [title, sub] = titleOf(s);
-  const rk = RANKS[rankIndex(cfg.careerMinutes)];
+  const rk = RANKS[rankIndex(careerMin(cfg))];
   g.imageSmoothingEnabled = false;
   // nền gỗ + vân ván
   R(0, 0, 180, 320, C.wood);
@@ -162,7 +162,7 @@ function drawComic() {
   const name = cfg.name || "Bé Na", now = new Date();
   box(10, 5, 160, 27, C.paper, C.paperLt, C.paperDk);
   T("MỘT NGÀY CỦA " + name.toUpperCase(), 90, 18, name.length > 10 ? 40 : 48, C.ink, "center");
-  T(`${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} · ${RANKS[rankIndex(cfg.careerMinutes)].name}`, 90, 28, 32, C.mid, "center");
+  T(`${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} · ${RANKS[rankIndex(careerMin(cfg))].name}`, 90, 28, 32, C.mid, "center");
   const saved = {};
   PANEL_FLAGS.forEach((k) => (saved[k] = globalThis[k]));
   globalThis.CAREER = careerForScene(cfg);
