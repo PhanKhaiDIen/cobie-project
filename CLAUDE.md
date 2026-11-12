@@ -342,8 +342,9 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   trong cùng ngày; qua ngày mới thì bỏ (sáng chiếu cảnh đi làm).
   NÚT "NHÀ TÔI" (hàng phím chính cạnh Cửa hàng — tính năng thật, KHÔNG thuộc hàng "Xem thử cảnh" sẽ bỏ khi phát hành; người
   dùng: đang ở văn phòng vẫn xem được nhà + nội thất): bar.js bật `HOUSE_TOUR {t0}` 30 giây (`TOUR_MS`, bấm lại để tắt) →
-  renderStrip `sceneHouseTour` đè mọi cảnh trừ phòng giám đốc: 0-0.3 trước nhà vẫy tay + tên nhà · 0.3-1 `sceneHomeInside`
-  (phòng theo hạng nhà, nội thất, giường đã dọn, mèo cưng, nắng qua cửa sổ ban ngày, mình đi dạo). peek `TOUR=0..1`.
+  renderStrip `sceneHouseTour` đè mọi cảnh trừ phòng giám đốc: 0-0.3 mặt tiền nhà + tên nhà · 0.3-1 `sceneHomeInside`
+  (phòng theo hạng nhà, nội thất, giường đã dọn, mèo cưng, nắng qua cửa sổ ban ngày). KHÔNG có nhân vật, KHÔNG có xe —
+  người dùng: "nhân vật đang làm việc ở văn phòng" (nhà vắng chủ; `frontOf(…, pose null)`). peek `TOUR=0..1`.
   renderStrip → `sceneCommute(dir, k)`: nhà ↔ chạy xe (kẹt xe giờ cao điểm sáng / chiều) ↔ toà công ty (`drawOfficeTower`,
   màu theo công ty). Khối dùng chung `streetBg` / `rideMe` / `frontOf` / `parkMine`. Bàn làm việc có `spCommuteGear` (mũ bảo
   hiểm đúng màu / chìa khoá ô tô / thẻ xe buýt). Truyện 4 khung: khung 1 đi làm, khung 4 về tới nhà; dashboard Đặc biệt 2 nút;

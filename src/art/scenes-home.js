@@ -353,7 +353,7 @@ function frontOf(ctx, av, t, f, W, fy, night, building, v, pose, walk, toDoor) {
   if (walk != null) {
     const w = Math.max(0, Math.min(1, walk)), x = (carX + 4 + (b.door - 16 - carX - 4) * w) | 0, moving = w > 0 && w < 1;
     drawChar(ctx, av, moving ? walkSide(t) : BODY_STAND, "happy", x, fy - 48, 2.0, moving && toDoor);   // cửa bên trái xe: vào cửa quay trái, ra xe quay phải
-  } else drawChar(ctx, av, pose, "happy", b.door - 16, fy - 48, 2.0);
+  } else if (pose != null) drawChar(ctx, av, pose, "happy", b.door - 16, fy - 48, 2.0);   // pose null = nhà vắng chủ
   return b;
 }
 
@@ -485,14 +485,15 @@ function spCommuteGear(ctx, v, deskX, fy, f) {
 /* ---------- THAM QUAN NHÀ (nút "Nhà tôi" trên thanh — người dùng 12/11/2026: đang ở văn phòng vẫn xem được nhà + nội thất).
    Không phải nút "Xem thử" (sẽ bỏ khi phát hành) mà là tính năng thật: bar.js bật globalThis.HOUSE_TOUR = { t0 } (bấm lại để
    tắt), renderStrip vẽ đè mọi cảnh trừ phòng giám đốc. TOUR_MS 30 giây, k = 0..1:
-     0-0.3 đứng trước nhà vẫy tay (bong bóng tên nhà) · 0.3-1 vào trong: đi dạo qua phòng có nội thất đã mua. ---------- */
+     0-0.3 mặt tiền nhà (bong bóng tên nhà) · 0.3-1 bên trong: phòng có nội thất đã mua. KHÔNG vẽ nhân vật — người dùng:
+     "nhân vật đang làm việc ở văn phòng" (nhà vắng chủ, xe cũng đi theo chủ). ---------- */
 const TOUR_MS = 30000;
 function sceneHouseTour(ctx, av, t, f, W, H, k) {
   const fy = H - 10, hr = realHour(), night = hr >= 18 || hr < 6, home = homeOf();
   const house = (typeof HOUSES !== "undefined" && HOUSES[home.houseLv]) || { name: "Nhà mình", room: 2 };
   if (k < 0.3) {
     streetBg(ctx, W, H, t, 0, night, false);
-    const b = frontOf(ctx, av, t, f, W, fy, night, "house", home.vehicle, (t / 500 | 0) % 2 ? BODY_WAVE : BODY_STAND);
+    const b = frontOf(ctx, av, t, f, W, fy, night, "house", "bus", null);   // chủ đang ở văn phòng: nhà vắng, xe cũng đi theo
     homeBubble(ctx, "NHÀ CỦA TÔI: " + house.name.toUpperCase(), b.door - 40, W, "#3A4466");
     return;
   }
@@ -500,7 +501,7 @@ function sceneHouseTour(ctx, av, t, f, W, H, k) {
   homeBubble(ctx, `NỘI THẤT: ${home.furniture.length}/${house.room} CHỖ BÀY`, (W * 0.3) | 0, W, "#3A4466");   // tránh nhãn tên góc trái
 }
 // TRONG NHÀ (ban ngày / đêm theo giờ thật): tường + sàn theo hạng nhà, nội thất đã mua, giường đã dọn gọn, mèo cưng nếu có;
-// mình đi dạo từ trái sang phải (q = 0..1), dừng ngắm giữa phòng
+// (không có người — chủ nhà đang đi làm; q giữ cho tương thích)
 function sceneHomeInside(ctx, av, t, f, W, H, q) {
   const fy = H - 10, hr = realHour(), night = hr >= 18 || hr < 6;
   px(ctx, 0, 0, W, H, "#120F20");
@@ -521,9 +522,4 @@ function sceneHomeInside(ctx, av, t, f, W, H, q) {
   if (pet) {                                                        // mèo cưng nằm trên giường
     px(ctx, bx + 34, fy - 21, 11, 6, "#E0A23C"); px(ctx, bx + 32, fy - 18, 3, 3, "#E0A23C"); px(ctx, bx + 42, fy - 24, 3, 3, "#E0A23C");
   }
-  // đi dạo: 0-0.45 đi sang giữa · 0.45-0.65 đứng ngắm (vẫy tay) · 0.65-1 đi tiếp sang phải
-  const x0 = 8, xm = (W / 2 - 16) | 0, x1 = W - 60;
-  const x = q < 0.45 ? x0 + (xm - x0) * (q / 0.45) : q < 0.65 ? xm : xm + (x1 - xm) * ((q - 0.65) / 0.35);
-  const still = q >= 0.45 && q < 0.65;
-  drawChar(ctx, av, still ? ((t / 500 | 0) % 2 ? BODY_WAVE : BODY_STAND) : walkSide(t), "happy", x | 0, fy - 48, 2.0);
 }
