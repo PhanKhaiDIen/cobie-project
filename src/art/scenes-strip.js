@@ -60,7 +60,8 @@ function lunarDay(d) {                          // 1..30
 // "teambuild" thứ 6 cuối tháng, 1.5 giờ trước giờ tan — mặc áo đồng phục, sếp cầm loa dặn lịch đi.
 // Ngoài văn phòng: "groupchat" (sceneSleep 23h-23h45) · "latepay" (sceneSalaryDay, 2 giờ đầu ca).
 // bar.js ghi sổ sưu tầm theo VN_EVENT_BOOK (index trong EVENT_NAMES của recap.js).
-const VN_EVENT_BOOK = { lunch: 23, groupchat: 24, altar: 25, teambuild: 26, latepay: 27 };
+// 28-30 (lộ trình bước 5, scenes-home.js + officeHigh): tiệc tân gia · kẹt xe giờ cao điểm · ngân hàng gọi (trễ trả góp)
+const VN_EVENT_BOOK = { lunch: 23, groupchat: 24, altar: 25, teambuild: 26, latepay: 27, housewarm: 28, traffic: 29, bankcall: 30 };
 function vnOfficeEvent() {
   const fv = typeof globalThis !== "undefined" && globalThis.FORCE_VN;
   if (fv) return ["altar", "lunch", "teambuild"].includes(fv) ? fv : null;
@@ -1679,6 +1680,15 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     let msg = ls[Math.floor(t / 4000) % ls.length];
     if (vnEv === "altar" && lunarDay(realDate()) === 15) msg = msg.replace("MÙNG 1", "RẰM");
     bubble(msg, doorX - 150, vnEv === "teambuild" ? "#B5382F" : "#3A4466");
+  } else if ((globalThis.BANK_CALL || globalThis.FORCE_VN === "bankcall") && (globalThis.FORCE_VN || t % 40000 < 9000)) {
+    // TRỄ HẠN TRẢ GÓP (số dư âm — bar.js BANK_CALL): điện thoại trên bàn mình rung, ngân hàng gọi ~9 giây mỗi 40 giây
+    globalThis.VN_EVENT = "bankcall";
+    const phx = pxs + 28 + 22 + (f % 2), phy = fy - 30;
+    dither(ctx, phx - 4, phy - 3, 14, 8, "#E0303A", 2);
+    px(ctx, phx, phy, 6, 3, "#1E1826"); px(ctx, phx + 1, phy, 4, 2, f % 2 ? "#FF8F80" : "#9ED4E8");
+    if (f % 2) { px(ctx, phx - 3, phy, 2, 1, "#F2C14E"); px(ctx, phx + 7, phy, 2, 1, "#F2C14E"); }
+    const BANK_LINES = ["NGÂN HÀNG: ANH/CHỊ TRỄ HẠN TRẢ GÓP!", "NGÂN HÀNG: VUI LÒNG THANH TOÁN KỲ NÀY", "LƯƠNG CHƯA VỀ MÀ NỢ ĐÃ TỚI..."];
+    bubble(BANK_LINES[Math.floor(t / 3000) % BANK_LINES.length], pxs - 20, "#C8322B");
   } else if (hol && !night && HOLIDAY_LINES[hol] && Math.floor(t / 5000) % 3 !== 2) {   // thoại ngày lễ (nghỉ 1/3 thời gian)
     const ls = HOLIDAY_LINES[hol];
     bubble(ls[Math.floor(t / 15000) % ls.length], (W * 0.06) | 0, "#B5382F");   // lệch trái, nhường băng rôn giữa trần

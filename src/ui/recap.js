@@ -6,7 +6,7 @@ const cv = $("#card"), g = cv.getContext("2d");
 const U = 6;                       // 1 "pixel thẻ" = 6px thật → thẻ 180×320 pixel
 let cfg = {}, mode = "day";
 
-// Tên 28 mục trong sổ (index = type sự kiện trong scenes-strip.js; 21 = capybara, 22 = YEP, 23-27 = công sở VN)
+// Tên 31 mục trong sổ (index = type sự kiện trong scenes-strip.js; 21 = capybara, 22 = YEP, 23-27 = công sở VN, 28-30 tài sản)
 const EVENT_NAMES = [
   "Người Nhện đu dây", "Máy bay bay ngang", "Người lau kính", "Sếp la ngủ gật", "Đồng nghiệp về sớm",
   "Giờ uống nước", "Đi WC", "Văn thư giao giấy", "Bồ câu đậu bệ kính", "Drone giao hàng",
@@ -15,6 +15,8 @@ const EVENT_NAMES = [
   "Tiệc tất niên",                                     // 22: bar.js ghi khi cảnh YEP công bố giải
   // 23-27: sự kiện công sở VN theo ngày giờ thật (scenes VN_EVENT_BOOK, bar.js trackVnEvent)
   "Cơm trưa chung", "Group chat 23h", "Cúng thần tài", "Team building", "Lương về trễ",
+  // 28-30: tài sản (scenes-home.js / officeHigh) — tiệc tân gia, kẹt xe giờ tan, ngân hàng gọi khi trễ trả góp
+  "Tiệc tân gia", "Kẹt xe giờ tan", "Ngân hàng gọi",
 ];
 const RARE = new Set([13, 12, 21, 16, 22]);   // viền vàng
 
@@ -198,7 +200,7 @@ function drawComic() {
    key của trang này, cùng coinsSpent với shop: đọc lại storage mới nhất trước khi trừ). Gặp thật mới thành dấu vàng.
    Chiếu = renderStrip lên #stage với cờ ép như dashboard (FORCE_EVENT / FORCE_YEP / FORCE_VN), trả cờ lại sau mỗi khung. */
 const TICKET = 20;
-const VN_OF = { 23: "lunch", 24: "groupchat", 25: "altar", 26: "teambuild", 27: "latepay" };
+const VN_OF = { 23: "lunch", 24: "groupchat", 25: "altar", 26: "teambuild", 27: "latepay", 28: "housewarm", 29: "traffic", 30: "bankcall" };
 const STAGE_FLAGS = [...PANEL_FLAGS, "FORCE_YEP", "FORCE_VN"];
 let playing = null;                          // { i, t0 }
 function stageSetup(i, el) {
@@ -212,6 +214,7 @@ function stageSetup(i, el) {
   const vn = VN_OF[i];
   globalThis.FORCE_VN = vn;
   globalThis.FORCE_HOUR = vn === "groupchat" ? 23.2 : vn === "latepay" ? null : 10;
+  if (vn === "housewarm" || vn === "traffic") { globalThis.FORCE_HOUR = 19; return ["home", 4000 + el]; }
   return [vn === "groupchat" ? "off" : vn === "latepay" ? "salary" : "working", 4000 + el];
 }
 function stageLoop(now) {

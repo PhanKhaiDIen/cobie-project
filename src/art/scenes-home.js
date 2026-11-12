@@ -202,16 +202,58 @@ function drawHouse(ctx, lv, x, fy, night, f) {
 }
 
 /* ---------- cảnh VỀ NHÀ ---------- */
+// bong bóng chữ nhỏ trên cao (cảnh nhà không có bubble của officeHigh)
+function homeBubble(ctx, msg, x, W, col) {
+  globalThis.SCENE_BUBBLE = true;
+  const bw = msg.length * 5 + 8, x0 = Math.max(2, Math.min(x, W - bw - 2));
+  px(ctx, x0 - 1, 1, bw + 2, 13, "#1E1826"); px(ctx, x0, 2, bw, 11, "#FFFFFF");
+  ctx.fillStyle = col; ctx.font = "bold 8px monospace"; ctx.fillText(msg, x0 + 4, 10);
+}
+// KẸT XE GIỜ CAO ĐIỂM (lộ trình bước 5): tan ca (giờ tan → +1.5 giờ, ngày thường) đường về chật xe máy, mình nhích từng chút
+function trafficJam(ctx, W, fy, t, f, front) {
+  const lane = front ? fy + 2 : fy - 5, n = front ? 2 : 5;
+  for (let i = 0; i < n; i++) {
+    const base = front ? [W * 0.08, W * 0.82][i] : (W / n) * i + 14;
+    const x = (base + Math.sin(t / 900 + i * 2) * 2) | 0;
+    if (!front && x > W / 2 - 100 && x < W / 2 + 70) continue;        // chừa chỗ cho xe mình ở giữa (ô tô dài 80)
+    const who = STAFF[(i + (front ? 2 : 0)) % STAFF.length], kind = ["wave", "scooter", "sh"][(i + (front ? 1 : 0)) % 3];
+    drawChar(ctx, who, BODY_SIT1, "tired", x + BIKE_RIDER.dx, lane + BIKE_RIDER.dy, 2.0);
+    helmet(ctx, x + BIKE_RIDER.dx, lane + BIKE_RIDER.dy, ["#E8EDF2", "#3ECF7A", "#E0303A", "#F2C14E", "#4F6BD8"][i % 5]);
+    drawBike(ctx, kind, x, lane, 0);
+    if ((Math.floor(t / 700) + i * 3) % 5 === 0) { ctx.fillStyle = "#F2C14E"; ctx.font = "bold 7px monospace"; ctx.fillText("BÍP!", x + 20, lane - 62); }
+  }
+}
+// TIỆC TÂN GIA (lộ trình bước 5): 24 giờ sau khi dọn nhà mới — băng rôn, bóng bay, đồng nghiệp tới vỗ tay
+function housewarmParty(ctx, door, fy, cy, t, f) {
+  const bx = door - 26;
+  px(ctx, bx - 1, fy - 61, 54, 11, "#1E1826"); px(ctx, bx, fy - 60, 52, 9, "#C8202A"); px(ctx, bx, fy - 60, 52, 1, "#F2C14E");
+  ctx.fillStyle = f % 2 ? "#FFE58A" : "#FFF7D6"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center";
+  ctx.fillText("TÂN GIA", door, fy - 53); ctx.textAlign = "left";
+  [[bx - 8, "#E0588A"], [bx - 3, "#F2C14E"], [bx + 56, "#5AB8FF"], [bx + 61, "#3ECF7A"]].forEach(([x, c], i) => {
+    const y = fy - 66 + Math.round(Math.sin(t / 500 + i) * 2);
+    px(ctx, x + 2, y + 7, 1, 20, "#C9C4D4"); px(ctx, x, y, 5, 7, c); px(ctx, x + 1, y + 1, 1, 2, "#FFFFFF");
+  });
+  [[-84, 0], [-62, 1], [30, 3]].forEach(([dx, s], i) =>
+    drawChar(ctx, STAFF[s], (Math.floor(t / 300) + i) % 2 ? BODY_CLAP1 : BODY_CLAP2, "happy", door + dx, cy, 2.0));
+  for (let i = 0; i < 14; i++) {                                      // pháo giấy
+    const x = (door - 70 + ((i * 37 + t / 30) % 150)) | 0, y = (4 + ((t / 40 + i * 23) % (fy - 10))) | 0;
+    px(ctx, x, y, 2, 2, ["#E0588A", "#F2C14E", "#5AB8FF", "#3ECF7A"][i % 4]);
+  }
+}
 function sceneHomeLife(ctx, av, t, f, W, H) {
   const fy = H - 10, cy = fy - 48, hr = realHour(), night = hr >= 18 || hr < 6;
-  const home = homeOf(), ph = t % 40000, riding = ph < 16000;
+  const home = homeOf(), ph = t % 40000, fv = globalThis.FORCE_VN, ws = globalThis.WORK_STATS || {};
+  const riding = fv === "traffic" ? true : fv === "housewarm" ? false : ph < 16000;
+  const dow = realDate().getDay();
+  const rush = riding && (fv === "traffic" || (!fv && dow > 0 && dow < 6 && ws.workEnd != null && hr >= ws.workEnd && hr < ws.workEnd + 1.5));
+  const party = !riding && (fv === "housewarm" || (!fv && home.housewarm));
   // trời
   px(ctx, 0, 0, W, H, night ? "#14121F" : "#9ED4E8");
   if (night) {
     for (let i = 0; i < Math.ceil(W / 60); i++) px(ctx, (i * 61 + 17) % W, (i * 13) % 20 + 2, 1, 1, "#F4EBC3");
     px(ctx, W - 52, 5, 10, 10, "#F4EBC3"); px(ctx, W - 48, 7, 6, 6, "#14121F");
   }
-  const speed = riding ? RIDE_SPEED[home.vehicle] || 40 : 0;
+  const speed = riding ? (RIDE_SPEED[home.vehicle] || 40) * (rush ? 0.12 : 1) : 0;   // kẹt xe: nhích từng chút
   const off = Math.floor((t / 1000) * speed) % 100;
   for (let i = -1; i <= Math.ceil(W / 100); i++) {                  // phố nền (trôi khi đang chạy về)
     const bx = i * 100 - (riding ? off : 0), tall = (i % 2 + 2) % 2;
@@ -229,6 +271,7 @@ function sceneHomeLife(ctx, av, t, f, W, H) {
     if (night) dither(ctx, lx - 7, fy - 35, 17, 16, "#F5E3C0", 2);
   });
   const v = home.vehicle, car = !!CARS[v];
+  if (rush) { globalThis.VN_EVENT = "traffic"; trafficJam(ctx, W, fy, t, f, false); }
   if (riding) {
     const x = (W / 2 - 30) | 0;
     if (v === "bus") drawChar(ctx, av, walkSide(t), "happy", x + 10, cy, 2.0);
@@ -240,16 +283,22 @@ function sceneHomeLife(ctx, av, t, f, W, H) {
       if (v !== "bike") helmet(ctx, sx, sy, { wave: "#C8322B", scooter: "#4F6BD8", sh: "#F2C14E" }[v] || "#C8322B");
       drawBike(ctx, v, x, fy, t);
     }
+    if (rush) {
+      trafficJam(ctx, W, fy, t, f, true);
+      homeBubble(ctx, car ? "KẸT CỨNG... MAY MÀ CÓ MÁY LẠNH" : v === "bus" ? "ĐI BỘ CÒN NHANH HƠN XE!" : "KẸT XE RỒI... BAO GIỜ MỚI VỀ",
+                 x - 40, W, "#3A4466");
+    }
   } else {
     const hx = Math.max(8, ((W * 0.42) | 0) - 60), h = drawHouse(ctx, home.houseLv, hx, fy, night, f);
     const px0 = hx + h.w + 14;                                      // xe đậu cạnh nhà
     if (car) drawCar(ctx, v, px0, fy, t, null, night);
     else if (v !== "bus") drawBike(ctx, v, px0, fy, 0);
-    drawChar(ctx, av, (t / 600 | 0) % 6 === 0 ? BODY_WAVE : BODY_STAND, "happy", (h.door - 16) | 0, cy, 2.0);
+    drawChar(ctx, av, party ? ((t / 300 | 0) % 2 ? BODY_CLAP1 : BODY_CLAP2) : (t / 600 | 0) % 6 === 0 ? BODY_WAVE : BODY_STAND,
+             "happy", (h.door - 16) | 0, cy, 2.0);
+    if (party) { globalThis.VN_EVENT = "housewarm"; housewarmParty(ctx, h.door, fy, cy, t, f); }
   }
   // tan làm ĐÚNG GIỜ (trong 30 phút sau giờ tan) → pháo hoa ăn mừng
-  const ws = globalThis.WORK_STATS || {};
-  if (ws.workEnd != null && hr >= ws.workEnd && hr < ws.workEnd + 0.5) {
+  if (!rush && ws.workEnd != null && hr >= ws.workEnd && hr < ws.workEnd + 0.5) {
     evFireworks(ctx, W, (t % 14000) / 14000, t);
     ctx.fillStyle = f % 2 ? "#F2C14E" : "#FFF3D6"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
     ctx.fillText("TAN LÀM ĐÚNG GIỜ!", W / 2, 12); ctx.textAlign = "left";

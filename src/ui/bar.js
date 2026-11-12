@@ -243,6 +243,7 @@ function loop(t) {
   globalThis.SLACK_DEMO = demoState === "slacking";
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
   globalThis.SEEN_EVENTS = demoState ? null : (cfg && cfg.seenEvents) || {};   // sự kiện chưa gặp được ưu tiên bốc
+  globalThis.BANK_CALL = !demoState && !!cfg && coinBalance(cfg) < 0;   // trễ hạn trả góp → ngân hàng gọi (officeHigh)
   checkFestNotice(t);                                    // ngày lễ / tất niên → chấm đỏ trên icon (background vẽ)
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;

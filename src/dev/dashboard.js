@@ -75,6 +75,9 @@ const SPECIAL = [
   ["Group chat 23h", "off", { FORCE_VN: "groupchat" }, 12000, false],
   ["Lương về trễ", "salary", { FORCE_VN: "latepay" }, 12000, false],
   ["Lương đã về", "salary", { FORCE_HOUR: 15 }, 12000, false],
+  ["Tiệc tân gia", "home", { FORCE_VN: "housewarm" }, 12000, false],
+  ["Kẹt xe giờ tan", "home", { FORCE_VN: "traffic" }, 12000, false],
+  ["Ngân hàng gọi (trễ trả góp)", "working", { FORCE_VN: "bankcall" }, 12000, true],
 ];
 // NGÀY LỄ (scenes holiday()): mỗi dịp một nút "Lễ: …" — cảnh văn phòng ban ngày, vòng 24 giây của người đi lại
 const HOLIDAY_NAMES = {
