@@ -557,12 +557,14 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
    `design/forge/build/`, `.forge/`, thư mục lượt Codex lỗi, `.claude/settings.local.json`, bộ nhớ Claude
    (`~/.claude/projects/…/memory` — 2 quy tắc trong đó đã chép vào mục "Quy tắc bắt buộc").
 
-## Tình trạng hiện tại (cập nhật 12/11/2026 tối, main tại a620282 = PR #14)
+## Tình trạng hiện tại (cập nhật 12/11/2026 tối, main tại bf2d1c5 = PR #18)
 
 **BẮT ĐẦU PHIÊN MỚI (máy khác) — đọc trước:**
-1. `git fetch && git switch feat/tra-gop-tan-gia && git pull` — đây là nhánh CUỐI của chuỗi chưa merge, chứa TẤT CẢ việc
-   từ PR #14 tới nay. Chưa mở PR: mở PR từ `feat/tra-gop-tan-gia` vào main (tiêu đề + mô tả đã soạn trong phiên trước, viết
-   lại theo khung PR ở mục Git nếu cần). Sau merge: `git switch main && git pull`, hỏi người dùng trước khi xoá nhánh.
+1. PR #18 (`feat/tra-gop-tan-gia`) ĐÃ MERGE nhưng ở commit 05579c9 (cảnh đi làm / tan ca). Phần sau đó nằm ở nhánh
+   `feat/nha-toi-sua-co` (chưa có PR): cảnh về nhà đợi người dùng quay lại máy · nút "Nhà tôi" (bấm vòng mặt tiền → bên trong →
+   về làm, không nhân vật / xe) · sửa lỗi cổ nhân vật nữ (build-wardrobe + sheet) · peek `AV` · tài liệu.
+   → `git fetch && git switch feat/nha-toi-sua-co && git pull`, mở PR vào main theo khung PR ở mục Git.
+   Sau merge: `git switch main && git pull`; hỏi người dùng trước khi xoá các nhánh cũ trên GitHub.
 2. Chrome → `chrome://extensions` → Load unpacked đúng thư mục repo ở máy đó → reload, đóng / mở lại thanh (sheet đổi cỡ).
 3. CHƯA soát trong Chrome thật: mọi thứ từ PR #14 tới nay mới soát bằng `tools/peek.js` + trang thử giả `chrome.*`
    (preview/*-test.html, gitignore — dựng lại bằng cách chép src/ui/*.html, đổi đường dẫn `../` thành `/src/`, chèn
@@ -575,16 +577,16 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
    - Kiểm tra quota Codex (`codex` → `/status`) trước khi chạy tiếp; ưu tiên người dùng tự vẽ bằng ChatGPT/Gemini.
 5. Đổi máy: dữ liệu extension (nhân vật, tiền, tài sản, sổ) nằm trong Chrome từng máy → ✎ THÔNG TIN → XUẤT / NHẬP.
 
-**CHUỖI NHÁNH CHƯA MERGE (mỗi nhánh tách từ nhánh trước, nhánh cuối chứa tất cả):**
+**CHUỖI NHÁNH ĐÃ MERGE QUA PR #18 (giữ để tra cứu — mỗi nhánh tách từ nhánh trước):**
 `feat/dashboard-su-kien-dac-biet` → `feat/hoat-canh-ngay-le` → `feat/dong-tac-npc` → `feat/dong-tac-nhan-vien` →
 `fix/su-kien-van-thu-sep-la` → `feat/trang-tri-le-dai-ngay` (trang trí lễ 7 lớp, scenes-fest.js) → `fix/chon-cho-su-kien`
 (sửa sập cảnh WC) → `feat/ngu-guc-xuong-ban` (dáng ngủ gục ảnh thật, tiền hiển thị bằng đồng, lên cấp tăng lương) →
 `feat/tai-san` (nhịp 2 tháng, nhà / xe / nội thất) → `feat/su-kien-chua-thay` (ưu tiên sự kiện chưa gặp, chấm đỏ icon) →
 `feat/nhay-viec` (nhảy việc, văn phòng startup / ngân hàng) → `feat/do-mua-rap-chieu` (đồ theo mùa, rạp chiếu) →
-`feat/tra-gop-tan-gia` (trả góp, kẹt xe, tân gia, ẢNH nhà / xe người dùng vẽ, cảnh đi làm / tan ca, nút "Nhà tôi",
-sửa cổ nhân vật nữ).
+`feat/tra-gop-tan-gia` (trả góp, kẹt xe, tân gia, ẢNH nhà / xe người dùng vẽ, cảnh đi làm / tan ca) → PR #18.
+Tiếp theo (chưa merge): `feat/nha-toi-sua-co`.
 
-**ĐÃ MERGE VÀO main** (PR #5 → #14):
+**ĐÃ MERGE VÀO main** (PR #5 → #14, rồi #18 gộp cả chuỗi nhánh ở trên):
 - Nền tảng: sprite v9 2 lớp, 21 sự kiện, thẻ tổng kết + sổ sưu tầm, mã nhân vật, ngành, xuất/nhập dữ liệu (trước #5).
 - #6 thăng chức + xu + cửa hàng + giao diện thẻ nhân viên pixel · #7 sửa detect() · #8 vẽ lại sự kiện viền pixel ·
   #9/#11 phòng họp · #10 bong bóng thoại bám đầu · #12 lướt mạng vẫn ở văn phòng.
@@ -592,7 +594,7 @@ sửa cổ nhân vật nữ).
   tâm trạng/năng lượng · KPI ngày + chuỗi ngày (hiện rõ trên thẻ) · truyện 4 khung · tiệc cuối năm YEP · 5 sự kiện
   công sở VN + giờ về theo giờ tan cài đặt · ô phút lướt · quy ước commit/PR chuyên nghiệp.
 
-**Phần đầu chuỗi (tới `fix/su-kien-van-thu-sep-la`) — đã nằm trong `feat/tra-gop-tan-gia`:**
+**Phần đầu chuỗi (tới `fix/su-kien-van-thu-sep-la`) — đã merge qua PR #18:**
 - Dashboard 🧪 tab "Đặc biệt": 11 nút ép cảnh + 11 nút "Lễ: …", ngày giả, lịch ngày đặc biệt sắp tới.
 - Hoạt cảnh 11 dịp lễ (Tết, Noel, Halloween, Valentine, 8/3, 30/4, 2/9, Trung thu, 20/10, 20/11, sale).
 - Động tác NPC: sếp (vái, trao, vỗ tay, mic), model riêng shipper / IT / văn thư — 35 ảnh Codex.
