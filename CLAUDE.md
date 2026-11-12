@@ -337,7 +337,11 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   `CAREER.home`. `src/art/scenes-home.js`: `sceneHomeLife` (cảnh "home" — vòng 40 giây: 16 giây chạy xe về trên phố,
   nền trôi theo `RIDE_SPEED`, rồi đứng trước nhà, xe đậu cạnh) · `drawHouse` 6 mặt tiền · `drawBike` (người vẽ TRƯỚC,
   yên ngang đùi dáng ngồi fy-28, `BIKE_RIDER`) · `drawCar` (người vẽ bằng `drawCharTop` — canvas phụ cắt ngang mép cửa,
-  scaledCtx không có clip) · `bedroomDecor` (phòng ngủ đổi tường theo hạng nhà + bày nội thất, tối đa `room` món; mèo
+  scaledCtx không có clip) · ẢNH NHÀ / XE (người dùng vẽ bằng ChatGPT/Gemini theo `design/forge/gemini-tai-san/`, 12/11/2026):
+  `build-tai-san.py` tách nền #FF00FF, thu nhỏ BOX + lượng tử 40 màu (nhà theo chiều cao, xe theo chiều dài — xe to hơn bản
+  code ~1.3× cho người chibi vừa yên / kính), bản đêm `dem.png` cắt cùng hộp bản ngày → `src/art/assets/taisan-v1.png` +
+  `src/art/taisan-meta.js` (`TAISAN_META`, nạp TRƯỚC scenes-home.js). `taisanDraw` vẽ ảnh nếu có, không thì hình code;
+  cửa nhà `HOUSE_DOOR`, yên xe `BIKE_SEAT` (xe ảnh: xe trước rồi người), ghế lái + mép kính `CAR_SEAT` · `bedroomDecor` (phòng ngủ đổi tường theo hạng nhà + bày nội thất, tối đa `room` món; mèo
   trên giường chỉ khi mua "Mèo cưng"). Soát: `HOUSE=bietthu VEH=super FURN=tv,sofa,pet node tools/peek.js home --t 20000`
   (t < 16000 = đang chạy xe) · `… off --hour 2`.
   Mỗi key chỉ MỘT nơi ghi: background (`careerMinutes coinPoints coinsBonus paydayBonusFor`), shop

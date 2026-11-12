@@ -11,6 +11,24 @@ const homeOf = () => (globalThis.CAREER && globalThis.CAREER.home) || { house: "
 const RIDE_SPEED = { bus: 36, bike: 60, wave: 110, scooter: 120, sh: 130, ev: 150, sedan: 170, suv: 170, super: 240 };
 const CARS = { ev: 1, sedan: 1, suv: 1, super: 1 };
 
+/* ---------- ẢNH TÀI SẢN (người dùng vẽ bằng ChatGPT/Gemini, 12/11/2026) ----------
+   design/forge/build-tai-san.py → src/art/assets/taisan-v1.png + src/art/taisan-meta.js (TAISAN_META, pixel thật).
+   Món có ảnh thì vẽ ảnh (đáy chạm fy, đêm dùng bản nx/ny), chưa có thì rơi về hình vẽ bằng code bên dưới. */
+const TAISAN = { img: null };
+if (typeof TAISAN_META !== "undefined" && typeof loadImg === "function")
+  loadImg("taisan-v1.png").then((im) => (TAISAN.img = im)).catch(() => {});
+// vẽ món `id` với góc trái-đáy tại (x, bottom) logic → { w, h } logic, hoặc null nếu chưa có ảnh
+function taisanDraw(ctx, id, x, bottom, night) {
+  const m = TAISAN.img && typeof TAISAN_META !== "undefined" && TAISAN_META[id];
+  if (!m || !ctx.__real) return null;
+  const R = ctx.__real, nm = night && m.nx != null;
+  R.imageSmoothingEnabled = false;
+  R.drawImage(TAISAN.img, nm ? m.nx : m.x, nm ? m.ny : m.y, m.w, m.h, ctx.__X(x), ctx.__Y(bottom) - m.h, m.w, m.h);
+  return { w: m.w / SCENE_SCALE, h: m.h / SCENE_SCALE };
+}
+const HOUSE_IDS = ["tro", "trogac", "ccmini", "canho", "nhapho", "bietthu"];
+const HOUSE_DOOR = [0.43, 0.7, 0.5, 0.5, 0.72, 0.49];             // cửa chính (tỉ lệ bề rộng ảnh) — người đứng trước cửa
+
 /* ---------- xe (nhìn nghiêng, đầu xe bên PHẢI). (x, fy) = góc trái đáy; trả vị trí đặt người ngồi ---------- */
 function wheel(ctx, cx, cy, r, t, rim) {
   for (let a = 0; a < 16; a++) {
@@ -24,7 +42,16 @@ function wheel(ctx, cx, cy, r, t, rim) {
 }
 // xe 2 bánh: yên cao NGANG ĐÙI dáng ngồi (fy-28), chân đặt sàn / bàn đạp fy-10 → người vẽ tại (x-4, fy-58) TRƯỚC xe
 const BIKE_RIDER = { dx: -4, dy: -58 };
+// xe 2 bánh ẢNH: [x giữa yên, độ cao mặt yên] theo tỉ lệ ảnh → hông người ngồi đặt đúng lên yên
+const BIKE_SEAT = { bike: [0.3, 0.7], wave: [0.32, 0.6], scooter: [0.3, 0.6], sh: [0.3, 0.58] };
+function bikeRider(id, x, fy) {                                     // góc hộp nhân vật dáng ngồi trên xe
+  const m = TAISAN.img && typeof TAISAN_META !== "undefined" && TAISAN_META[id];
+  if (!m || !BIKE_SEAT[id]) return { sx: x + BIKE_RIDER.dx, sy: fy + BIKE_RIDER.dy, img: false };
+  const w = m.w / SCENE_SCALE, h = m.h / SCENE_SCALE, [fx, fh] = BIKE_SEAT[id];
+  return { sx: (x + w * fx - 12) | 0, sy: (fy - h * fh - 30) | 0, img: true };   // đùi dáng ngồi ở hàng 30
+}
 function drawBike(ctx, id, x, fy, t) {
+  if (taisanDraw(ctx, id, x, fy, false)) return;                   // ảnh vẽ bằng app (build-tai-san.py)
   const wy = fy - 7;
   if (id === "bike") {
     wheel(ctx, x + 6, wy, 7, t); wheel(ctx, x + 36, wy, 7, t);
@@ -77,7 +104,17 @@ function drawCharTop(ctx, av, body, x, y, h) {
   R.drawImage(TOP_CAN, 0, 0, SHEET_W, hr, X, Y, SHEET_W, hr);
 }
 // ô tô: vẽ THÂN SAU người ngồi (ghế, kính) rồi THÂN TRƯỚC đè lên nửa người dưới
+// ô tô ẢNH: [x ghế lái, mép dưới cửa kính] theo tỉ lệ ảnh — người lái chỉ hiện phần trên, cắt ngang mép kính
+const CAR_SEAT = { ev: [0.3, 0.5], sedan: [0.36, 0.52], suv: [0.36, 0.52], super: [0.4, 0.55] };
 function drawCar(ctx, id, x, fy, t, av, night) {
+  const im = taisanDraw(ctx, id, x, fy, false);
+  if (im) {
+    if (av && Sheets.ready) {
+      const [fx, fb] = CAR_SEAT[id], belt = fy - im.h * fb, sx = x + im.w * fx - 12;
+      drawCharTop(ctx, av, BODY_SIT1, sx, belt - 24, 24);
+    }
+    return;
+  }
   const S = {
     ev:    { len: 58, h: 16, roof: 22, c: "#7FD1C8", dk: "#4E9C94", glass: 30 },
     sedan: { len: 76, h: 15, roof: 20, c: "#E8EDF2", dk: "#9AA2B5", glass: 34 },
@@ -117,6 +154,8 @@ function helmet(ctx, sx, sy, col) {
 
 /* ---------- 6 hạng nhà (mặt tiền). (x, fy) = góc trái đáy; trả {w, door} ---------- */
 function drawHouse(ctx, lv, x, fy, night, f) {
+  const im = taisanDraw(ctx, HOUSE_IDS[lv], x, fy, night);
+  if (im) return { w: im.w, door: x + im.w * HOUSE_DOOR[lv] };
   const win = (wx, wy, w, h, on) => {
     px(ctx, wx - 1, wy - 1, w + 2, h + 2, "#1E1826");
     px(ctx, wx, wy, w, h, on ? (night ? "#F2C14E" : "#9ED4E8") : night ? "#2A2E44" : "#7FB6CC");
@@ -217,9 +256,11 @@ function trafficJam(ctx, W, fy, t, f, front) {
     const x = (base + Math.sin(t / 900 + i * 2) * 2) | 0;
     if (!front && x > W / 2 - 100 && x < W / 2 + 70) continue;        // chừa chỗ cho xe mình ở giữa (ô tô dài 80)
     const who = STAFF[(i + (front ? 2 : 0)) % STAFF.length], kind = ["wave", "scooter", "sh"][(i + (front ? 1 : 0)) % 3];
-    drawChar(ctx, who, BODY_SIT1, "tired", x + BIKE_RIDER.dx, lane + BIKE_RIDER.dy, 2.0);
-    helmet(ctx, x + BIKE_RIDER.dx, lane + BIKE_RIDER.dy, ["#E8EDF2", "#3ECF7A", "#E0303A", "#F2C14E", "#4F6BD8"][i % 5]);
-    drawBike(ctx, kind, x, lane, 0);
+    const r = bikeRider(kind, x, lane);
+    if (r.img) drawBike(ctx, kind, x, lane, 0);                      // xe ảnh: xe trước, người ngồi lên yên
+    drawChar(ctx, who, BODY_SIT1, "tired", r.sx, r.sy, 2.0);
+    helmet(ctx, r.sx, r.sy, ["#E8EDF2", "#3ECF7A", "#E0303A", "#F2C14E", "#4F6BD8"][i % 5]);
+    if (!r.img) drawBike(ctx, kind, x, lane, 0);
     if ((Math.floor(t / 700) + i * 3) % 5 === 0) { ctx.fillStyle = "#F2C14E"; ctx.font = "bold 7px monospace"; ctx.fillText("BÍP!", x + 20, lane - 62); }
   }
 }
@@ -277,11 +318,12 @@ function sceneHomeLife(ctx, av, t, f, W, H) {
     if (v === "bus") drawChar(ctx, av, walkSide(t), "happy", x + 10, cy, 2.0);
     else if (car) drawCar(ctx, v, x - 10, fy, t, av, night);
     else {
-      // người trước, xe sau: thân xe phía gần người xem đè lên chân
-      const sx = x + BIKE_RIDER.dx, sy = fy + BIKE_RIDER.dy;
+      // xe vẽ code: người trước, xe sau (thân xe đè chân) · xe ẢNH: xe trước, người ngồi lên yên
+      const { sx, sy, img } = bikeRider(v, x, fy);
+      if (img) drawBike(ctx, v, x, fy, t);
       drawChar(ctx, av, BODY_SIT1, "happy", sx, sy, 2.0);
       if (v !== "bike") helmet(ctx, sx, sy, { wave: "#C8322B", scooter: "#4F6BD8", sh: "#F2C14E" }[v] || "#C8322B");
-      drawBike(ctx, v, x, fy, t);
+      if (!img) drawBike(ctx, v, x, fy, t);
     }
     if (rush) {
       trafficJam(ctx, W, fy, t, f, true);

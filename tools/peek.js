@@ -161,7 +161,7 @@ class FakeImage {
 globalThis.chrome = { runtime: { getURL: (p) => p } };
 globalThis.document = { createElement: () => new FakeCanvas() };
 globalThis.Image = FakeImage;
-for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js", "scenes-fest.js", "scenes-home.js", "scenes-company.js"])
+for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js", "scenes-fest.js", "taisan-meta.js", "scenes-home.js", "scenes-company.js"])
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/art", f), "utf8"), { filename: f });
 vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/shared/career.js"), "utf8"), { filename: "career.js" });
 
