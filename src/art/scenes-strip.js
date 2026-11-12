@@ -101,7 +101,8 @@ function realDate() {
   return typeof globalThis !== "undefined" && globalThis.FORCE_DATE ? new Date(globalThis.FORCE_DATE) : new Date();
 }
 // globalThis.FORCE_HOLIDAY (dashboard / peek HOL=) ép một dịp lễ: saleDay / season / holiday đều nghe theo
-const forcedHoliday = () => (typeof globalThis !== "undefined" && globalThis.FORCE_HOLIDAY) || null;
+// FORCE_DECOR (chỉ ép trang trí, scenes-fest.js) → coi như không phải ngày lễ để xem riêng lớp trang trí
+const forcedHoliday = () => (typeof globalThis !== "undefined" && (globalThis.FORCE_HOLIDAY || (globalThis.FORCE_DECOR && "__decor"))) || null;
 function saleDay() {                            // 9.9 · 10.10 · 11.11 · 12.12 → "11.11", ngày khác → null
   const fh = forcedHoliday();
   if (fh) return fh === "sale" ? "11.11" : null;
@@ -110,24 +111,26 @@ function saleDay() {                            // 9.9 · 10.10 · 11.11 · 12.1
 }
 const TET_DATES = ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03"];   // mùng 1 Tết
 const MIDAUTUMN_DATES = ["2026-09-25", "2027-09-15", "2028-10-03", "2029-09-22", "2030-09-12"];   // rằm tháng 8 âm
+// CAO ĐIỂM của mùa (hoạt cảnh); trang trí treo lâu hơn — xem holidayDecor() trong scenes-fest.js
 function season() {                             // "tet" | "xmas" | "halloween" | null
   const fh = forcedHoliday();
   if (fh) return ["tet", "xmas", "halloween"].includes(fh) ? fh : null;
   const d = realDate(), m = d.getMonth() + 1, day = d.getDate();
-  if (m === 12 && day >= 15 && day <= 26) return "xmas";
-  if ((m === 10 && day >= 25) || (m === 11 && day === 1)) return "halloween";
+  if (m === 12 && day >= 18 && day <= 26) return "xmas";
+  if ((m === 10 && day >= 28) || (m === 11 && day === 1)) return "halloween";
   for (const s of TET_DATES) {
     const diff = (d - new Date(s + "T00:00:00")) / 86400000;
-    if (diff >= -10 && diff <= 6) return "tet";
+    if (diff >= -5 && diff < 9) return "tet";                      // tuần cuối trước nghỉ + tuần đầu đi làm lại
   }
   return null;
 }
-// NGÀY LỄ có HOẠT CẢNH RIÊNG (người đi lại + hiệu ứng + lời thoại + trang trí) — ngày cụ thể ưu tiên hơn mùa.
+// NGÀY LỄ có HOẠT CẢNH RIÊNG (người đi lại + hiệu ứng + lời thoại) — ngày cụ thể ưu tiên hơn mùa, trừ Tết.
 // "reunif" = 28-30/4 (trước nghỉ 30/4-1/5), "national" = 31/8-2/9: cả phòng xách vali về quê.
 function holiday() {
   const fh = forcedHoliday();
-  if (fh) return fh;
+  if (fh) return fh === "__decor" ? null : fh;
   const d = realDate(), m = d.getMonth() + 1, day = d.getDate();
+  if (season() === "tet") return "tet";                            // Valentine trùng Tết → Tết
   if (m === 2 && day === 14) return "valentine";
   if (m === 3 && day === 8) return "women83";
   if (m === 4 && day >= 28 && day <= 30) return "reunif";
@@ -163,56 +166,6 @@ function spStarLantern(ctx, x, y, c) {          // đèn ông sao 7×7
 function spBouquet(ctx, x, y) {                 // bó hoa cầm tay ~8×10
   px(ctx, x + 3, y + 5, 2, 5, "#3E7A4E"); px(ctx, x + 1, y + 6, 6, 2, "#F5EFDD");
   [["#E0588A", 0, 1], ["#F2C14E", 3, 0], ["#C8322B", 5, 2], ["#FF8FA8", 2, 3]].forEach(([c, dx, dy]) => px(ctx, x + dx, y + dy, 3, 3, c));
-}
-function seasonDecor(ctx, W, fy, f) {           // trang trí theo dịp: treo dọc trần + một món dưới sàn
-  const sn = holiday();
-  if (!sn || sn === "sale") return;             // ngày sale đã có băng rôn riêng
-  for (let x = 30, k = 0; x < W - 60; x += 74, k++) {
-    if (sn === "tet") {                         // lồng đèn đỏ
-      px(ctx, x + 3, 3, 1, 4, "#8F5E31"); px(ctx, x, 7, 7, 8, "#D62B2B"); px(ctx, x + 1, 6, 5, 1, "#F2C14E");
-      px(ctx, x + 1, 15, 5, 1, "#F2C14E"); px(ctx, x + 3, 16, 1, 3 + (f + k) % 2, "#F2C14E"); px(ctx, x + 2, 9, 1, 4, "#FF6B5E");
-    } else if (sn === "xmas") {                 // dây đèn nháy
-      px(ctx, x - 20, 4, 60, 1, "#2C6A5E");
-      [0, 12, 24, 36].forEach((dx, i) => px(ctx, x - 16 + dx, 5, 3, 3, (i + k + f) % 3 === 0 ? "#FFF3D6" : ["#D62B2B", "#3ECF7A", "#F2C14E"][(i + k) % 3]));
-    } else if (sn === "halloween") {            // dơi halloween
-      const by = 8 + ((f + k * 3) % 4);
-      px(ctx, x + 3, by, 3, 3, "#1E1826"); px(ctx, x, by - 1 + (f % 2), 3, 2, "#1E1826"); px(ctx, x + 6, by - 1 + (f % 2), 3, 2, "#1E1826");
-    } else if (sn === "valentine") {            // dây tim
-      px(ctx, x - 20, 4, 60, 1, "#C85A78");
-      [0, 14, 28].forEach((dx, i) => spHeart(ctx, x - 14 + dx, 6 + ((f + i + k) % 2), i % 2 ? "#FF8FA8" : "#E0588A"));
-    } else if (sn === "midautumn") {            // đèn ông sao đung đưa
-      const sw = ((f + k) % 4) - 1.5 | 0;
-      px(ctx, x + 3, 3, 1, 4, "#8F5E31"); spStarLantern(ctx, x + sw, 7, k % 2 ? "#F2C14E" : "#D62B2B");
-    } else if (sn === "reunif" || sn === "national") {   // cờ đỏ sao vàng nhỏ
-      px(ctx, x - 20, 4, 60, 1, "#8A8FA0");
-      [0, 18, 36].forEach((dx) => { px(ctx, x - 16 + dx, 5, 9, 6, "#D62B2B"); px(ctx, x - 13 + dx, 7, 3, 2, "#F2C14E"); });
-    } else {                                    // 8/3, 20/10, 20/11: dây hoa
-      px(ctx, x - 20, 4, 60, 1, "#3E7A4E");
-      [0, 10, 20, 30, 40].forEach((dx, i) => px(ctx, x - 18 + dx, 5 + (i % 2), 4, 4, ["#E0588A", "#F2C14E", "#FF8FA8", "#C8322B"][(i + k) % 4]));
-    }
-  }
-  const gx = W - 72;
-  if (sn === "tet") {                           // chậu mai vàng + bao lì xì
-    px(ctx, gx + 4, fy - 9, 10, 9, "#8C2A24"); px(ctx, gx + 8, fy - 30, 2, 21, "#6B4A33");
-    [[2, -30], [10, -34], [5, -38], [12, -26], [0, -22], [8, -42]].forEach(([dx, dy], i) => px(ctx, gx + dx, fy + dy, 4, 4, i % 3 ? "#F2C14E" : "#FBE79B"));
-    px(ctx, gx + 13, fy - 20, 4, 6, "#D62B2B"); px(ctx, gx + 14, fy - 18, 2, 2, "#F2C14E");
-  } else if (sn === "xmas") {                   // cây thông 3 tầng
-    px(ctx, gx + 7, fy - 6, 4, 6, "#6B4A33");
-    [[0, -15, 18], [0, -23, 14], [0, -31, 10]].forEach(([dy0, dy, w], i) => px(ctx, gx + 9 - w / 2, fy + dy, w, 9, i % 2 ? "#3E7A4E" : "#2C6A5E"));
-    px(ctx, gx + 7, fy - 34, 4, 4, "#F2C14E");
-    [[4, -20], [11, -15], [8, -26], [13, -22]].forEach(([dx, dy], i) => px(ctx, gx + dx, fy + dy, 2, 2, (i + f) % 2 ? "#D62B2B" : "#FFF3D6"));
-  } else if (sn === "halloween") {              // bí ngô
-    px(ctx, gx + 2, fy - 10, 14, 10, "#E07A1F"); px(ctx, gx + 8, fy - 13, 2, 3, "#3E7A4E");
-    px(ctx, gx + 5, fy - 7, 2, 2, "#1E1826"); px(ctx, gx + 11, fy - 7, 2, 2, "#1E1826"); px(ctx, gx + 5, fy - 4, 8, 1, f % 2 ? "#F2C14E" : "#1E1826");
-  } else if (sn === "valentine") {              // bóng bay trái tim
-    px(ctx, gx + 8, fy - 22, 1, 22, "#C9C4D4"); spHeart(ctx, gx + 6, fy - 27 - (f % 2), "#E0588A");
-  } else if (sn === "midautumn") {              // mâm bánh trung thu
-    px(ctx, gx, fy - 6, 18, 6, "#8C2A24"); px(ctx, gx + 2, fy - 10, 6, 4, "#C9972F"); px(ctx, gx + 9, fy - 10, 6, 4, "#E0A23C");
-    px(ctx, gx + 4, fy - 9, 2, 1, "#8A6510"); px(ctx, gx + 11, fy - 9, 2, 1, "#8A6510");
-  } else if (sn === "women83" || sn === "women2010" || sn === "teacher") {   // lẵng hoa
-    px(ctx, gx + 4, fy - 10, 10, 10, "#C9972F"); px(ctx, gx + 4, fy - 10, 10, 1, "#E0A23C");
-    spBouquet(ctx, gx + 5, fy - 20);
-  }
 }
 // NGƯỜI ĐI LẠI NGÀY LỄ (sau dãy bàn, chu kỳ 24 giây): từ cửa đi tới chỗ ngồi → đứng làm "việc của dịp" → quay ra.
 // Dùng NPC KHÔNG ngồi bàn (sếp, shipper, IT) để không trùng người đang ngồi. leave = đi một chiều từ bàn ra cửa (về quê).
@@ -1091,19 +1044,21 @@ function spFrame(ctx, x, y, a, b) {            // tranh treo tường (16×12)
 }
 // Bày đồ vào các KHOẢNG TRỐNG giữa 2 bàn liền nhau: bề rộng khoảng trống thay đổi theo W nên chỉ đặt
 // những món còn vừa (canvas hẹp → ít đồ, không bao giờ đè lên bàn/ghế). Ban đêm phủ lớp tối lên đồ.
-function officeDecor(ctx, W, fy, P, night, f, SLOTS) {
+function officeDecor(ctx, W, fy, P, night, f, SLOTS, deco, t) {
+  const fest = deco && typeof festFloor === "function";      // ngày lễ: món lớn thay bảng trắng + cây cảnh cạnh cửa
   const SETS = [
     [["cab", 20], ["printer", 24]],
     [["cooler", 16], ["bin", 9], ["palm", 20]],
-    [["board", 36], ["bin", 9]],
+    [[fest ? "festBig" : "board", 36], ["bin", 9]],
     [["shelf", 26], ["bin", 9]],
-    [["copier", 24], ["ficus", 21]],          // sau bàn cuối, trước mảng tường có cửa
+    fest ? [["festSmall", 21], ["copier", 24]] : [["copier", 24], ["ficus", 21]],   // sau bàn cuối, trước mảng tường có cửa
   ];
   const DRAW = {
     cab: (x) => spCabinetM(ctx, x, fy, P), printer: (x) => spPrinterStand(ctx, x, fy, f),
     cooler: (x) => spCoolerM(ctx, x, fy, f), bin: (x) => spBin(ctx, x, fy), palm: (x) => spPalm(ctx, x, fy),
     shelf: (x) => spBookshelf(ctx, x, fy), board: (x) => spWhiteboard(ctx, x, fy, f),
     copier: (x) => spCopier(ctx, x, fy, f), ficus: (x) => spFicus(ctx, x, fy),
+    festBig: (x) => festFloor(ctx, deco, "big", x, fy, f, t, night), festSmall: (x) => festFloor(ctx, deco, "small", x, fy, f, t, night),
   };
   for (let i = 0; i < SETS.length; i++) {
     const x0 = ((W * SLOTS[i]) | 0) + 78;                                      // sau mép bàn → trước ghế kế
@@ -1116,7 +1071,7 @@ function officeDecor(ctx, W, fy, P, night, f, SLOTS) {
     let x = x0 + ((x1 - x0 - need) >> 1);
     for (const [k, w] of fit) {
       DRAW[k](x);
-      if (night) { ctx.fillStyle = "rgba(16,18,34,0.5)"; ctx.fillRect(x - 3, fy - 47, w + 6, 47); }
+      if (night && !k.startsWith("fest")) { ctx.fillStyle = "rgba(16,18,34,0.5)"; ctx.fillRect(x - 3, fy - 47, w + 6, 47); }
       x += w + 5;
     }
   }
@@ -1153,6 +1108,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     else if (evt.type === 13) evUFO(ctx, W, evt.k, t, f);
   }
   const hol = holiday();                                            // ngày lễ: hoạt cảnh ngoài kính / người đi lại / thoại
+  const deco = holidayDecor();                                      // trang trí treo lâu hơn (scenes-fest.js)
   holidaySky(ctx, hol, W, skyB, t, night);
   for (let x = 0; x <= W; x += 52) px(ctx, x, 3, 2, skyB - 3, P.frame);  // đố kính
   px(ctx, 0, 3, W, 1, P.frame);
@@ -1170,6 +1126,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
   px(ctx, W - 12, fy - 20, 3, 4, "#565C6B");
   groundBand(ctx, W, H, P.floorA, P.floorB, P.floorLn, P.accent);
   spPlant(ctx, 2, fy);                                              // cây xanh góc trái
+  festBack(ctx, deco, W, fy, skyB, f, t, night);                    // dán kính, đèn bệ kính, câu đối / vòng hoa ở cửa
 
   // --- 5 chỗ ngồi: 4 đồng nghiệp + MÌNH ở giữa. Mỗi NPC có hành vi riêng:
   //     gõ phím / ngủ gật / làm việc riêng / vươn vai / rời bàn ---
@@ -1199,7 +1156,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     return npcSlots[h % npcSlots.length];
   })() : -1;
   const doorX = W - 46;
-  officeDecor(ctx, W, fy, P, night, f, SLOTS);                      // nội thất sát vách kính, sau dãy bàn
+  officeDecor(ctx, W, fy, P, night, f, SLOTS, deco, t);             // nội thất sát vách kính, sau dãy bàn
   spExitSign(ctx, W - 26, fy - 49, f);
   [0.32, 0.60].forEach((q) => { if (W > 500) spCeilingAC(ctx, (W * q) | 0, night); });
 
@@ -1638,7 +1595,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
       px(ctx, bx + 2, by + 1, 1, 4, "#C8322B"); px(ctx, bx + 2, by + 6, 1, 1, "#C8322B");
     });
   }
-  seasonDecor(ctx, W, fy, f);
+  festFront(ctx, deco, W, fy, f, t, night,                          // dây treo trần, băng rôn, đồ trên từng bàn
+    SLOTS.map((p) => (W * p) | 0).filter((sx) => sx + 66 <= wr).map((sx) => sx + 28), !night && !!saleDay());
   holidayRoom(ctx, hol, W, H, fy, t, f, doorX);
   const sale = !night && saleDay();
   if (sale) {                                                       // băng rôn SALE treo trần
@@ -1668,7 +1626,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     bubble(msg, doorX - 150, vnEv === "teambuild" ? "#B5382F" : "#3A4466");
   } else if (hol && !night && HOLIDAY_LINES[hol] && Math.floor(t / 5000) % 3 !== 2) {   // thoại ngày lễ (nghỉ 1/3 thời gian)
     const ls = HOLIDAY_LINES[hol];
-    bubble(ls[Math.floor(t / 15000) % ls.length], (W * 0.3) | 0, "#B5382F");
+    bubble(ls[Math.floor(t / 15000) % ls.length], (W * 0.06) | 0, "#B5382F");   // lệch trái, nhường băng rôn giữa trần
   }
   if ((stats.tabs || 0) >= 30 && !needBreak) {                      // mở ≥ 30 tab → bốc khói đầu
     for (let i = 0; i < 3; i++) {
