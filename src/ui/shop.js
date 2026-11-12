@@ -72,7 +72,8 @@ function renderRank() {
     ? `Còn ${hoursLeftText(pr.hoursLeft)} nữa lên ${pr.next.name} → lương ${payText(pr.idx + 1, cfg.jobHops || 0)}, ${RANK_PERKS[pr.idx + 1]}`
     : "Đỉnh cao sự nghiệp. Không còn ai để báo cáo.";
   $("#earn").textContent = `Lương ${pr.rank.name.toLowerCase()}: ${payText(pr.idx, cfg.jobHops || 0)} (làm, họp) · tăng ca x2 · ` +
-    `ngày lương thưởng ${fmtMoney(paydayBonusOf(pr.idx, cfg.jobHops || 0))}. Lên cấp là tăng lương.`;
+    `ngày lương thưởng ${fmtMoney(paydayBonusOf(pr.idx, cfg.jobHops || 0))}. Lên cấp là tăng lương.` +
+    (loanLeft(cfg) > 0 ? ` Đang trả góp: còn nợ ${fmtMoney(loanLeft(cfg))}, trừ ${fmtMoney(loanToday(cfg))}/ngày.` : "");
   $("#ranks").innerHTML = "";
   RANKS.forEach((r, i) => {
     const d = document.createElement("div");
@@ -226,7 +227,17 @@ function renderAssets() {
       else if (offSeason) { btn.innerHTML = pxIcon("lock") + "Hết mùa"; btn.className = "key plain"; btn.disabled = true; }
       else if (has && !room) { btn.textContent = group === "house" ? "Dọn về ở" : "Đi xe này"; btn.className = "key plain"; btn.onclick = (e) => { e.stopPropagation(); useAsset(group, it.id); }; }
       else if (has) { btn.textContent = "Hết chỗ"; btn.className = "key plain"; btn.disabled = true; }
-      else { btn.innerHTML = pxIcon("coin") + "Mua"; btn.disabled = bal < it.price; btn.onclick = (e) => { e.stopPropagation(); buyAsset(group, it); }; }
+      else {
+        btn.innerHTML = pxIcon("coin") + "Mua"; btn.disabled = bal < it.price; btn.onclick = (e) => { e.stopPropagation(); buyAsset(group, it); };
+        if (!room && it.price >= LOAN_MIN) {                         // nhà / xe đắt: trả góp 30% trước, còn lại trừ mỗi ngày
+          const plan = loanPlan(it.price), lb = document.createElement("button");
+          lb.className = "key plain"; lb.textContent = "Góp " + fmtMoney(plan.down, true);
+          lb.title = `Trả trước ${fmtMoney(plan.down)}, sau đó trừ ${fmtMoney(plan.per)}/ngày trong ${plan.n} ngày (lãi ${LOAN_RATE * 100}%)`;
+          lb.disabled = bal < plan.down;
+          lb.onclick = (e) => { e.stopPropagation(); buyAsset(group, it, true); };
+          btn.after(lb);
+        }
+      }
       card.onclick = () => {
         trial = on ? null : { asset: group, id: it.id };
         $("#trialNote").textContent = trial ? "Đang xem thử: " + it.name + (has ? "" : " (chưa mua)") : "";
@@ -238,21 +249,26 @@ function renderAssets() {
   }
 }
 async function useAsset(group, id) {
-  await chrome.storage.local.set({ [group]: id });
+  await chrome.storage.local.set({ [group]: id, ...(group === "house" ? { houseMovedAt: Date.now() } : {}) });   // tân gia
   trial = null; $("#trialNote").textContent = "";
   say(group === "house" ? "Đã dọn về nhà mới — tối nay về là thấy!" : "Mai đi làm bằng xe này nhé!");
 }
-async function buyAsset(group, it) {
+async function buyAsset(group, it, loan) {
   const cur = await chrome.storage.local.get(null);               // số dư MỚI NHẤT
   const room = group === "furniture" || group === "seasonal";
   if (ownedAssetsOf(cur).has(it.id)) return room ? null : useAsset(group, it.id);
   if (it.season && !it.season.includes(holidayDecor())) return say("Món này chỉ bán trong dịp lễ của nó.", true);
-  if (coinBalance(cur) < it.price) return say(`Chưa đủ tiền: cần ${fmtMoney(it.price)}, đang có ${fmtMoney(coinBalance(cur))}.`, true);
-  const upd = { coinsSpent: (cur.coinsSpent || 0) + it.price, ownedAssets: [...(cur.ownedAssets || []), it.id] };
+  const bal = coinBalance(cur), plan = loan ? loanPlan(it.price) : null, pay = plan ? plan.down : it.price;
+  if (bal < 0) return say("Đang trễ hạn trả góp — ngân hàng không cho mua thêm!", true);
+  if (bal < pay) return say(`Chưa đủ tiền: cần ${fmtMoney(pay)}, đang có ${fmtMoney(bal)}.`, true);
+  const upd = { coinsSpent: (cur.coinsSpent || 0) + pay, ownedAssets: [...(cur.ownedAssets || []), it.id] };
+  if (plan) upd.loans = [...(cur.loans || []), { id: it.id, start: dayStart(Date.now()), per: plan.per, n: plan.n }];
   if (!room) upd[group] = it.id;                                   // nhà / xe mua xong dùng luôn
+  if (group === "house") upd.houseMovedAt = Date.now();            // tiệc tân gia 24 giờ
   await chrome.storage.local.set(upd);
   trial = null; $("#trialNote").textContent = "";
-  say(`Đã mua ${it.name} (−${fmtMoney(it.price)})!` + (group === "house" ? " Chúc mừng tân gia!" : ""));
+  say(`Đã ${plan ? "góp" : "mua"} ${it.name} (−${fmtMoney(pay)})!` + (plan ? ` Từ mai trừ ${fmtMoney(plan.per)}/ngày × ${plan.n} ngày.` : "") +
+      (group === "house" ? " Chúc mừng tân gia!" : ""));
 }
 function setTab(name) {
   tab = name; trial = null; $("#trialNote").textContent = "";

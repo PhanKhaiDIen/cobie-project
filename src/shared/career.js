@@ -152,7 +152,9 @@ function homeForScene(cfg) {
   const house = HOUSES.find((h) => h.id === cfg.house && own.has(h.id)) || HOUSES[0];
   const vehicle = VEHICLES.find((v) => v.id === cfg.vehicle && own.has(v.id)) || VEHICLES[0];
   const furniture = (cfg.ownedAssets || []).filter((id) => ROOM_ITEMS.some((it) => it.id === id)).slice(0, house.room);
-  return { house: house.id, houseLv: HOUSES.indexOf(house), vehicle: vehicle.id, furniture };
+  // TÂN GIA: 24 giờ sau khi dọn về nhà mới (shop ghi houseMovedAt) — cảnh về nhà có tiệc
+  const housewarm = house.id !== "tro" && cfg.houseMovedAt && Date.now() - cfg.houseMovedAt < 86400000;
+  return { house: house.id, houseLv: HOUSES.indexOf(house), vehicle: vehicle.id, furniture, housewarm: !!housewarm };
 }
 
 function rankIndex(minutes) {
@@ -188,8 +190,23 @@ function fmtMoney(xu, short) {
   return sign + Math.round(a / 1e3) + "k";
 }
 
+// TRẢ GÓP (lộ trình bước 5): nhà / xe ≥ LOAN_MIN xu mua được bằng cách trả trước LOAN_DOWN, phần còn lại + lãi LOAN_RATE
+// chia LOAN_DAYS kỳ, TỰ TRỪ MỖI NGÀY kể từ hôm sau. Chỉ shop ghi `loans` [{id, start: ms đầu ngày mua, per, n}];
+// số đã trừ TÍNH theo lịch (loanDue) → không trang nào phải ghi thêm. Số dư âm = trễ hạn → ngân hàng gọi (bar BANK_CALL).
+const LOAN_MIN = 500, LOAN_DOWN = 0.3, LOAN_RATE = 0.1, LOAN_DAYS = 10;
+const loanPlan = (price) => {
+  const down = Math.ceil(price * LOAN_DOWN);
+  return { down, per: Math.ceil((price - down) * (1 + LOAN_RATE) / LOAN_DAYS), n: LOAN_DAYS };
+};
+const dayStart = (ms) => { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const loanKy = (l, now = Date.now()) => Math.max(0, Math.min(l.n, Math.round((dayStart(now) - l.start) / 86400000)));
+const loanDue = (cfg, now) => (cfg.loans || []).reduce((s, l) => s + l.per * loanKy(l, now), 0);       // đã trừ tới hôm nay
+const loanLeft = (cfg, now) => (cfg.loans || []).reduce((s, l) => s + l.per * (l.n - loanKy(l, now)), 0);   // còn nợ
+const loanToday = (cfg, now) => (cfg.loans || []).reduce((s, l) => s + (loanKy(l, now) < l.n ? l.per : 0), 0); // kỳ ngày mai
+
 function coinBalance(cfg) {
-  return Math.floor((cfg.coinPoints || 0) / POINTS_PER_COIN) + (cfg.coinsBonus || 0) + (cfg.yepCoins || 0) - (cfg.coinsSpent || 0);
+  return Math.floor((cfg.coinPoints || 0) / POINTS_PER_COIN) + (cfg.coinsBonus || 0) + (cfg.yepCoins || 0) -
+    (cfg.coinsSpent || 0) - loanDue(cfg);
 }
 function ownedDecorOf(cfg) {
   const own = new Set(cfg.ownedDecor || []);
