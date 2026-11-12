@@ -111,6 +111,11 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   29 BODY_STRETCH → 15}, thiếu ảnh → `EMP_FALLBACK`; đầu nghiêng theo `SIDE_POSES` (= `SIDE` build-wardrobe.py).
   build-wardrobe: bảng màu + tông áo chỉ tính từ 13 khung đầu (`STABLE`) → thêm tư thế không đổi màu ô cũ
   (đã kiểm: 0/104 ô cũ đổi); `FIXED_HEAD` không đo đỉnh đầu ở tư thế tay giơ cao; `RAISED` chỉ xoá mặt + tóc.
+  NGỦ GỤC XUỐNG BÀN (12/11/2026, người dùng: "gục đầu xuống bàn gáy khò khò"): `BODY_SLEEP1/2` (khung 30-31) = thân ngồi
+  gõ + lớp ĐẦU NGHIÊNG xoay `SLEEP_ANGLE` 1.1 rad quanh cổ và dời `SLEEP_HEAD` [12, 1] → úp mặt trên bàn. Xoay pixel lân
+  cận gần nhất bằng code (`sleepHead`, cache theo tóc) — không dùng ctx.rotate. Cảnh vẽ `spSnore` SAU bàn: Z bay, bóng
+  mũi phồng / vỡ theo nhịp thở 2.4 giây, "KHÒ KHÒ". Dùng cho NPC ngủ (staffMood), sự kiện sếp la (3), người ngủ trong họp.
+  Cách này cũng làm được dáng cúi đầu khác (đọc sách, cúi chào) mà không cần Codex.
   Thêm tư thế: 1 dòng `gen-poses.sh` (dáng gốc 2 giới) → `gen-wardrobe.py outfit <giới> --poses <id>` (7 bộ đồ)
   → `POSES`/`SIDE`/`RAISED` build-wardrobe → `POSE_COUNT`/`EMP_POSE` charsheet. Dựng lại sheet ~10 phút.
 - NPC model riêng `<model>-v9.png` 1216×72 (`NPC_MODELS` = boss, cleaner, shipper, it): 7 cột đứng · sải A · chuyển ·
