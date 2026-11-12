@@ -130,6 +130,10 @@ function daysToSalary() {
 function updateStats() {
   $("#workMin").textContent = cfg.workMinutesToday || 0;
   $("#meetMin").textContent = cfg.meetingMinutesToday || 0;
+  const slack = cfg.slackMinutesToday || 0;                // phút lướt mạng TRONG giờ làm hôm nay (background đếm)
+  $("#slackMin").textContent = slack;
+  $("#slackStat").classList.toggle("warn", slack > 20);
+  $("#slackStat").title = "Phút lướt mạng trong giờ làm hôm nay (ngoài giờ không tính)" + (slack > 20 ? " — hơi nhiều rồi đó!" : "");
   const ds = daysToSalary();
   $("#salaryCount").textContent = ds === 0 ? "!!" : ds;
   updateCareer();
@@ -337,7 +341,7 @@ chrome.storage.onChanged.addListener((changes) => {
     $("#charName").textContent = $("#tagName").textContent = cfg.name || "Bé Na";
     updateCareer();                                      // mã nhân viên theo tên
   }
-  if (changes.workMinutesToday || changes.meetingMinutesToday || changes.salaryDay) {
+  if (changes.workMinutesToday || changes.meetingMinutesToday || changes.slackMinutesToday || changes.salaryDay) {
     updateStats();
   }
   if (changes.suspicion || changes.bossCallsToday) updateSuspicion();

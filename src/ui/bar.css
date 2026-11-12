@@ -147,6 +147,10 @@ button, input { font-family: inherit; font-size: inherit; }
 .id-stats div { display: flex; align-items: baseline; gap: calc(var(--u) * 1.5); white-space: nowrap; }
 .id-stats em { font-style: normal; font-size: var(--f2); color: var(--ink-dk); }
 .id-stats em.coin { color: var(--stamp); }
+/* 3 cột: làm · họp · lướt / xu · ngày tới lương (chiếm 2 ô) */
+.id-stats { grid-template-columns: auto auto auto; }
+.id-stats .wide { grid-column: span 2; }
+#slackStat.warn em { color: var(--berry-dk); }   /* lướt quá 20 phút trong ngày */
 .barcode { grid-column: 1 / -1; height: calc(var(--u) * 4); margin-top: var(--u);
   background: repeating-linear-gradient(90deg, var(--ink-dk) 0 2px, transparent 2px 4px, var(--ink-dk) 4px 7px, transparent 7px 9px, var(--ink-dk) 9px 10px, transparent 10px 13px); }
 

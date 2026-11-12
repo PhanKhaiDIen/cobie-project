@@ -23,8 +23,8 @@ src/core/background.js        bộ não: detect() mỗi phút (alarm) + theo s�
                               (chỉ cộng khi countMinutes=true từ alarm); ngày lương clamp tháng ngắn
 src/core/windows.js           quản lý cửa sổ: icon → creator (chưa config) / bar; message
                               "open-creator"/"open-dashboard"; tự mở bar khi configured=true
-src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã NV, pill trạng thái, cấp bậc, 3 thanh
-                              2 thanh sếp nghi/thăng chức (bỏ tâm trạng + năng lượng 12/11), phút làm/họp, ngày tới lương, xu) + phím
+src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã NV, pill trạng thái, cấp bậc,
+                              2 thanh sếp nghi/thăng chức (bỏ tâm trạng + năng lượng 12/11), phút làm/họp/lướt, xu, ngày tới lương) + phím
                               Cửa hàng / Tổng kết / Sửa / Thử + XEM THỬ 8 cảnh, dưới là dải cảnh canvas.
                               Bố cục KHOÁ: tự nảy về kích thước khi bị resize. bar.js bơm globalThis
                               WORK_STATS / CAREER / SLACK_SITE / FRIENDS cho scene; trackEvent ghi seenEvents;
