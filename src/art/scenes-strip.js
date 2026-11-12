@@ -1096,13 +1096,15 @@ function spFrame(ctx, x, y, a, b) {            // tranh treo tường (16×12)
 // những món còn vừa (canvas hẹp → ít đồ, không bao giờ đè lên bàn/ghế). Ban đêm phủ lớp tối lên đồ.
 function officeDecor(ctx, W, fy, P, night, f, SLOTS, deco, t) {
   const fest = deco && typeof festFloor === "function";      // ngày lễ: món lớn thay bảng trắng + cây cảnh cạnh cửa
-  const SETS = [
+  let SETS = [
     [["cab", 20], ["printer", 24]],
     [["cooler", 16], ["bin", 9], ["palm", 20]],
-    [[fest ? "festBig" : "board", 36], ["bin", 9]],
+    [["board", 36], ["bin", 9]],
     [["shelf", 26], ["bin", 9]],
-    fest ? [["festSmall", 21], ["copier", 24]] : [["copier", 24], ["ficus", 21]],   // sau bàn cuối, trước mảng tường có cửa
+    [["copier", 24], ["ficus", 21]],                         // sau bàn cuối, trước mảng tường có cửa
   ];
+  if (typeof companySets === "function") SETS = companySets(SETS);   // nhảy việc: nội thất của công ty mới
+  if (fest) { SETS[2][0] = ["festBig", 36]; SETS[4] = [["festSmall", 21], SETS[4][0]]; }
   const DRAW = {
     cab: (x) => spCabinetM(ctx, x, fy, P), printer: (x) => spPrinterStand(ctx, x, fy, f),
     cooler: (x) => spCoolerM(ctx, x, fy, f), bin: (x) => spBin(ctx, x, fy), palm: (x) => spPalm(ctx, x, fy),
@@ -1120,7 +1122,7 @@ function officeDecor(ctx, W, fy, P, night, f, SLOTS, deco, t) {
     }
     let x = x0 + ((x1 - x0 - need) >> 1);
     for (const [k, w] of fit) {
-      DRAW[k](x);
+      (DRAW[k] || ((x0) => COMPANY_DRAW[k](ctx, x0, fy, f)))(x);
       if (night && !k.startsWith("fest")) { ctx.fillStyle = "rgba(16,18,34,0.5)"; ctx.fillRect(x - 3, fy - 47, w + 6, 47); }
       x += w + 5;
     }
@@ -1128,7 +1130,7 @@ function officeDecor(ctx, W, fy, P, night, f, SLOTS, deco, t) {
 }
 
 function officeHigh(ctx, av, f, W, H, night, t, mode) {
-  const P = night ? HI_NIGHT : HI_DAY;
+  const P = typeof companyPalette === "function" ? companyPalette(night ? HI_NIGHT : HI_DAY, night) : night ? HI_NIGHT : HI_DAY;
   const fy = H - 10, cy = fy - 48;
   const evt = officeEvent(t, night);
   // cấp bậc + đồ bày bàn của player (bar.js bơm globalThis.CAREER từ src/shared/career.js)
@@ -1170,6 +1172,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
   px(ctx, wr, 0, 48, fy, P.wallR);
   px(ctx, wr, 0, 1, fy, P.wallLn); px(ctx, wr, 14, 48, 1, P.wallLn);
   spClock(ctx, wr + 4, 2, f);
+  if (typeof companyLogo === "function") companyLogo(ctx, wr, f);   // logo công ty mới sau khi nhảy việc
   px(ctx, W - 30, fy - 40, 24, 40, "#565C6B");
   px(ctx, W - 28, fy - 38, 20, 38, P.door);
   px(ctx, W - 25, fy - 34, 14, 10, night ? "#2A2E3E" : "#9ED4E8");
@@ -2505,9 +2508,11 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   globalThis.YEP_PRIZE = null; globalThis.VN_EVENT = null;
   // TEAM BUILDING: cả phòng (và mình) mặc áo đồng phục — đổi tạm áo của STAFF trong khung này rồi trả lại
   const office = state === "working" || state === "overtime" || state === "slacking";
-  const uniform = office && vnOfficeEvent() === "teambuild";
+  // + đồng phục của công ty sau khi nhảy việc (scenes-company.js: ngân hàng mặc vest)
+  const uniform = office && (vnOfficeEvent() === "teambuild" ? UNIFORM
+    : typeof COMPANY_UNIFORM !== "undefined" ? COMPANY_UNIFORM[companyId()] : null);
   const savedStaff = uniform ? STAFF.map((s) => ({ shirt: s.shirt, wear: s.wear })) : null;
-  if (uniform) { av = { ...av, ...UNIFORM }; globalThis.__PLAYER_AV = av; STAFF.forEach((s) => Object.assign(s, UNIFORM)); }
+  if (uniform) { av = { ...av, ...uniform }; globalThis.__PLAYER_AV = av; STAFF.forEach((s) => Object.assign(s, uniform)); }
   try {
   switch (state) {
     case "yep":      sceneYEP(ctx, av, f, t, W, H); break;

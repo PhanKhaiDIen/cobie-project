@@ -161,7 +161,7 @@ class FakeImage {
 globalThis.chrome = { runtime: { getURL: (p) => p } };
 globalThis.document = { createElement: () => new FakeCanvas() };
 globalThis.Image = FakeImage;
-for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js", "scenes-fest.js", "scenes-home.js"])
+for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js", "scenes-fest.js", "scenes-home.js", "scenes-company.js"])
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/art", f), "utf8"), { filename: f });
 vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/shared/career.js"), "utf8"), { filename: "career.js" });
 
@@ -187,6 +187,7 @@ if (E.HOUSE || E.VEH || E.FURN) {
   const cfg = { ownedAssets: [E.HOUSE, E.VEH, ...(E.FURN || "").split(",")].filter(Boolean), house: E.HOUSE, vehicle: E.VEH };
   globalThis.CAREER = { ...(globalThis.CAREER || { level: 0, decor: {} }), home: homeForScene(cfg) };
 }
+if (E.COMPANY) globalThis.CAREER = { ...(globalThis.CAREER || { level: 0, decor: {} }), company: E.COMPANY };   // nhảy việc: office|startup|bank
 if (E.SITE) globalThis.SLACK_SITE = E.SITE;   // cảnh lướt mạng: SITE=youtube.com | tiktok.com | shopee.vn …
 if (E.PROMO) globalThis.PROMO = { name: RANKS[Math.max(1, +(E.LEVEL || 1))].name };
 if (E.KPIGIFT) globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +300K", gift: true };   // hộp quà KPI
