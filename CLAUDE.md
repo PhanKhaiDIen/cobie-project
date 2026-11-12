@@ -9,7 +9,15 @@ Mọi dữ liệu lưu `chrome.storage.local`, KHÔNG gửi đi đâu.
 
 - **KHÔNG thêm attribution vào commit/PR** (không `Co-Authored-By: Claude`, không
   "Generated with Claude"). Người dùng yêu cầu rõ — đã từng phải filter-branch gỡ.
-- Commit message tiếng Việt không dấu, mô tả gạch đầu dòng.
+- **Commit chuyên nghiệp** (người dùng yêu cầu 12/11/2026) — tiếng Việt KHÔNG dấu, theo Conventional Commits:
+  - Tiêu đề `<loai>(<pham-vi>): <mo ta>` — loai: feat · fix · docs · refactor · style · perf · test · chore · art;
+    phạm vi: bar · background · scenes · recap · shop · creator · kpi · art · tools · docs… Mệnh lệnh, viết thường,
+    ≤ 72 ký tự, không chấm cuối. Vd `feat(kpi): hien ten va tien do nhiem vu tren the nhan vien`.
+  - Dòng trống → thân: 1-2 câu VÌ SAO (vấn đề / yêu cầu) rồi gạch đầu dòng THAY ĐỔI GÌ, xuống dòng ~72 ký tự.
+    Chân nếu cần: `Lien quan: <nhanh>` · `BREAKING CHANGE: …` (đổi dữ liệu storage không tương thích).
+  - Mỗi commit MỘT thay đổi logic (tách code / tài liệu / công cụ thử khi độc lập); `git add` đúng từng file, không
+    kèm preview/ hay thư mục lượt Codex lỗi. Trước khi commit: `node --check` + `git diff --stat`.
+  - Message nhiều dòng: ghi ra file tạm rồi `git commit -F <file>` (tránh lỗi quote/encoding trên Windows).
 - Art nhân vật v9 sinh bằng `design/forge/build-wardrobe.py` / `build-npc.py` (gen-sheets.js là hệ v7 cũ).
 - Hạn chế dùng Codex: việc Claude tự làm được thì tự làm; hỏi trước khi chạy loạt Codex.
 - Luôn `node --check` các file JS đã sửa (không có bundler/test framework).
