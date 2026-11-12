@@ -23,11 +23,12 @@ src/core/background.js        bộ não: detect() mỗi phút (alarm) + theo s�
                               (chỉ cộng khi countMinutes=true từ alarm); ngày lương clamp tháng ngắn
 src/core/windows.js           quản lý cửa sổ: icon → creator (chưa config) / bar; message
                               "open-creator"/"open-dashboard"; tự mở bar khi configured=true
-src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: panel trạng thái (tên, pill, tâm trạng/năng lượng,
-                              phút làm/họp, đếm ngày lương, nút XEM THỬ demo, ✎ sửa, 🧪 dashboard)
-                              + dải cảnh canvas. Bố cục KHOÁ: tự nảy về kích thước khi bị resize.
-                              bar.js bơm globalThis.WORK_STATS={workMin,continuous,tabs,meetMin,
-                              workEnd} cho scene; nút 🏆 mở thẻ tổng kết; trackEvent ghi seenEvents.
+src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã NV, pill trạng thái, cấp bậc, 3 thanh
+                              tâm trạng/năng lượng/thăng chức, phút làm/họp, ngày tới lương, xu) + phím
+                              Cửa hàng / Tổng kết / Sửa / Thử + XEM THỬ 8 cảnh, dưới là dải cảnh canvas.
+                              Bố cục KHOÁ: tự nảy về kích thước khi bị resize. bar.js bơm globalThis
+                              WORK_STATS / CAREER / SLACK_SITE / FRIENDS cho scene; trackEvent ghi seenEvents;
+                              placeSpeech đặt bong bóng thoại trên đầu nhân vật.
 src/ui/detail.html/.js        màn TẠO NHÂN VẬT (cửa sổ riêng 400×700, 4 tab v9: NGOẠI HÌNH ·
                               TÓC · ĐỒ · THÔNG TIN — tên, ngành, giờ làm, ngày lương, MÃ NHÂN VẬT
                               DNA1, bạn bè, ⬇ XUẤT / ⬆ NHẬP dữ liệu). Lưu xong tự window.close()
@@ -174,7 +175,7 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 
 - **Nội thất (vẽ bằng code, KHÔNG dùng Codex)**: `officeDecor()` bày đồ vào khoảng trống giữa 2 bàn
   (tủ hồ sơ, máy in, cây nước, bảng trắng, kệ sách, máy photocopy, cây…) — khoảng trống đổi theo W nên
-  chỉ đặt món còn vừa; ban đêm phủ lớp tối. Phòng họp / pantry / góc chill thêm đồ + NPC khi `W > 560`
+  chỉ đặt món còn vừa; ban đêm phủ lớp tối. Phòng họp / pantry thêm đồ + NPC khi `W > 560`
   (W logic). Đạo cụ mới đặt tên `sp*`, soát bằng `node tools/peek.js <cảnh> --w 1160 --h 128`
   (bề rộng thanh thật) VÀ `--w 640` (hẹp) để chắc không đè nhau.
 
@@ -336,6 +337,13 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - KHÔNG commit thẳng lên `main`, KHÔNG merge local rồi push main.
 - Mô tả PR tiếng Việt, KHÔNG có dòng "Generated with Claude Code".
 - Lịch sử đã được filter-branch để gỡ attribution — KHÔNG thêm lại.
+- Máy này CHƯA có `gh` CLI và trình duyệt trong app CHƯA đăng nhập GitHub (repo private → 404): Claude push nhánh,
+  rồi đưa link `https://github.com/PhanKhaiDIen/cobie-project/compare/main...<nhánh>?expand=1` + tiêu đề + mô tả
+  để người dùng tự mở PR. Muốn tự động: `winget install GitHub.cli` + `gh auth login`.
+- Nhiều tính năng nối tiếp nhau chưa merge: nhánh sau tách từ nhánh trước, báo người dùng merge THEO THỨ TỰ.
+- Nếu phiên Claude Code vẫn chạy trong worktree (`.claude/worktrees/…`, hook chặn sửa file ngoài worktree): sửa
+  trong worktree, commit, rồi chuyển nhánh về thư mục gốc (`git switch --detach` trong worktree trước) để Chrome
+  (nạp extension từ thư mục gốc) thấy thay đổi. Phiên mới nên mở thẳng thư mục gốc, TẮT worktree.
 
 ## Cài máy mới (để làm tiếp ở máy khác) — clone về là chạy
 
@@ -355,25 +363,43 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
    `design/forge/build/`, `.forge/`, thư mục lượt Codex lỗi, `.claude/settings.local.json`, bộ nhớ Claude
    (`~/.claude/projects/…/memory` — 2 quy tắc trong đó đã chép vào mục "Quy tắc bắt buộc").
 
-## Tình trạng hiện tại (cập nhật 11/11/2026, đã soát lại với code)
+## Tình trạng hiện tại (cập nhật 12/11/2026, main tại 7ebcbb9)
 
-**ĐÃ XONG, ĐÃ MERGE VÀO main + push** (main tại e9866ef; nhánh cũ `feat/tu-do-v9` đã gộp hết vào main):
-- Skill vào repo (`.claude/skills/`), script cài máy mới, ⬇ XUẤT / ⬆ NHẬP dữ liệu extension.
-- Sprite v9 2 lớp (thân + đầu): 8 bộ đồ × 10 kiểu tóc mỗi giới, 13 tư thế (đi ngang 4 nhịp).
-- NPC model riêng: sếp (`boss`), cô lao công (`cleaner`) — ảnh Gemini/ChatGPT → `build-npc.py`.
-- Cảnh sếp la um sùm, lao công lau nhà, nội thất mọi phòng (vẽ bằng code).
-- Sửa: lưu nhân vật mở thêm thanh; logic phát hiện trạng thái từ tab (+ lý do khi rê chuột vào nhãn);
-  nhắc nghỉ chỉ 10 giây mỗi 3 phút.
-- Tính năng viral: thẻ tổng kết 🏆 + sổ sưu tầm, sự kiện theo ngày giờ thật, phản ứng hành vi thật,
-  mã nhân vật, câu thoại theo ngành.
-- Công cụ: `tools/ctx.js`, `tools/peek.js`, `docs/scene-card.md`, `AGENTS.md`.
+**ĐÃ MERGE VÀO main** (PR #5 → #12, tất cả nhánh tính năng đã xoá ở máy):
+- Nền tảng trước 11/2026: sprite v9 2 lớp (8 bộ đồ × 10 tóc mỗi giới, 13 tư thế), NPC model riêng sếp + lao công,
+  21 sự kiện, thẻ tổng kết + sổ sưu tầm, mã nhân vật, câu thoại theo ngành, skill trong repo, xuất/nhập dữ liệu.
+- #6 Thăng chức 7 cấp (tua nhanh ×3) + xu lương + cửa hàng góc bàn 17 món + ăn mừng lên cấp;
+  giao diện mới THẺ NHÂN VIÊN PIXEL (gỗ + giấy, phông Tiny5, icon pixel, bỏ emoji/Courier) cho cả 5 màn.
+- #7 Sửa logic detect(): video không tính rời máy, Teams chỉ họp khi phát tiếng, ~25 trang giải trí VN,
+  lướt ngoài giờ = ở nhà, qua nửa đêm = tăng ca, 23h-6h máy để không = ngủ, cuối tuần + chip "Làm thứ 7".
+- #8 Vẽ lại sự kiện có viền pixel (`spSil`): Người Nhện, máy bay, lau kính, bồ câu, drone, băng rôn, pháo hoa,
+  UFO hút bò, mèo nằm bàn phím, capybara; đồng nghiệp hiện "!" khi có chuyện lạ ngoài kính.
+- #9 + #11 Phòng họp: sếp thuyết trình trước màn hình phát sáng, team quanh bàn gỗ, mảng kính lớn theo giờ thật,
+  nhiều đồ (tủ, camera họp, poster, kệ, thảm, loa hội nghị, bình nước…).
+- #10 Bong bóng thoại bám đầu nhân vật, tự ẩn, nhường chỗ bong bóng của cảnh.
+- #12 Lướt mạng = vẫn ở văn phòng: màn hình bàn mình + khung phóng to hiện giao diện pixel trang đang xem
+  (chỉ lưu tên miền), sếp đi tới đứng sau lưng → Excel.
+
+**VIỆC TIẾP THEO đã bàn với người dùng (theo thứ tự ưu tiên):**
+1. **KPI ngày + chuỗi ngày** (ĐANG CHỜ LÀM): 3 nhiệm vụ nhỏ mỗi sáng gắn hành vi thật (vd "25 phút không mở mạng xã hội",
+   "nghỉ uống nước 2 lần", "về trước 18h") → thưởng xu, đủ 3 = hộp quà; chuỗi ngày có ngọn lửa trên thẻ nhân viên.
+   Số liệu sẵn có: background đếm phút làm/họp/lướt/tăng ca, continuousWork, longestStreak, history 14 ngày.
+2. **Tương tác chuột**: bấm nhân vật / mèo / sếp có phản ứng; mini-game 20 giây chỉ lúc giải lao.
+3. **Sổ sưu tầm có độ hiếm** (thường / hiếm / huyền thoại) + biến thể shiny (Người Nhện đen, UFO hút sếp, mèo đen).
+4. **Quay clip 10 giây** dải cảnh (MediaRecorder) xuất video dọc kèm khung thẻ để đăng TikTok.
+5. Để sau: phim dài tập công sở, bảng xếp hạng bạn bè, "Công sở Wrapped" cuối năm.
 
 **CÒN LẠI (không gấp):**
+- Chữ vẽ trong canvas cảnh (bong bóng, băng rôn, tên bạn bè) còn monospace — đổi sang Tiny5 phải nới khung bong bóng.
+- Chưa làm lại: sự kiện mưa (11) và các sự kiện dùng sprite người (3-7, 14-19).
 - Cardigan nữ (female-o07, ô wear 7 tư thế 10-12 trống trong body-v9) chưa có dáng đi ngang:
   cần 2 ảnh sải bước + 1 ảnh khép chân (ChatGPT, theo `design/forge/gemini-walkp/HUONG-DAN.txt`).
 - Comment đầu `src/art/charsheet.js` còn ghi "6144×144, 12 tư thế" — thực tế 6656×144, 13 tư thế.
 - NPC khác (shipper, IT, văn thư) có thể làm model riêng như sếp: thêm vào `MODELS` (build-npc.py)
   + `NPC_MODELS` (charsheet.js) + `model: "<tên>"` trong scenes.
-- Dashboard 🧪 chưa có nút ép ngày (FORCE_DATE) và capybara — hiện thử bằng `tools/peek.js`.
+- Dashboard Thử chưa có nút ép ngày (FORCE_DATE), capybara, trang lướt (SITE) — hiện thử bằng `tools/peek.js`.
 - Mặt theo tâm trạng (cười khi nhảy, cúi nhìn điện thoại) đã mất từ v9; tóc dựng/búi chạm mép khung.
-- Thẻ tổng kết + màn THÔNG TIN mới chỉ được user thử nhanh trong Chrome, chưa soát kỹ từng nút.
+- Các màn mới (cửa hàng, thẻ tổng kết, tab Thông tin, cảnh lướt mạng) mới soát bằng trang thử + ảnh peek,
+  người dùng chưa soát kỹ trong Chrome thật.
+- Trên GitHub còn nhánh cũ đã merge (feat/thang-chuc, feat/tu-do-v9, art/nang-cap-ui, feat/su-kien-van-phong, …)
+  — chỉ xoá khi người dùng đồng ý. Worktree `.claude/worktrees/claude-md-skills-progress-efdb9b` xoá được sau phiên này.
