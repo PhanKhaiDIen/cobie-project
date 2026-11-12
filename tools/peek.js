@@ -183,7 +183,7 @@ if (E.LEVEL || E.DECOR) {
 }
 if (E.SITE) globalThis.SLACK_SITE = E.SITE;   // cảnh lướt mạng: SITE=youtube.com | tiktok.com | shopee.vn …
 if (E.PROMO) globalThis.PROMO = { name: RANKS[Math.max(1, +(E.LEVEL || 1))].name };
-if (E.KPIGIFT) globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true };   // hộp quà KPI
+if (E.KPIGIFT) globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +300K", gift: true };   // hộp quà KPI
 if (E.HOL) globalThis.FORCE_HOLIDAY = E.HOL;   // ngày lễ: tet|xmas|halloween|valentine|women83|women2010|teacher|midautumn|sale|reunif|national
 if (E.DECO) globalThis.FORCE_DECOR = E.DECO;  // chỉ trang trí (cửa sổ dài, không hoạt cảnh) — cùng tên dịp như HOL
 if (E.VN) globalThis.FORCE_VN = E.VN;   // sự kiện công sở VN: lunch|altar|teambuild (working) · groupchat (off) · latepay (salary)

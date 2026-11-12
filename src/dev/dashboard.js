@@ -67,7 +67,7 @@ const SPECIAL = [
   ["Tiệc cuối năm (YEP)", "working", { FORCE_YEP: true }, 60000, true],
   ["Sếp gọi lên phòng", "working", { BOSS_CALL: true }, 12000, false],
   ["Lướt mạng, sếp ghé", "slacking", { SLACK_SITE: "tiktok.com", SUSPICION: 80 }, 14000, true],
-  ["Đủ KPI — hộp quà", "working", { PROMO: { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true } }, 4000, false],
+  ["Đủ KPI — hộp quà", "working", { PROMO: { msg: "ĐỦ KPI HÔM NAY! +300K", gift: true } }, 4000, false],
   ["Thăng chức", "working", { PROMO: { name: "Trưởng nhóm" } }, 4000, false],
   ["Cơm trưa chung", "working", { FORCE_VN: "lunch" }, 12000, true],
   ["Cúng thần tài", "working", { FORCE_VN: "altar" }, 12000, true],

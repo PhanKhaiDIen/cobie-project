@@ -88,6 +88,19 @@ function hoursLeftText(hoursLeft) {
   const h = Math.ceil(hoursLeft), d = Math.ceil(hoursLeft / 6);
   return d > 44 ? `${h} giờ (~${Math.round(d / 22)} tháng)` : `${h} giờ (~${d} ngày làm)`;
 }
+// HIỂN THỊ TIỀN (12/11/2026): dữ liệu vẫn tính bằng XU (key storage giữ nguyên), giao diện hiện ĐỒNG — 1 xu =
+// XU_VND đồng → 1 giờ làm ≈ 100.000đ (lương công sở ~20 triệu/tháng). Chỉ ghi "đ", không ghi "VNĐ" (tiền trong game).
+const XU_VND = 10000;
+// fmtMoney(125) → "1.250.000đ" · fmtMoney(125, true) → "1,25tr" (chỗ chật: thẻ nhân viên, băng rôn)
+function fmtMoney(xu, short) {
+  const d = Math.round(xu) * XU_VND, sign = d < 0 ? "−" : "", a = Math.abs(d);
+  const dec = (v, n) => String(+v.toFixed(n)).replace(".", ",");
+  if (!short || a < 1000) return sign + String(a).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ";
+  if (a >= 1e9) return sign + dec(a / 1e9, 2) + " tỷ";
+  if (a >= 1e6) return sign + dec(a / 1e6, a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + "tr";
+  return sign + Math.round(a / 1e3) + "k";
+}
+
 function coinBalance(cfg) {
   return Math.floor((cfg.coinPoints || 0) / POINTS_PER_COIN) + (cfg.coinsBonus || 0) + (cfg.yepCoins || 0) - (cfg.coinsSpent || 0);
 }

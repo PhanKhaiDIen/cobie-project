@@ -107,7 +107,7 @@ function updateKpi() {
   line.className = "kpi-next" + (cur && cur.done ? " done" : cur && cur.fail ? " fail" : "");
   const n = qs.filter((q) => q.done).length;
   $("#kpiRow").title = qs.length
-    ? `KPI hôm nay ${n}/3 — mỗi việc +10 xu, đủ 3 việc mở hộp quà +30 xu (bấm để xem việc khác)\n`
+    ? `KPI hôm nay ${n}/3 — mỗi việc +${fmtMoney(10)}, đủ 3 việc mở hộp quà +${fmtMoney(30)} (bấm để xem việc khác)\n`
       + qs.map((q) => (q.done ? "✓ " : q.fail ? "✗ " : "· ") + kpiLine(q, true)).join("\n")
     : empty + (empty.startsWith("Hôm nay nghỉ") ? " (chuỗi ngày vẫn giữ)"
       : " — nếu chờ quá 1 phút vẫn trống: chrome://extensions → reload extension rồi đóng/mở lại thanh");
@@ -151,7 +151,8 @@ function updateCareer() {
   $("#rankMeter").title = pr.next
     ? `${pr.rank.name} → ${pr.next.name}: còn ${hoursLeftText(pr.hoursLeft)}`
     : "Đã lên tới đỉnh: " + pr.rank.name;
-  $("#coinCount").textContent = coinBalance(cfg);
+  $("#coinCount").textContent = fmtMoney(coinBalance(cfg), true);   // thẻ chật: "1,25tr"; rê chuột xem đủ số
+  $("#coinCount").parentNode.title = "Lương ảo kiếm từ giờ làm thật: " + fmtMoney(coinBalance(cfg));
 }
 // ẢNH THẺ: cắt nửa người trên của sprite (khung 64×72, scale 1) vào canvas 40×36
 let portraitKey = "";
@@ -320,7 +321,7 @@ function recordYepPrize() {
   Object.assign(cfg, upd);                                         // chặn ghi lặp ở khung kế tiếp
   chrome.storage.local.set(upd);
   const sp = $("#speech");
-  sp.hidden = false; sp.textContent = `Trúng ${p.name.toLowerCase()}! (+${p.coins} xu)`;
+  sp.hidden = false; sp.textContent = `Trúng ${p.name.toLowerCase()}! (+${fmtMoney(p.coins)})`;
   speechTimer = performance.now();
 }
 
@@ -357,12 +358,12 @@ chrome.storage.onChanged.addListener((changes) => {
     const fresh = now.find((q, i) => q.done && !(was[i] && was[i].id === q.id && was[i].done));
     if (fresh && !demoState) {                                 // vừa xong một nhiệm vụ
       const sp = $("#speech");
-      sp.hidden = false; sp.textContent = "Xong KPI: " + fresh.text + " (+10 xu)";
+      sp.hidden = false; sp.textContent = "Xong KPI: " + fresh.text + " (+" + fmtMoney(10) + ")";
       speechTimer = performance.now();
     }
   }
   if (changes.kpiGiftAt && cfg.kpiGiftAt && !demoState) {      // đủ 3 nhiệm vụ → hộp quà + pháo giấy
-    globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true };
+    globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +" + fmtMoney(30, true).toUpperCase(), gift: true };
     promoUntil = performance.now() + 12000;
   }
   if (changes.bossCallAt && cfg.bossCallAt && !demoState) {   // vừa bị gọi lên phòng

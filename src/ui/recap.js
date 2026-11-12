@@ -171,7 +171,7 @@ function drawComic() {
     box(10, y, 160, 64, "#14121F");
     try {
       globalThis.FORCE_HOUR = pn.hour; globalThis.FORCE_EVENT = pn.ev || null;
-      globalThis.BOSS_CALL = !!pn.call; globalThis.PROMO = pn.gift ? { msg: "ĐỦ KPI! +30 XU", gift: true } : null;
+      globalThis.BOSS_CALL = !!pn.call; globalThis.PROMO = pn.gift ? { msg: "ĐỦ KPI! +" + fmtMoney(30, true).toUpperCase(), gift: true } : null;
       globalThis.SLACK_SITE = pn.site || ""; globalThis.SLACK_DEMO = false; globalThis.SUSPICION = 0;
       globalThis.WORK_STATS = { workMin: pn.deadline ? 400 : 120, continuous: 10, tabs: cfg.maxTabsToday || 8,
                                 meetMin: cfg.meetingMinutesToday || 0, workEnd: Number(cfg.workEnd ?? 18),

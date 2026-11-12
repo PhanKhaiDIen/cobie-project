@@ -43,7 +43,7 @@ function loop(t) {
 function renderRank() {
   const pr = careerProgress(Math.max(0, cfg.careerMinutes || 0));
   $("#rankName").textContent = pr.rank.name;
-  $("#coinNum").textContent = coinBalance(cfg);
+  $("#coinNum").textContent = fmtMoney(coinBalance(cfg));
   $("#rankBar").style.width = Math.round(pr.pct) + "%";
   $("#rankNext").textContent = pr.next
     ? `Còn ${hoursLeftText(pr.hoursLeft)} nữa lên ${pr.next.name} → ${RANK_PERKS[pr.idx + 1]}`
@@ -86,7 +86,7 @@ function renderShop() {
       card.innerHTML = `<b></b><div class="row"><span class="price"></span><button class="key"></button></div>`;
       card.querySelector("b").textContent = it.name;
       const price = card.querySelector(".price");
-      price.textContent = has ? (it.id ? "đã có" : "") : locked ? "cần " + RANKS[it.lv].name : it.price + " xu";
+      price.textContent = has ? (it.id ? "đã có" : "") : locked ? "cần " + RANKS[it.lv].name : fmtMoney(it.price);
       if (has || locked) price.classList.add("owned");
       const btn = card.querySelector("button");
       if (on) { btn.innerHTML = pxIcon("check") + "Đang bày"; btn.className = "key leaf"; btn.disabled = true; }
@@ -118,14 +118,14 @@ async function buy(it) {
   const lvl = rankIndex(cur.careerMinutes);
   if ((it.lv || 0) > lvl) return say("Cần lên " + RANKS[it.lv].name + " mới mua được.", true);
   if (ownedDecorOf(cur).has(it.id)) return equip(it.slot, it.id);
-  if (coinBalance(cur) < it.price) return say(`Chưa đủ xu: cần ${it.price}, đang có ${coinBalance(cur)}.`, true);
+  if (coinBalance(cur) < it.price) return say(`Chưa đủ tiền: cần ${fmtMoney(it.price)}, đang có ${fmtMoney(coinBalance(cur))}.`, true);
   await chrome.storage.local.set({
     coinsSpent: (cur.coinsSpent || 0) + it.price,
     ownedDecor: [...(cur.ownedDecor || []), it.id],
     deskDecor: { ...DEFAULT_DECOR, ...(cur.deskDecor || {}), [it.slot]: it.id },
   });
   trial = null; $("#trialNote").textContent = "";
-  say(`Đã mua ${it.name} (−${it.price} xu) và bày lên bàn!`);
+  say(`Đã mua ${it.name} (−${fmtMoney(it.price)}) và bày lên bàn!`);
 }
 
 chrome.storage.onChanged.addListener((changes) => {
