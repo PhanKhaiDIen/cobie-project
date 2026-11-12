@@ -62,8 +62,9 @@ src/art/palette.js            px()/dither() + swatch/tên creator (SKINS/HAIR_CO
                               và HAIR/OUTFIT (gen-wardrobe.py)
 src/art/assets/*.png          body-v9 / head-v9 / boss-v9 / cleaner-v9 (SINH TỪ design/forge) — đừng sửa tay;
                               7 sheet v7 + char-sheet.png (v8) còn đó nhưng runtime không dùng
-src/dev/dashboard.html/.js    dashboard test: ép 21 sự kiện (FORCE_EVENT), tua k, tốc độ,
-                              ngày/đêm, kéo giờ (FORCE_HOUR), lịch sự kiện sắp tới
+src/dev/dashboard.html/.js    dashboard test: 2 tab — Văn phòng (ép 21 sự kiện FORCE_EVENT) · Đặc biệt (YEP, sếp gọi,
+                              lướt bị sếp ghé, hộp quà KPI, thăng chức, 5 sự kiện VN, lương); tua, tốc độ, ngày/đêm,
+                              kéo giờ (FORCE_HOUR), NGÀY GIẢ (FORCE_DATE), lịch sự kiện + ngày đặc biệt sắp tới
 design/forge/                 PIPELINE ART v8/v9 (Python): gen-wardrobe.py → build-wardrobe.py →
                               test-compose.py; build-npc.py (NPC model riêng); gemini-*/ = ảnh +
                               prompt + HUONG-DAN.txt để user tự sinh bằng ChatGPT/Gemini
@@ -314,7 +315,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Cảnh: tường gỗ, cửa sổ lớn trời theo giờ thật (ctx co giãn KHÔNG có save/clip — vẽ trời tay), sếp khua tay sau bàn,
   mình đứng cúi đầu + mồ hôi, câu la `BOSS_ROOM_LINES` đổi mỗi 3 giây.
 - Soát: `BOSSCALL=1 node tools/peek.js working --w 1160 --h 128` · `SUSP=80 node tools/peek.js slacking`.
-- Chưa làm: dashboard 🧪 chưa có nút ép cảnh gọi lên phòng; thẻ tổng kết chưa hiện số lần bị gọi.
+- Chưa làm: thẻ tổng kết chưa hiện số lần bị gọi. (Dashboard 🧪 tab Đặc biệt đã có nút "Sếp gọi lên phòng".)
 
 ## KPI ngày + chuỗi ngày (12/11/2026)
 
@@ -377,7 +378,10 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 
 ## Cách test (không có framework)
 
-- **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.
+- **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html. Tab **Đặc biệt** = bảng `SPECIAL`
+  trong dashboard.js `[tên, cảnh, {cờ toàn cục}, độ dài vòng ms, cần ban ngày]` — thêm cảnh mới = thêm 1 dòng (cờ phải
+  có trong `SPECIAL_FLAGS` để được xoá khi đổi). Cảnh đặc biệt chạy đồng hồ riêng từ `SPECIAL_T0` (bội số 60 giây,
+  quãng 60 giây không có sự kiện ngẫu nhiên — dò lúc mở trang).
 - **Harness Node render PNG** (viết lại được trong scratchpad của phiên mới):
   fake ctx {fillRect/fillText/clearRect} ghi vào Buffer RGBA + stub drawChar dùng
   frames export từ `design/gen-sheets.js` (module.exports: BODY_M/F, TOP_M/F,
@@ -496,7 +500,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Comment đầu `src/art/charsheet.js` còn ghi "6144×144, 12 tư thế" — thực tế 6656×144, 13 tư thế.
 - NPC khác (shipper, IT, văn thư) có thể làm model riêng như sếp: thêm vào `MODELS` (build-npc.py)
   + `NPC_MODELS` (charsheet.js) + `model: "<tên>"` trong scenes.
-- Dashboard Thử chưa có nút ép ngày (FORCE_DATE), capybara, trang lướt (SITE) — hiện thử bằng `tools/peek.js`.
+- Dashboard Thử chưa có capybara và chọn loại trang lướt (SITE) — hiện thử bằng `tools/peek.js`. (Ngày giả đã có.)
 - Mặt theo tâm trạng (cười khi nhảy, cúi nhìn điện thoại) đã mất từ v9; tóc dựng/búi chạm mép khung.
 - Các màn mới (cửa hàng, thẻ tổng kết, tab Thông tin, cảnh lướt mạng) mới soát bằng trang thử + ảnh peek,
   người dùng chưa soát kỹ trong Chrome thật.
