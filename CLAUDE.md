@@ -574,8 +574,12 @@ chạm đích trong 2 tháng; nội dung theo lịch (ngày lễ) là thứ KÉO
    riêng ở `src/art/scenes-company.js` (`COMPANY_PAL` sàn / vách / bàn, `COMPANY_SETS` + `COMPANY_DRAW` nội thất, logo vách
    phải, `COMPANY_UNIFORM` ngân hàng mặc vest). Soát: `COMPANY=startup|bank node tools/peek.js working`.
    Còn có thể thêm: công ty game, cơ quan nhà nước (1 bảng màu + 1 nhóm đồ + 1 dòng COMPANIES).
-4. Đồ THEO MÙA chỉ bán trong dịp lễ (mai Tết, thông Noel, đèn Trung thu…) + "Rạp chiếu" trong sổ sưu tầm (xem lại sự kiện
-   đã gặp; vé xem trước dấu bạc, gặp thật dấu vàng).
+4. ✅ (nhánh `feat/do-mua-rap-chieu`) Đồ THEO MÙA: `SEASONAL` (career.js, 7 món, `season: [dịp…]`) chỉ BÁN khi
+   `holidayDecor()` đúng dịp (cửa hàng nhóm "Đồ theo mùa", ngoài mùa nút "Hết mùa"), mua rồi giữ mãi + bày trong phòng ngủ như
+   nội thất (`ROOM_ITEMS`, hình = món dưới sàn trang trí lễ qua `FURN_DRAW` scenes-home.js). RẠP CHIẾU trong sổ sưu tầm
+   (recap.js): mục đã gặp (dấu vàng) bấm để chiếu lại trên `#stage` 640×128 bằng cờ ép như dashboard (`stageSetup`: 0-21
+   FORCE_EVENT, 22 FORCE_YEP, 23-27 FORCE_VN); mục chưa gặp mua VÉ XEM TRƯỚC `TICKET` 20 xu (hiếm ×3) → `previewEvents`
+   (key của recap, cùng ghi `coinsSpent` — đọc storage mới nhất trước khi trừ) = DẤU BẠC; gặp thật mới thành dấu vàng.
 5. Sau đó: trả góp nhà / xe (trừ vào ngày lương, ngân hàng gọi khi trễ), kẹt xe giờ cao điểm, tiệc tân gia.
 
 **VIỆC TIẾP THEO (theo thứ tự ưu tiên đã bàn):**
