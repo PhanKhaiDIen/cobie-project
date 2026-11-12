@@ -338,6 +338,8 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   lặp lại) · ĐI LÀM / TAN CA (người dùng: "khi làm thực tế thì đâu có phần xem cảnh" — nhà / xe chỉ hiện lúc vắng máy):
   bar.js `checkCommute` bật `COMMUTE {dir, t0}` 20 giây (`COMMUTE_MS`) đúng lúc đang nhìn — lần đầu vào ca trong ngày làm
   (trước giờ vào + 4h) và lần đầu sang "ở nhà" sau giờ tan (tăng ca thì không); `commuteInFor` / `commuteOutFor` (key của bar).
+  Về nhà hỏi `chrome.idle.queryState(60)`: người dùng đang vắng máy (thanh vẫn hiện) thì GIỮ LẠI, chiếu khi họ quay lại
+  trong cùng ngày; qua ngày mới thì bỏ (sáng chiếu cảnh đi làm).
   renderStrip → `sceneCommute(dir, k)`: nhà ↔ chạy xe (kẹt xe giờ cao điểm sáng / chiều) ↔ toà công ty (`drawOfficeTower`,
   màu theo công ty). Khối dùng chung `streetBg` / `rideMe` / `frontOf` / `parkMine`. Bàn làm việc có `spCommuteGear` (mũ bảo
   hiểm đúng màu / chìa khoá ô tô / thẻ xe buýt). Truyện 4 khung: khung 1 đi làm, khung 4 về tới nhà; dashboard Đặc biệt 2 nút;
