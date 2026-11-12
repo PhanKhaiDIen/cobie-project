@@ -60,6 +60,91 @@ natBtn.onclick = () => {
 };
 grid.appendChild(natBtn);
 
+/* ---- tab ĐẶC BIỆT: cảnh theo ngày giờ / số liệu thật (YEP, sếp gọi, KPI, sự kiện công sở VN…) ---- */
+// state = cảnh renderStrip vẽ; flags = cờ toàn cục ép trong lúc xem (mọi cờ trong SPECIAL_FLAGS bị xoá khi đổi);
+// dur = độ dài một vòng (thanh Tiến độ tua trong vòng đó); day = cần ban ngày (ép 10h nếu chưa kéo giờ).
+const SPECIAL = [
+  ["Tiệc cuối năm (YEP)", "working", { FORCE_YEP: true }, 60000, true],
+  ["Sếp gọi lên phòng", "working", { BOSS_CALL: true }, 12000, false],
+  ["Lướt mạng, sếp ghé", "slacking", { SLACK_SITE: "tiktok.com", SUSPICION: 80 }, 14000, true],
+  ["Đủ KPI — hộp quà", "working", { PROMO: { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true } }, 4000, false],
+  ["Thăng chức", "working", { PROMO: { name: "Trưởng nhóm" } }, 4000, false],
+  ["Cơm trưa chung", "working", { FORCE_VN: "lunch" }, 12000, true],
+  ["Cúng thần tài", "working", { FORCE_VN: "altar" }, 12000, true],
+  ["Team building", "working", { FORCE_VN: "teambuild" }, 12000, true],
+  ["Group chat 23h", "off", { FORCE_VN: "groupchat" }, 12000, false],
+  ["Lương về trễ", "salary", { FORCE_VN: "latepay" }, 12000, false],
+  ["Lương đã về", "salary", { FORCE_HOUR: 15 }, 12000, false],
+];
+const SPECIAL_FLAGS = ["FORCE_YEP", "BOSS_CALL", "PROMO", "FORCE_VN", "SLACK_SITE", "SUSPICION"];
+let special = null;          // { i, st } — st = đồng hồ riêng của cảnh (ms), tua / tạm dừng như sự kiện
+let userHour = false;        // đã kéo thanh giờ → không tự ép 10h nữa
+const spGrid = $("#spGrid");
+SPECIAL.forEach(([name], i) => {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = name;
+  b.onclick = () => {
+    special = { i, st: 0 };
+    forced = null;
+    playing = true; refreshPlay();
+    document.querySelectorAll("#evGrid button, #spGrid button").forEach((x) => x.classList.toggle("on", x === b));
+  };
+  spGrid.appendChild(b);
+});
+const spOff = document.createElement("button");
+spOff.className = "chip natural";
+spOff.textContent = "Tắt (về cảnh văn phòng thường)";
+spOff.onclick = () => {
+  special = null;
+  spGrid.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+};
+spGrid.appendChild(spOff);
+grid.addEventListener("click", () => {                  // bấm sự kiện văn phòng → tắt cảnh đặc biệt
+  if (!forced) return;
+  special = null;
+  spGrid.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+});
+document.querySelectorAll("#evTabs button").forEach((tb) => (tb.onclick = () => {
+  document.querySelectorAll("#evTabs button").forEach((x) => x.classList.toggle("on", x === tb));
+  grid.hidden = tb.dataset.tab !== "office";
+  spGrid.hidden = tb.dataset.tab !== "special";
+}));
+// Mốc t cho cảnh đặc biệt: bội số 60000 (YEP đọc t % 60000 = đồng hồ riêng) và cả quãng 60 giây sau đó KHÔNG có
+// sự kiện văn phòng ngẫu nhiên (ngày lẫn đêm) — không thì người nhện / mất điện chen vào giữa cảnh đang thử.
+const SPECIAL_T0 = (() => {
+  const saved = globalThis.FORCE_EVENT;
+  globalThis.FORCE_EVENT = null;
+  let t0 = 0;
+  for (let base = 60000; base < 60000 * 400; base += 60000) {
+    let free = true;
+    for (let dt = 0; dt <= 60000 && free; dt += 500)
+      if (officeEvent(base + dt, false) || officeEvent(base + dt, true)) free = false;
+    if (free) { t0 = base; break; }
+  }
+  globalThis.FORCE_EVENT = saved;
+  return t0;
+})();
+function applySpecial() {
+  SPECIAL_FLAGS.forEach((k) => (globalThis[k] = null));
+  if (!special) { if (!userHour) globalThis.FORCE_HOUR = null; return null; }
+  const [, state, flags, , day] = SPECIAL[special.i];
+  Object.assign(globalThis, flags);
+  if (!userHour && !("FORCE_HOUR" in flags)) globalThis.FORCE_HOUR = day ? 10 : null;
+  return state;
+}
+
+/* ---- ngày giả (FORCE_DATE) ---- */
+$("#dateInput").onchange = (e) => {
+  globalThis.FORCE_DATE = e.target.value ? e.target.value + "T12:00:00" : null;
+  refreshDays();
+};
+$("#dateReal").onclick = () => {
+  globalThis.FORCE_DATE = null;
+  $("#dateInput").value = "";
+  refreshDays();
+};
+
 /* ---- điều khiển ---- */
 function refreshPlay() {
   $("#playBtn").textContent = playing ? "Tạm dừng" : "Chạy";
@@ -78,14 +163,15 @@ $("#loopBtn").onclick = () => {
 };
 $("#kSlider").oninput = (e) => {
   if (forced) forced.k = +e.target.value / 1000;
+  if (special) special.st = (+e.target.value / 1000) * SPECIAL[special.i][3];
 };
 $("#hourSlider").oninput = (e) => {
   const v = +e.target.value;
-  globalThis.FORCE_HOUR = v;
+  globalThis.FORCE_HOUR = v; userHour = true;
   $("#hourVal").textContent = Math.floor(v) + "h" + String(Math.round((v % 1) * 60)).padStart(2, "0");
 };
 $("#hourReal").onclick = () => {
-  globalThis.FORCE_HOUR = null;
+  globalThis.FORCE_HOUR = null; userHour = false;
   $("#hourVal").textContent = "thật";
 };
 
@@ -127,7 +213,17 @@ function loop(ts) {
     $("#kVal").textContent = forced.k.toFixed(2);
   } else {
     globalThis.FORCE_EVENT = null;
-    $("#kVal").textContent = "—";
+    if (!special) $("#kVal").textContent = "—";
+  }
+  const spState = applySpecial();
+  if (special) {                                          // cảnh đặc biệt chạy theo đồng hồ riêng (tua được)
+    const dur = SPECIAL[special.i][3];
+    if (playing) special.st += dt * speed;
+    if (special.st > dur) special.st = loopEvt ? special.st % dur : dur;
+    $("#kSlider").value = Math.round((special.st / dur) * 1000);
+    $("#kVal").textContent = (special.st / 1000).toFixed(0) + "s";
+    renderStrip(ctx, av, spState, SPECIAL_T0 + special.st, cv.width, cv.height);
+    return;
   }
   renderStrip(ctx, av, night ? "overtime" : "working", ts, cv.width, cv.height);
 }
@@ -154,3 +250,29 @@ function refreshSchedule() {
 }
 refreshSchedule();
 setInterval(refreshSchedule, 2000);
+
+/* ---- ngày đặc biệt sắp tới (tính từ ngày giả nếu có): YEP, mùng 1 / rằm, team building, sale, mùa lễ ---- */
+function refreshDays() {
+  const from = globalThis.FORCE_DATE ? new Date(globalThis.FORCE_DATE) : new Date();
+  const out = [];
+  const saved = globalThis.FORCE_DATE;
+  let prevSeason = null;
+  for (let i = 0; i < 120 && out.length < 8; i++) {
+    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, 12);
+    const dow = d.getDay(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const tags = [];
+    if (yepDayKey(d)) tags.push("tiệc cuối năm 16h");
+    const ld = lunarDay(d);
+    if ((ld === 1 || ld === 15) && dow !== 0 && dow !== 6) tags.push((ld === 1 ? "mùng 1" : "rằm") + " — cúng thần tài đầu ca");
+    if (dow === 5 && d.getDate() + 7 > dim && !yepDayKey(d)) tags.push("team building chiều");
+    globalThis.FORCE_DATE = d.toISOString();
+    const sale = saleDay(), ss = season();
+    globalThis.FORCE_DATE = saved;
+    if (sale) tags.push("săn sale " + sale);
+    if (ss && ss !== prevSeason) tags.push("bắt đầu " + { tet: "trang trí Tết", xmas: "trang trí Noel", halloween: "Halloween" }[ss]);
+    prevSeason = ss;
+    if (tags.length) out.push(`<div><em>${d.getDate()}/${d.getMonth() + 1}</em> — ${tags.join(" · ")}</div>`);
+  }
+  $("#daysList").innerHTML = out.join("") || "<div>…</div>";
+}
+refreshDays();

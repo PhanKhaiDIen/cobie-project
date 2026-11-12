@@ -23,6 +23,7 @@
   #evBtns::-webkit-scrollbar { width: calc(var(--u) * 2); }
   #evBtns::-webkit-scrollbar-thumb { background: var(--paper-dk); }
   #evBtns .grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2.5); padding: var(--u); }
+  #evBtns .grid[hidden] { display: none; }
   #evBtns button { justify-content: flex-start; padding: var(--u) calc(var(--u) * 2); }
   #evBtns button.natural { grid-column: 1 / -1; justify-content: center; }
 
@@ -34,8 +35,12 @@
   #kVal { color: var(--stamp); width: 3em; }
 
   #sched { flex: 1; overflow-y: auto; }
-  #schedList { line-height: 1.6; color: var(--ink-dk); }
-  #schedList em { font-style: normal; color: var(--stamp); }
+  #schedList, #daysList { line-height: 1.6; color: var(--ink-dk); }
+  #schedList em, #daysList em { font-style: normal; color: var(--stamp); }
+  .sp-h { margin-top: calc(var(--u) * 4); }
+  #evTabs { margin-bottom: calc(var(--u) * 3); }
+  #dateInput { border: none; padding: var(--u) calc(var(--u) * 2); background: var(--paper-lt); color: var(--ink-dk);
+               box-shadow: inset var(--u) var(--u) 0 var(--paper-dk), var(--out); font: inherit; }
   .hint { color: var(--ink-mid); margin-top: calc(var(--u) * 3); line-height: 1.4; }
 </style>
 </head>
@@ -45,8 +50,12 @@
 
 <div class="cols">
   <div class="box px-paper" id="evBtns">
-    <h2>Ép sự kiện (bấm để phát)</h2>
+    <div class="tabs" id="evTabs">
+      <button data-tab="office" class="on">Văn phòng</button>
+      <button data-tab="special">Đặc biệt</button>
+    </div>
     <div class="grid" id="evGrid"></div>
+    <div class="grid" id="spGrid" hidden></div>
   </div>
 
   <div class="box px-paper" id="playback">
@@ -74,13 +83,21 @@
       <span id="hourVal">thật</span>
       <button id="hourReal" class="chip" title="Về giờ thật">Giờ thật</button>
     </div>
+    <div class="prow">
+      <span>Ngày giả</span>
+      <input id="dateInput" type="date" />
+      <button id="dateReal" class="chip" title="Về ngày thật">Ngày thật</button>
+    </div>
     <p class="hint">Chọn sự kiện bên trái rồi tua bằng thanh trượt hoặc để tự chạy.
-    "Tự nhiên" trả về lịch random thật (~5-10 phút/sự kiện). Chế độ đêm chỉ có 3 sự kiện ngoài trời.</p>
+    "Tự nhiên" trả về lịch random thật (~5-10 phút/sự kiện). Chế độ đêm chỉ có 3 sự kiện ngoài trời.
+    Ngày giả: thử Tết / Noel / Halloween / sale ngày đôi / sáng thứ Hai — chọn ngày rồi kéo giờ.</p>
   </div>
 
   <div class="box px-paper" id="sched">
     <h2>Lịch sự kiện tự nhiên sắp tới</h2>
     <div id="schedList">…</div>
+    <h2 class="sp-h">Ngày đặc biệt sắp tới</h2>
+    <div id="daysList">…</div>
   </div>
 </div>
 
