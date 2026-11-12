@@ -341,10 +341,11 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   Về nhà hỏi `chrome.idle.queryState(60)`: người dùng đang vắng máy (thanh vẫn hiện) thì GIỮ LẠI, chiếu khi họ quay lại
   trong cùng ngày; qua ngày mới thì bỏ (sáng chiếu cảnh đi làm).
   NÚT "NHÀ TÔI" (hàng phím chính cạnh Cửa hàng — tính năng thật, KHÔNG thuộc hàng "Xem thử cảnh" sẽ bỏ khi phát hành; người
-  dùng: đang ở văn phòng vẫn xem được nhà + nội thất): bar.js bật `HOUSE_TOUR {t0}` 30 giây (`TOUR_MS`, bấm lại để tắt) →
-  renderStrip `sceneHouseTour` đè mọi cảnh trừ phòng giám đốc: 0-0.3 mặt tiền nhà + tên nhà · 0.3-1 `sceneHomeInside`
-  (phòng theo hạng nhà, nội thất, giường đã dọn, mèo cưng, nắng qua cửa sổ ban ngày). KHÔNG có nhân vật, KHÔNG có xe —
-  người dùng: "nhân vật đang làm việc ở văn phòng" (nhà vắng chủ; `frontOf(…, pose null)`). peek `TOUR=0..1`.
+  dùng: đang ở văn phòng vẫn xem được nhà + nội thất). ĐIỀU KHIỂN BẰNG NÚT, KHÔNG hẹn giờ / tự về (người dùng yêu cầu):
+  bấm vòng "Nhà tôi" → `HOUSE_TOUR {view: "out"}` mặt tiền + tên nhà · "Vào nhà" → `{view: "in"}` `sceneHomeInside` (phòng
+  theo hạng nhà, nội thất, giường đã dọn, mèo cưng, nắng qua cửa sổ ban ngày) · "Về làm" → null. Nút khoá bề rộng theo nhãn
+  dài nhất (`lockHomeBtnWidth`, bố cục thanh KHOÁ). renderStrip đè mọi cảnh trừ phòng giám đốc. KHÔNG có nhân vật, KHÔNG có
+  xe — người dùng: "nhân vật đang làm việc ở văn phòng" (nhà vắng chủ; `frontOf(…, pose null)`). peek `TOUR=out|in`.
   renderStrip → `sceneCommute(dir, k)`: nhà ↔ chạy xe (kẹt xe giờ cao điểm sáng / chiều) ↔ toà công ty (`drawOfficeTower`,
   màu theo công ty). Khối dùng chung `streetBg` / `rideMe` / `frontOf` / `parkMine`. Bàn làm việc có `spCommuteGear` (mũ bảo
   hiểm đúng màu / chìa khoá ô tô / thẻ xe buýt). Truyện 4 khung: khung 1 đi làm, khung 4 về tới nhà; dashboard Đặc biệt 2 nút;

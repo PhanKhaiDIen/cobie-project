@@ -195,7 +195,7 @@ if (E.HOL) globalThis.FORCE_HOLIDAY = E.HOL;   // ngày lễ: tet|xmas|halloween
 if (E.DECO) globalThis.FORCE_DECOR = E.DECO;  // chỉ trang trí (cửa sổ dài, không hoạt cảnh) — cùng tên dịp như HOL
 if (E.VN) globalThis.FORCE_VN = E.VN;   // sự kiện công sở VN: lunch|altar|teambuild (working) · groupchat (off) · latepay (salary)
 if (E.COMMUTE) globalThis.COMMUTE = { dir: E.COMMUTE, k: +(E.CK || 0.5) };   // đi làm / tan ca: COMMUTE=in|out CK=0..1
-if (E.TOUR) globalThis.HOUSE_TOUR = { k: +E.TOUR };   // tham quan nhà: TOUR=0..1 (0.1 ngoài nhà, 0.6 trong nhà)
+if (E.TOUR) globalThis.HOUSE_TOUR = { view: E.TOUR };   // tham quan nhà: TOUR=out (mặt tiền) | in (bên trong)
 if (E.YEP) globalThis.FORCE_YEP = true;   // tiệc cuối năm (--t: 5000 phát biểu, 25000 bốc thăm, 40000 trúng giải)
 if (E.PNAME) globalThis.PLAYER_NAME = E.PNAME;   // tên mình → đổi giải YEP
 if (E.BOSSCALL) globalThis.BOSS_CALL = true;   // phòng giám đốc (thanh Sếp nghi ngờ đầy)

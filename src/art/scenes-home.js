@@ -483,26 +483,26 @@ function spCommuteGear(ctx, v, deskX, fy, f) {
 }
 
 /* ---------- THAM QUAN NHÀ (nút "Nhà tôi" trên thanh — người dùng 12/11/2026: đang ở văn phòng vẫn xem được nhà + nội thất).
-   Không phải nút "Xem thử" (sẽ bỏ khi phát hành) mà là tính năng thật: bar.js bật globalThis.HOUSE_TOUR = { t0 } (bấm lại để
-   tắt), renderStrip vẽ đè mọi cảnh trừ phòng giám đốc. TOUR_MS 30 giây, k = 0..1:
-     0-0.3 mặt tiền nhà (bong bóng tên nhà) · 0.3-1 bên trong: phòng có nội thất đã mua. KHÔNG vẽ nhân vật — người dùng:
-     "nhân vật đang làm việc ở văn phòng" (nhà vắng chủ, xe cũng đi theo chủ). ---------- */
-const TOUR_MS = 30000;
-function sceneHouseTour(ctx, av, t, f, W, H, k) {
+   Không phải nút "Xem thử" (sẽ bỏ khi phát hành) mà là tính năng thật. ĐIỀU KHIỂN BẰNG NÚT, không hẹn giờ (người dùng:
+   "thay vì theo giây hay tự động về lại làm việc thì xem nhà và trong ngôi nhà chỉ cần bấm nút"): bar.js bật
+   globalThis.HOUSE_TOUR = { view: "out" | "in" } — bấm "Nhà tôi" → mặt tiền · "Vào trong" → bên trong · "Về văn phòng" → tắt.
+   renderStrip vẽ đè mọi cảnh trừ phòng giám đốc. KHÔNG vẽ nhân vật — người dùng: "nhân vật đang làm việc ở văn phòng"
+   (nhà vắng chủ, xe cũng đi theo chủ). ---------- */
+function sceneHouseTour(ctx, av, t, f, W, H, view) {
   const fy = H - 10, hr = realHour(), night = hr >= 18 || hr < 6, home = homeOf();
   const house = (typeof HOUSES !== "undefined" && HOUSES[home.houseLv]) || { name: "Nhà mình", room: 2 };
-  if (k < 0.3) {
+  if (view !== "in") {
     streetBg(ctx, W, H, t, 0, night, false);
     const b = frontOf(ctx, av, t, f, W, fy, night, "house", "bus", null);   // chủ đang ở văn phòng: nhà vắng, xe cũng đi theo
     homeBubble(ctx, "NHÀ CỦA TÔI: " + house.name.toUpperCase(), b.door - 40, W, "#3A4466");
     return;
   }
-  sceneHomeInside(ctx, av, t, f, W, H, (k - 0.3) / 0.7);
+  sceneHomeInside(ctx, av, t, f, W, H);
   homeBubble(ctx, `NỘI THẤT: ${home.furniture.length}/${house.room} CHỖ BÀY`, (W * 0.3) | 0, W, "#3A4466");   // tránh nhãn tên góc trái
 }
 // TRONG NHÀ (ban ngày / đêm theo giờ thật): tường + sàn theo hạng nhà, nội thất đã mua, giường đã dọn gọn, mèo cưng nếu có;
-// (không có người — chủ nhà đang đi làm; q giữ cho tương thích)
-function sceneHomeInside(ctx, av, t, f, W, H, q) {
+// (không có người — chủ nhà đang đi làm)
+function sceneHomeInside(ctx, av, t, f, W, H) {
   const fy = H - 10, hr = realHour(), night = hr >= 18 || hr < 6;
   px(ctx, 0, 0, W, H, "#120F20");
   groundBand(ctx, W, H, "#231B2E", "#1D1626", "#30253E", "#4F6BD8");

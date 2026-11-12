@@ -246,9 +246,6 @@ function loop(t) {
   globalThis.BANK_CALL = !demoState && !!cfg && coinBalance(cfg) < 0;   // trễ hạn trả góp → ngân hàng gọi (officeHigh)
   checkFestNotice(t);                                    // ngày lễ / tất niên → chấm đỏ trên icon (background vẽ)
   checkCommute(t, state);                                // sáng đi làm / chiều tan ca bằng xe của mình (20 giây)
-  if (globalThis.HOUSE_TOUR && t - globalThis.HOUSE_TOUR.t0 >= TOUR_MS) {   // hết 30 giây tham quan → về cảnh thật
-    globalThis.HOUSE_TOUR = null; $("#homeBtn").classList.remove("leaf");
-  }
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
   if (cfg && t - kpiTimer > KPI_ROTATE_MS) {               // xoay việc đang xem; chưa có KPI thì hỏi lại background
@@ -464,12 +461,28 @@ async function openPage(page, w, maxH) {
 }
 $("#recapBtn").addEventListener("click", () => openPage("recap.html", 470, 860));
 $("#shopBtn").addEventListener("click", () => openPage("shop.html", 520, 760));
-// NHÀ TÔI: tham quan nhà + nội thất ngay trên dải cảnh (scenes-home.js sceneHouseTour, TOUR_MS 30 giây), bấm lại để về.
-// Tính năng thật (không thuộc hàng "Xem thử cảnh" sẽ bỏ khi phát hành) — đang ở văn phòng vẫn xem được tài sản của mình.
+// NHÀ TÔI: xem nhà + nội thất ngay trên dải cảnh (scenes-home.js sceneHouseTour) — ĐIỀU KHIỂN BẰNG NÚT, không hẹn giờ, không tự
+// về: "Nhà tôi" → mặt tiền · "Vào nhà" → bên trong · "Về làm" → cảnh thật. Tính năng thật (không thuộc hàng "Xem thử").
+// Bề rộng nút khoá theo nhãn dài nhất (bố cục thanh KHOÁ — đổi nhãn không được làm thẻ nhân viên co giãn).
+const TOUR_STEPS = [null, "out", "in"];
+const TOUR_LABEL = { null: "Nhà tôi", out: "Vào nhà", in: "Về làm" };
+let tourStep = 0;
+function lockHomeBtnWidth() {
+  const b = $("#homeBtn"), keep = b.innerHTML;
+  let w = 0;
+  for (const v of TOUR_STEPS) { b.innerHTML = (typeof pxIcon === "function" ? pxIcon("house") : "") + TOUR_LABEL[v]; w = Math.max(w, b.offsetWidth); }
+  b.innerHTML = keep;
+  if (w) b.style.minWidth = w + "px";
+}
+document.fonts.ready.then(lockHomeBtnWidth);
 $("#homeBtn").addEventListener("click", () => {
-  const on = globalThis.HOUSE_TOUR && performance.now() - globalThis.HOUSE_TOUR.t0 < TOUR_MS;
-  globalThis.HOUSE_TOUR = on ? null : { t0: performance.now() };
-  $("#homeBtn").classList.toggle("leaf", !on);
+  tourStep = (tourStep + 1) % TOUR_STEPS.length;
+  const view = TOUR_STEPS[tourStep];
+  globalThis.HOUSE_TOUR = view ? { view } : null;
+  const b = $("#homeBtn");
+  b.innerHTML = (typeof pxIcon === "function" ? pxIcon("house") : "") + TOUR_LABEL[view];
+  b.classList.toggle("leaf", !!view);
+  b.title = view === "out" ? "Bấm để vào trong nhà" : view === "in" ? "Bấm để quay về văn phòng" : "Xem nhà và nội thất của mình";
 });
 
 $("#devBtn").addEventListener("click", async () => {
