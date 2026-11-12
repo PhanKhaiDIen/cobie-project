@@ -475,7 +475,14 @@ const ITGUY   = { model: "it", gender: 0, skin: 0, hair: 3, wear: 2, hairColor: 
    TRONG VP:   3 sếp la ngủ gật · 4 rời văn phòng · 5 uống nước · 6 đi WC · 7 văn thư giao giấy
                14 sếp đi tuần (ai lười vội cày) · 15 lao công đẩy xe · 16 mất điện
                17 shipper trà sữa · 18 sinh nhật · 19 IT sửa máy · 20 mèo văn phòng */
-const EVT_DUR = [9000, 9000, 20000, 13000, 11000, 12000, 16000, 18000,
+// văn thư (sự kiện 7): chỗ đứng trao giấy ở từng bàn còn vừa màn hình, từ phải (cửa) sang trái — đứng SAU LƯNG
+// ghế (bên trái người ngồi, không bị màn hình che), quay PHẢI về phía người nhận. Trả về [{x, sx}] (sx = chỗ ngồi).
+function COURIER_STOPS(W, SLOTS, wr) {
+  return SLOTS.map((p) => ({ sx: (W * p) | 0 })).filter((s) => s.sx + 66 < wr)
+    .map((s) => ({ x: Math.max(0, s.sx - 30), sx: s.sx })).sort((a, b) => b.x - a.x);
+}
+// (7 văn thư 30 giây: dừng giao giấy ở TỪNG bàn)
+const EVT_DUR = [9000, 9000, 20000, 13000, 11000, 12000, 16000, 30000,
                  12000, 10000, 14000, 26000, 14000, 9000,
                  18000, 18000, 8000, 20000, 16000, 16000, 16000];
 const POOL_DAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20];
@@ -1179,9 +1186,17 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
   const vk = f % ((globalThis.SUSPICION || 0) >= 70 ? 50 : 80), bossVisit = slack && !(evIn && (evIn.type === 3 || evIn.type === 14)) && vk < 36;
   const caught = bossVisit && vk >= 12 && vk < 26;
   const slackSkin = !slack ? "" : caught ? "excel" : siteSkin(globalThis.SLACK_SITE || (globalThis.SLACK_DEMO ? SITE_DEMO[Math.floor(f / 22) % SITE_DEMO.length] : ""));
+  // chỗ ngồi bị sự kiện nhắm tới (sếp la ngủ gật, rời VP, uống nước, WC, IT sửa máy): chọn NGẪU NHIÊN một đồng
+  // nghiệp còn vừa màn hình — cố định trong cả lượt (băm theo chu kỳ sự kiện + loại), lượt sau người khác
   const SLOT_EVENTS = [3, 4, 5, 6, 19];
-  const evSlot = evIn && SLOT_EVENTS.indexOf(evIn.type) >= 0
-    ? (((W * SLOTS[3]) | 0) + 66 < wr ? 3 : 1) : -1;
+  const npcSlots = [0, 1, 3, 4].filter((i) => ((W * SLOTS[i]) | 0) + 66 < wr);
+  const evSlot = evIn && SLOT_EVENTS.indexOf(evIn.type) >= 0 ? (() => {
+    const FE = globalThis.FORCE_EVENT;
+    if (FE && FE.slot != null && npcSlots.includes(FE.slot)) return FE.slot;        // dashboard / peek ép chỗ
+    let h = (Math.floor(t / 330000) * 2654435761 + evIn.type * 40503) >>> 0;
+    h ^= h >>> 13; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 16;
+    return npcSlots[h % npcSlots.length];
+  })() : -1;
   const doorX = W - 46;
   officeDecor(ctx, W, fy, P, night, f, SLOTS);                      // nội thất sát vách kính, sau dãy bàn
   spExitSign(ctx, W - 26, fy - 49, f);
@@ -1207,10 +1222,15 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     } else if (evIn.type === 6) {                                   // đi WC rồi quay lại
       if (k < 0.35) walker = { who: staffOf(evSlot), x: lerp(sxT, doorX, k / 0.35) };
       else if (k > 0.65) walker = { who: staffOf(evSlot), x: lerp(doorX, sxT, (k - 0.65) / 0.35) };
-    } else if (evIn.type === 7) {                                   // văn thư ôm giấy đi qua từng bàn
-      if (k < 0.45) walker = { who: COURIER, x: lerp(doorX, leftX, k / 0.45), papers: true };
-      else if (k < 0.55) walker = { who: COURIER, x: leftX, papers: true, stand: true };
-      else walker = { who: COURIER, x: lerp(leftX, doorX, (k - 0.55) / 0.45), papers: true };
+    } else if (evIn.type === 7) {                                   // văn thư giao giấy TỪNG BÀN (cả bàn mình)
+      // đi từ cửa sang trái, dừng ở mỗi bàn: 40% quãng đi + 60% đứng trao; 25% cuối quay ra cửa
+      const stops = COURIER_STOPS(W, SLOTS, wr), per = 0.75 / stops.length;
+      if (k < 0.75) {
+        const i = Math.min(stops.length - 1, Math.floor(k / per)), q = (k - i * per) / per;
+        const from = i === 0 ? doorX : stops[i - 1].x, to = stops[i].x;
+        walker = q < 0.4 ? { who: COURIER, x: lerp(from, to, q / 0.4), papers: true }
+                         : { who: COURIER, x: to, papers: true, stand: true, give: true };
+      } else walker = { who: COURIER, x: lerp(stops[stops.length - 1].x, doorX, (k - 0.75) / 0.25), papers: true };
     } else if (evIn.type === 14) {                                  // sếp đi tuần
       if (k < 0.45) walker = { who: BOSS, x: lerp(doorX, leftX, k / 0.45) };
       else if (k < 0.55) walker = { who: BOSS, x: leftX, stand: true };
@@ -1247,6 +1267,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     else if (walker.cheer && wm) wPose = BODY_STAND;                // model riêng không có dáng nhảy → nhún tại chỗ
     else if (walker.cheer) { wPose = Math.floor(t / 250) % 2 ? BODY_DANCE1 : BODY_DANCE2; wMood = "happy"; }
     else if (walker.stand && walker.cart) wPose = Math.floor(t / 320) % 2 ? BODY_ACT1 : BODY_ACT2;  // lao công dừng lại LAU
+    else if (walker.give && npcHasAct(wm, "give")) wPose = Math.floor(t / 500) % 2 ? BODY_GIVE1 : BODY_GIVE2;   // trao tận tay
     else if (walker.stand && (walker.box || walker.papers) && npcHasAct(wm, "carry")) wPose = Math.floor(t / 400) % 2 ? BODY_CARRY1 : BODY_CARRY2;
     else if (walker.stand) wPose = BODY_STAND;
     else wPose = walkSide(t);                                       // đi NGANG, chu kỳ 4 khung
@@ -1259,8 +1280,12 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     // quỳ sửa máy: máy tính ở bàn BÊN PHẢI chỗ quỳ → luôn quay phải (không theo hướng vừa đi vào)
     const turn = WALK_SIDE.includes(wPose) || [BODY_ACT1, BODY_ACT2, BODY_CARRY1, BODY_CARRY2].includes(wPose);
     const hop = walker.cheer && wm ? (Math.floor(t / 180) % 2) * 3 : 0;   // nhún nhảy ăn mừng
-    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy - hop, 2.0, turn ? goLeft : false);
-    if (walker.papers) {                                            // chồng tài liệu
+    // trao giấy: đứng sau lưng ghế, người nhận ngồi BÊN PHẢI → luôn quay phải
+    drawChar(ctx, walker.who, wPose, wMood, walker.x, cy - hop, 2.0, walker.give ? false : turn ? goLeft : false);
+    if (walker.papers && walker.give) {                             // tờ giấy trên tay đưa ra
+      px(ctx, walker.x + 29, cy + 18, 9, 6, "#E8EDF2"); px(ctx, walker.x + 29, cy + 18, 9, 1, "#C9C4D4");
+      px(ctx, walker.x + 30, cy + 20, 7, 1, "#9AA2B5");
+    } else if (walker.papers) {                                     // chồng tài liệu
       px(ctx, walker.x + 9, cy + 26, 13, 7, "#E8EDF2");
       px(ctx, walker.x + 9, cy + 26, 13, 1, "#C9C4D4");
       px(ctx, walker.x + 10, cy + 28, 11, 1, "#FFFFFF");
@@ -1521,6 +1546,14 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
 
   // --- lớp sự kiện phủ trong văn phòng ---
   if (walker && walker.front) drawWalkerNow();                      // IT đi lối trước, thấy rõ cảnh sửa
+  if (evIn && evIn.type === 7 && !night) {                          // văn thư: xấp giấy để lại trên bàn đã giao
+    const stops = COURIER_STOPS(W, SLOTS, wr), per = 0.75 / stops.length;
+    stops.forEach((s, i) => {
+      if (evIn.k < i * per + per * 0.7) return;                     // chưa giao tới bàn này
+      const gx = s.sx + 36, gy = fy - 29;                           // góc trái mặt bàn, cạnh bàn phím
+      px(ctx, gx, gy, 10, 3, "#E8EDF2"); px(ctx, gx + 1, gy - 1, 9, 1, "#FFFFFF"); px(ctx, gx, gy + 2, 10, 1, "#C9C4D4");
+    });
+  }
   if (birthday) {                                                   // confetti + HPBD
     const flags = ["#E0588A", "#F2C14E", "#4EC9A8", "#7290DD"];
     for (let i = 0; i < Math.ceil(W / 30); i++) {
