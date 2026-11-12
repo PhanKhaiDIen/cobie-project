@@ -60,6 +60,8 @@ src/art/scenes-fest.js        TRANG TRÍ NGÀY LỄ treo theo cửa sổ dài (h
                               nạp SAU scenes-strip.js ở bar/dashboard/recap/shop + peek.js
 src/art/scenes-home.js        TÀI SẢN: cảnh về nhà (xe chạy về + mặt tiền 6 hạng nhà) + nội thất phòng ngủ — nạp
                               sau scenes-fest.js (dùng fArt / fFlower)
+src/art/scenes-company.js     NHẢY VIỆC: văn phòng riêng từng công ty (bảng màu, nội thất, logo, đồng phục) — nạp sau
+                              scenes-home.js
 src/art/scenes-iso.js         KHÔNG dùng nữa (cảnh isometric cũ, giữ tham khảo)
 src/art/palette.js            px()/dither() + swatch/tên creator (SKINS/HAIR_COLORS/SHIRTS,
                               HAIR9_NAMES/WEAR_NAMES v9) — PHẢI cùng thứ tự *_TONES (charsheet.js)
@@ -566,8 +568,12 @@ chạm đích trong 2 tháng; nội dung theo lịch (ngày lễ) là thứ KÉO
    `SEEN_EVENTS`, 70% đổi sang loại chưa gặp, UFO chưa gặp 1/8, chốt mỗi chu kỳ trong `EVT_PICK`) — mô phỏng mở thanh
    1 giờ/ngày: đủ 21 sự kiện ngày thứ 3 thay vì ngày thứ 7. Chấm đỏ "!" trên icon khi có lễ / tất niên / sale: bar ghi
    `festNotice {day, label}`, rê chuột / bấm thanh ghi `festAckFor`; background vẽ badge + tooltip, nghe onChanged.
-3. NHẢY VIỆC sau Chủ tịch: về thực tập ở công ty mới, lương khởi điểm ×1.5 mỗi lần, GIỮ nhà / xe / sổ; mỗi công ty một văn
-   phòng khác (startup, ngân hàng, công ty game, cơ quan nhà nước).
+3. ✅ (nhánh `feat/nhay-viec`) NHẢY VIỆC sau Chủ tịch (shop thẻ cấp bậc → "Nộp đơn"): shop ghi `careerOffset` (= careerMinutes
+   lúc nhảy), `jobHops`, `company`, đặt `careerLevelSeen` 0. Cấp tính từ `careerMin(cfg)`; lương × `HOP_PAY` 1.5^jobHops (cả
+   background `payRate(…, hop)`). GIỮ tiền / nhà / xe / sổ. `COMPANIES` (career.js): office · startup · bank — văn phòng
+   riêng ở `src/art/scenes-company.js` (`COMPANY_PAL` sàn / vách / bàn, `COMPANY_SETS` + `COMPANY_DRAW` nội thất, logo vách
+   phải, `COMPANY_UNIFORM` ngân hàng mặc vest). Soát: `COMPANY=startup|bank node tools/peek.js working`.
+   Còn có thể thêm: công ty game, cơ quan nhà nước (1 bảng màu + 1 nhóm đồ + 1 dòng COMPANIES).
 4. Đồ THEO MÙA chỉ bán trong dịp lễ (mai Tết, thông Noel, đèn Trung thu…) + "Rạp chiếu" trong sổ sưu tầm (xem lại sự kiện
    đã gặp; vé xem trước dấu bạc, gặp thật dấu vàng).
 5. Sau đó: trả góp nhà / xe (trừ vào ngày lương, ngân hàng gọi khi trễ), kẹt xe giờ cao điểm, tiệc tân gia.
