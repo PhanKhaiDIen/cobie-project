@@ -34,8 +34,12 @@ IDENTITY = {
            "thick black square glasses, a light blue polo shirt, a white lanyard with a small ID badge, beige khaki "
            "trousers, brown sneakers"),
 }
-SUBJECT = {"boss": "the same middle-aged office boss", "shipper": "a young delivery rider", "it": "a young IT technician"}
-DIRS = {"boss": BOSS, "shipper": ROOT / "gemini-shipper", "it": ROOT / "gemini-it"}
+IDENTITY["courier"] = ("a young Vietnamese office clerk woman, slim build, " + STYLE + "; light warm skin, neat black hair "
+                       "tied in a low ponytail with a short fringe, a white long-sleeve blouse, a dark grey knee-length "
+                       "pencil skirt, black low pumps, a red lanyard with a small ID badge")
+SUBJECT = {"boss": "the same middle-aged office boss", "shipper": "a young delivery rider", "it": "a young IT technician",
+           "courier": "a young office clerk woman"}
+DIRS = {"boss": BOSS, "shipper": ROOT / "gemini-shipper", "it": ROOT / "gemini-it", "courier": ROOT / "gemini-van-thu"}
 
 SIDE = "standing still in full side profile clearly FACING RIGHT, feet close together"
 EMPTY = "both hands are EMPTY (any object is added later by the game)"
@@ -99,6 +103,19 @@ JOBS = {
         ("it-om-1", "@it-di-1b", "@it-dung", "the same technician in front view (identity reference)", "pose changes to: " + CARRY1),
         ("it-om-2", "@it-di-1b", "@it-dung", "the same technician in front view (identity reference)", "pose changes to: " + CARRY2),
     ],
+    # VĂN THƯ (nữ): ảnh đứng = edit tư thế đứng gốc của nhân viên nữ (sơ mi + váy bút chì)
+    "courier": [
+        ("vt-dung", ROOT / "poses/female-00-stand/takes/take-01/generated.png", None, None,
+         "the character becomes " + IDENTITY["courier"] + "; the pose (standing front view, arms relaxed), size and position stay identical"),
+        ("vt-di-1", BOSS / "sep-di-1.png", "@vt-dung", "the office clerk to draw (front view): copy her, not the pose", SWAP.replace("his", "her")),
+        ("vt-di-2", BOSS / "sep-di-2.png", "@vt-dung", "the office clerk to draw (front view): copy her, not the pose", SWAP.replace("his", "her")),
+        ("vt-di-1b", BOSS / "sep-di-1b.png", "@vt-dung", "the office clerk to draw (front view): copy her, not the pose", SWAP.replace("his", "her")),
+        ("vt-di-2b", BOSS / "sep-di-2b.png", "@vt-dung", "the office clerk to draw (front view): copy her, not the pose", SWAP.replace("his", "her")),
+        ("vt-om-1", "@vt-di-1b", "@vt-dung", "the same clerk in front view (identity reference)", "pose changes to: " + CARRY1.replace("his", "her")),
+        ("vt-om-2", "@vt-di-1b", "@vt-dung", "the same clerk in front view (identity reference)", "pose changes to: " + CARRY2.replace("his", "her")),
+        ("vt-trao-1", "@vt-di-1b", "@vt-dung", "the same clerk in front view (identity reference)", "pose changes to: " + GIVE1.replace("his", "her")),
+        ("vt-trao-2", "@vt-di-1b", "@vt-dung", "the same clerk in front view (identity reference)", "pose changes to: " + GIVE2.replace("his", "her")),
+    ],
 }
 
 
@@ -127,7 +144,7 @@ def run(model, name, still, extra, role, change):
         print("WAIT", name, e, flush=True); return False
     cmd = [PY, str(MS), "edit", "--still", str(still), "--name", f"{model}-{name}",
            "--subject", SUBJECT[model] + ", full body", "--identity", IDENTITY[model],
-           "--class", "hero", "--finish", "pixel", "--pronoun", "he", "--key", "#FF00FF",
+           "--class", "hero", "--finish", "pixel", "--pronoun", "she" if model == "courier" else "he", "--key", "#FF00FF",
            "--genre", "for a cosy office-life desktop pet game", "--change", change,
            "--ban", "no text, no letters, no speech bubble, no watermark, no second figure",
            "--takes", "1", "--output-dir", str(out)]
