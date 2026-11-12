@@ -359,6 +359,9 @@ document.addEventListener("pointerdown", ackFest);
 // ĐI LÀM / TAN CA: nhà + xe mua được chỉ hiện ở cảnh "ở nhà" (thường lúc vắng máy) → chiếu đoạn đường đi làm / về nhà ĐÚNG
 // lúc người dùng đang nhìn thanh (loop chỉ chạy khi trang hiện): lần đầu VÀO CA trong ngày làm (trước giờ vào + 4 giờ) ·
 // lần đầu sang "ở nhà" sau giờ tan (tăng ca thì chưa). Mỗi chiều một lần / ngày — commuteInFor / commuteOutFor (key của bar).
+// Về nhà: thanh vẫn hiện cả khi người dùng đã đứng dậy ("ở nhà" vì rời máy 5 phút) → hỏi chrome.idle, đang vắng thì GIỮ
+// LẠI, chiếu khi người dùng quay lại (động chuột / phím) trong cùng ngày; qua ngày mới thì bỏ, sáng chiếu cảnh đi làm.
+let commuteAskAt = -1e9;
 function checkCommute(t, state) {
   const C = globalThis.COMMUTE;
   if (C && C.t0 != null && t - C.t0 >= COMMUTE_MS) globalThis.COMMUTE = null;
@@ -366,14 +369,19 @@ function checkCommute(t, state) {
   const d = new Date(), dow = d.getDay(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   if (!((dow > 0 && dow < 6) || (dow === 6 && cfg.workSaturday))) return;
   const hr = d.getHours() + d.getMinutes() / 60, ws = Number(cfg.workStart ?? 9), we = Number(cfg.workEnd ?? 18);
-  let dir = null;
-  if (["working", "meeting", "slacking"].includes(state) && hr < ws + 4 && cfg.commuteInFor !== day) dir = "in";
-  else if (state === "home" && hr >= we && hr < we + 5 && cfg.commuteOutFor !== day) dir = "out";
-  if (!dir) return;
-  const key = dir === "in" ? "commuteInFor" : "commuteOutFor";
-  cfg[key] = day;
-  chrome.storage.local.set({ [key]: day });
-  globalThis.COMMUTE = { dir, t0: t };
+  const play = (dir) => {
+    const key = dir === "in" ? "commuteInFor" : "commuteOutFor";
+    cfg[key] = day;
+    chrome.storage.local.set({ [key]: day });
+    globalThis.COMMUTE = { dir, t0: performance.now() };
+  };
+  if (["working", "meeting", "slacking"].includes(state) && hr < ws + 4 && cfg.commuteInFor !== day) return play("in");
+  // về nhà: sau giờ tan tới hết ngày, chưa chiếu hôm nay; hỏi idle tối đa 3 giây / lần
+  if (state !== "home" || hr < we || cfg.commuteOutFor === day || t - commuteAskAt < 3000) return;
+  commuteAskAt = t;
+  chrome.idle.queryState(60, (s) => {                                   // "active" = có động máy trong 60 giây qua
+    if (s === "active" && cfg.commuteOutFor !== day && !globalThis.COMMUTE) play("out");
+  });
 }
 
 async function init() {
@@ -453,6 +461,29 @@ async function openPage(page, w, maxH) {
 }
 $("#recapBtn").addEventListener("click", () => openPage("recap.html", 470, 860));
 $("#shopBtn").addEventListener("click", () => openPage("shop.html", 520, 760));
+// NHÀ TÔI: xem nhà + nội thất ngay trên dải cảnh (scenes-home.js sceneHouseTour) — ĐIỀU KHIỂN BẰNG NÚT, không hẹn giờ, không tự
+// về: "Nhà tôi" → mặt tiền · "Vào nhà" → bên trong · "Về làm" → cảnh thật. Tính năng thật (không thuộc hàng "Xem thử").
+// Bề rộng nút khoá theo nhãn dài nhất (bố cục thanh KHOÁ — đổi nhãn không được làm thẻ nhân viên co giãn).
+const TOUR_STEPS = [null, "out", "in"];
+const TOUR_LABEL = { null: "Nhà tôi", out: "Vào nhà", in: "Về làm" };
+let tourStep = 0;
+function lockHomeBtnWidth() {
+  const b = $("#homeBtn"), keep = b.innerHTML;
+  let w = 0;
+  for (const v of TOUR_STEPS) { b.innerHTML = (typeof pxIcon === "function" ? pxIcon("house") : "") + TOUR_LABEL[v]; w = Math.max(w, b.offsetWidth); }
+  b.innerHTML = keep;
+  if (w) b.style.minWidth = w + "px";
+}
+document.fonts.ready.then(lockHomeBtnWidth);
+$("#homeBtn").addEventListener("click", () => {
+  tourStep = (tourStep + 1) % TOUR_STEPS.length;
+  const view = TOUR_STEPS[tourStep];
+  globalThis.HOUSE_TOUR = view ? { view } : null;
+  const b = $("#homeBtn");
+  b.innerHTML = (typeof pxIcon === "function" ? pxIcon("house") : "") + TOUR_LABEL[view];
+  b.classList.toggle("leaf", !!view);
+  b.title = view === "out" ? "Bấm để vào trong nhà" : view === "in" ? "Bấm để quay về văn phòng" : "Xem nhà và nội thất của mình";
+});
 
 $("#devBtn").addEventListener("click", async () => {
   // mở trực tiếp, không đi qua background (tránh trường hợp context cũ bị vô hiệu)

@@ -353,7 +353,7 @@ function frontOf(ctx, av, t, f, W, fy, night, building, v, pose, walk, toDoor) {
   if (walk != null) {
     const w = Math.max(0, Math.min(1, walk)), x = (carX + 4 + (b.door - 16 - carX - 4) * w) | 0, moving = w > 0 && w < 1;
     drawChar(ctx, av, moving ? walkSide(t) : BODY_STAND, "happy", x, fy - 48, 2.0, moving && toDoor);   // cửa bên trái xe: vào cửa quay trái, ra xe quay phải
-  } else drawChar(ctx, av, pose, "happy", b.door - 16, fy - 48, 2.0);
+  } else if (pose != null) drawChar(ctx, av, pose, "happy", b.door - 16, fy - 48, 2.0);   // pose null = nhà vắng chủ
   return b;
 }
 
@@ -480,4 +480,46 @@ function spCommuteGear(ctx, v, deskX, fy, f) {
   px(ctx, x + 1, b - 5, 8, 4, c); px(ctx, x, b - 2, 10, 2, c); px(ctx, x + 2, b - 4, 3, 1, "rgba(255,255,255,0.55)");
   if (v === "bike") { px(ctx, x + 3, b - 5, 1, 2, "#1E1826"); px(ctx, x + 6, b - 5, 1, 2, "#1E1826"); }
   else px(ctx, x + 6, b - 3, 3, 2, "#2A3350");                                                      // kính chắn
+}
+
+/* ---------- THAM QUAN NHÀ (nút "Nhà tôi" trên thanh — người dùng 12/11/2026: đang ở văn phòng vẫn xem được nhà + nội thất).
+   Không phải nút "Xem thử" (sẽ bỏ khi phát hành) mà là tính năng thật. ĐIỀU KHIỂN BẰNG NÚT, không hẹn giờ (người dùng:
+   "thay vì theo giây hay tự động về lại làm việc thì xem nhà và trong ngôi nhà chỉ cần bấm nút"): bar.js bật
+   globalThis.HOUSE_TOUR = { view: "out" | "in" } — bấm "Nhà tôi" → mặt tiền · "Vào trong" → bên trong · "Về văn phòng" → tắt.
+   renderStrip vẽ đè mọi cảnh trừ phòng giám đốc. KHÔNG vẽ nhân vật — người dùng: "nhân vật đang làm việc ở văn phòng"
+   (nhà vắng chủ, xe cũng đi theo chủ). ---------- */
+function sceneHouseTour(ctx, av, t, f, W, H, view) {
+  const fy = H - 10, hr = realHour(), night = hr >= 18 || hr < 6, home = homeOf();
+  const house = (typeof HOUSES !== "undefined" && HOUSES[home.houseLv]) || { name: "Nhà mình", room: 2 };
+  if (view !== "in") {
+    streetBg(ctx, W, H, t, 0, night, false);
+    const b = frontOf(ctx, av, t, f, W, fy, night, "house", "bus", null);   // chủ đang ở văn phòng: nhà vắng, xe cũng đi theo
+    homeBubble(ctx, "NHÀ CỦA TÔI: " + house.name.toUpperCase(), b.door - 40, W, "#3A4466");
+    return;
+  }
+  sceneHomeInside(ctx, av, t, f, W, H);
+  homeBubble(ctx, `NỘI THẤT: ${home.furniture.length}/${house.room} CHỖ BÀY`, (W * 0.3) | 0, W, "#3A4466");   // tránh nhãn tên góc trái
+}
+// TRONG NHÀ (ban ngày / đêm theo giờ thật): tường + sàn theo hạng nhà, nội thất đã mua, giường đã dọn gọn, mèo cưng nếu có;
+// (không có người — chủ nhà đang đi làm)
+function sceneHomeInside(ctx, av, t, f, W, H) {
+  const fy = H - 10, hr = realHour(), night = hr >= 18 || hr < 6;
+  px(ctx, 0, 0, W, H, "#120F20");
+  groundBand(ctx, W, H, "#231B2E", "#1D1626", "#30253E", "#4F6BD8");
+  const bx = (W / 2 - 44) | 0;
+  const pet = bedroomDecor(ctx, W, H, fy, f, bx);
+  spWindowP(ctx, (W * 0.74) | 0, 6, night);                         // cửa sổ theo giờ thật (phòng ngủ luôn vẽ đêm)
+  if (!night) {                                                     // ban ngày: nắng qua cửa sổ, phòng sáng hơn
+    px(ctx, 0, 0, W, fy, "rgba(255,243,214,0.13)");
+    const wx = (W * 0.74) | 0;
+    for (let i = 0; i < 10; i++) px(ctx, wx - 6 - i * 3, 28 + i * 4, 30, 2, "rgba(255,243,214,0.18)");
+  }
+  // giường đã dọn: chăn gấp, gối ngay ngắn
+  px(ctx, bx, fy - 32, 5, 32, "#4E3A2C"); px(ctx, bx + 1, fy - 29, 3, 13, "#6B4F39");
+  px(ctx, bx + 5, fy - 16, 74, 9, "#C9C4D4"); px(ctx, bx + 79, fy - 13, 5, 13, "#4E3A2C"); px(ctx, bx, fy - 7, 5, 7, "#4E3A2C");
+  px(ctx, bx + 7, fy - 20, 15, 5, "#FFFFFF");
+  px(ctx, bx + 56, fy - 20, 20, 5, "#4F6BD8"); px(ctx, bx + 56, fy - 20, 20, 1, "#3A50A8");
+  if (pet) {                                                        // mèo cưng nằm trên giường
+    px(ctx, bx + 34, fy - 21, 11, 6, "#E0A23C"); px(ctx, bx + 32, fy - 18, 3, 3, "#E0A23C"); px(ctx, bx + 42, fy - 24, 3, 3, "#E0A23C");
+  }
 }

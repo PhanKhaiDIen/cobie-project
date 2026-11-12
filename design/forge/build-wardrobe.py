@@ -258,6 +258,11 @@ def main():
                 # đầu cùng chỗ ở mọi tư thế) + pixel màu tóc còn sót; tay giơ sát cổ khi nhảy được giữ
                 adx = np.abs(xx - CX)
                 hm = headmask[1 if pi in SIDE else 0]
+                if who == "female":
+                    # NỮ: headmask nới 1px lấn xuống hàng CỔ ngay dưới cằm, mà lớp đầu chỉ giữ tới cằm (HEAD_SPLIT 29) → hàng
+                    # 29 trống, cổ "thủng" thấy nền (người dùng báo 12/11/2026). Chỉ xoá trên cằm, thân giữ lại cổ.
+                    # (Nam đầu phủ tới hàng 30 nên không bị — giữ nguyên để ô cũ không đổi.)
+                    hm = hm & (yy < chin)
                 headzone = hm | ((yy < chin) & (adx <= 17) & hair_tone(col))
                 if pi == SLEEP:    # ngủ gục: đầu nằm trên tay — xoá theo hình đầu úp đo trên ảnh gốc
                     headzone = sleep_mask | (ndimage.binary_dilation(sleep_mask, iterations=3) & hair_tone(col))

@@ -173,7 +173,7 @@ const W = +opt("w", 640), H = +opt("h", 128), Z = +opt("zoom", 1), T = +opt("t",
 const K = opt("k", null), HOUR = opt("hour", null), OUT = path.join(ROOT, opt("out", "preview/peek.png")), quiet = flag("quiet");
 if (!argv.length) { console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 12).join("\n")); process.exit(0); }
 
-const AV = { gender: 0, skin: 1, hairColor: 1, shirt: 1, hair: 3, wear: 1 };
+const AV = process.env.AV ? JSON.parse(process.env.AV) : { gender: 0, skin: 1, hairColor: 1, shirt: 1, hair: 3, wear: 1 };   // AV={"gender":1,…} đổi nhân vật mình
 // biến môi trường để thử phản ứng: CONT (phút liên tục) TABS MEET (phút họp) WEND (giờ tan) DATE=2026-12-24 CAPY=1 FRIEND=Tên
 // góc bàn / thăng chức: LEVEL=0-6  DECOR=trái,phải,gầm (vd DECOR=duck,cat,corgi)  PROMO=1 (băng rôn lên chức)
 const E = process.env;
@@ -195,6 +195,7 @@ if (E.HOL) globalThis.FORCE_HOLIDAY = E.HOL;   // ngày lễ: tet|xmas|halloween
 if (E.DECO) globalThis.FORCE_DECOR = E.DECO;  // chỉ trang trí (cửa sổ dài, không hoạt cảnh) — cùng tên dịp như HOL
 if (E.VN) globalThis.FORCE_VN = E.VN;   // sự kiện công sở VN: lunch|altar|teambuild (working) · groupchat (off) · latepay (salary)
 if (E.COMMUTE) globalThis.COMMUTE = { dir: E.COMMUTE, k: +(E.CK || 0.5) };   // đi làm / tan ca: COMMUTE=in|out CK=0..1
+if (E.TOUR) globalThis.HOUSE_TOUR = { view: E.TOUR };   // tham quan nhà: TOUR=out (mặt tiền) | in (bên trong)
 if (E.YEP) globalThis.FORCE_YEP = true;   // tiệc cuối năm (--t: 5000 phát biểu, 25000 bốc thăm, 40000 trúng giải)
 if (E.PNAME) globalThis.PLAYER_NAME = E.PNAME;   // tên mình → đổi giải YEP
 if (E.BOSSCALL) globalThis.BOSS_CALL = true;   // phòng giám đốc (thanh Sếp nghi ngờ đầy)

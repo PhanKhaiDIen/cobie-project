@@ -2523,6 +2523,9 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   const cmK = CM && typeof sceneCommute === "function"
     ? (CM.k != null ? CM.k : CM.t0 != null ? (t - CM.t0) / COMMUTE_MS : (t % COMMUTE_MS) / COMMUTE_MS) : 1;
   if (state !== "bosscall" && cmK >= 0 && cmK < 1) state = "commute";
+  // THAM QUAN NHÀ (nút "Nhà tôi" — bar.js bật HOUSE_TOUR {view: out | in}, bấm nút mới đổi / tắt): đè cả đi làm / tan ca
+  const HT = globalThis.HOUSE_TOUR;
+  if (HT && state !== "bosscall" && typeof sceneHouseTour === "function") state = "tour";
   globalThis.YEP_PRIZE = null; globalThis.VN_EVENT = null;
   // TEAM BUILDING: cả phòng (và mình) mặc áo đồng phục — đổi tạm áo của STAFF trong khung này rồi trả lại
   const office = state === "working" || state === "overtime" || state === "slacking";
@@ -2536,6 +2539,7 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
     case "yep":      sceneYEP(ctx, av, f, t, W, H); break;
     case "bosscall": sceneBossRoom(ctx, av, f, t, W, H); break;
     case "commute":  sceneCommute(ctx, av, t, f, W, H, CM.dir, cmK); break;
+    case "tour":     sceneHouseTour(ctx, av, t, f, W, H, HT.view); break;
     case "working":  sceneWork(ctx, av, f, t, W, H); break;
     case "overtime": sceneOT(ctx, av, f, t, W, H); break;
     case "meeting":  sceneMeet(ctx, av, f, W, H); break;
