@@ -167,6 +167,34 @@ function spBouquet(ctx, x, y) {                 // bó hoa cầm tay ~8×10
   px(ctx, x + 3, y + 5, 2, 5, "#3E7A4E"); px(ctx, x + 1, y + 6, 6, 2, "#F5EFDD");
   [["#E0588A", 0, 1], ["#F2C14E", 3, 0], ["#C8322B", 5, 2], ["#FF8FA8", 2, 3]].forEach(([c, dx, dy]) => px(ctx, x + dx, y + dy, 3, 3, c));
 }
+// NGỦ GỤC XUỐNG BÀN (BODY_SLEEP1/2): chữ Z to dần bay lên, bóng mũi phồng rồi vỡ, thỉnh thoảng "khò khò".
+// (sx, cy) = chỗ ngồi; vẽ SAU bàn để không bị màn hình che. seed lệch nhịp giữa các bàn.
+function spSnore(ctx, sx, cy, t, seed) {
+  const T = t + seed * 911;
+  const hx = sx + 36, hy = cy + 21;                                // mũi của đầu úp trên bàn (charsheet SLEEP_HEAD)
+  const ph = (T % 2400) / 2400;                                    // bóng mũi theo nhịp thở 2.4 giây
+  if (ph < 0.75) {                                                 // phồng từ mũi lên, đáy chạm mặt bàn
+    const r = 1 + Math.floor(ph * 4.5), by = hy - r * 2;
+    px(ctx, hx, by + 1, r * 2 + 1, r * 2 - 1, "#7FC4E8"); px(ctx, hx + 1, by, r * 2 - 1, r * 2 + 1, "#7FC4E8");
+    px(ctx, hx + 1, by + 1, r * 2 - 1, r * 2 - 1, "#B8E4F8"); px(ctx, hx + 1, by + 1, 1, 1, "#FFFFFF");
+  } else if (ph < 0.83) {                                          // vỡ "bụp"
+    [[-3, -2], [2, -3], [3, 1], [-2, 2]].forEach(([dx, dy]) => px(ctx, hx + dx, hy + dy, 1, 1, "#C9E8F5"));
+  }
+  for (let i = 0; i < 3; i++) {                                    // 3 chữ Z nối đuôi nhau bay chéo lên
+    const q = ((T / 2200) + i / 3) % 1, n = 3 + Math.round(q * 3);
+    const zx = (sx + 26 + q * 16 + Math.sin(q * 7) * 2) | 0, zy = (cy + 8 - q * 26) | 0;
+    if (zy < 2) continue;
+    const zee = (ox, oy, c) => {
+      px(ctx, ox, oy, n, 1, c); px(ctx, ox, oy + n - 1, n, 1, c);
+      for (let k = 1; k < n - 1; k++) px(ctx, ox + n - 1 - k, oy + k, 1, 1, c);
+    };
+    zee(zx + 1, zy + 1, "#3A4466");                                // bóng đổ cho nổi trên trời sáng
+    zee(zx, zy, q < 0.7 ? "#FFFFFF" : "#DDE4F2");
+  }
+  if (Math.floor(T / 4800) % 2 === 0 && (T % 4800) < 1600) {       // "KHÒ… KHÒ…"
+    ctx.fillStyle = "#F2C14E"; ctx.font = "bold 7px monospace"; ctx.fillText("KHÒ KHÒ", sx + 30, cy + 2);
+  }
+}
 // NGƯỜI ĐI LẠI NGÀY LỄ (sau dãy bàn, chu kỳ 24 giây): từ cửa đi tới chỗ ngồi → đứng làm "việc của dịp" → quay ra.
 // Dùng NPC KHÔNG ngồi bàn (sếp, shipper, IT) để không trùng người đang ngồi. leave = đi một chiều từ bàn ra cửa (về quê).
 const HOLIDAY_ACTOR = {   // [người, chỗ đích (slot), đạo cụ, đội đầu, đi về]
@@ -1336,6 +1364,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
       ctx.fillStyle = "#F2C14E"; ctx.font = "bold 9px monospace"; ctx.fillText("!", standX + 48, cy - 4);
     }
   }
+  const snores = [];                                                // chỗ đang ngủ gục → Z + bóng mũi vẽ SAU bàn
   SLOTS.forEach((p, idx) => {
     const sx = (W * p) | 0;
     if (sx + 66 > wr) return;                                       // màn hẹp → bớt bàn
@@ -1392,7 +1421,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
         const k = evIn.k;
         if (evIn.type === 3) {                                      // bị sếp bắt gặp ngủ gật
           occupied.push(sx);
-          if (k < 0.40) { drawChar(ctx, who, BODY_SIT2, "tired", sx, cy, 2.0); zzz(); }
+          if (k < 0.40) { drawChar(ctx, who, (t % 2400) < 1200 ? BODY_SLEEP1 : BODY_SLEEP2, "tired", sx, cy, 2.0); snores.push([sx, idx]); }
           else if (k < 0.46) {                                      // giật bắn người tỉnh dậy
             drawChar(ctx, who, BODY_SIT1, "tired", sx, cy - 3, 2.0);
             ctx.fillStyle = "#E0588A"; ctx.font = "bold 10px monospace"; ctx.fillText("!?", sx + 34, 10);
@@ -1424,9 +1453,9 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
         if (mood !== "away") occupied.push(sx);
         if (mood === "type") {
           drawChar(ctx, who, (typeF + idx) % 2 ? BODY_SIT1 : BODY_SIT2, "focus", sx, cy, 2.0);
-        } else if (mood === "sleep") {
-          drawChar(ctx, who, BODY_SIT2, "tired", sx, cy, 2.0);
-          zzz();
+        } else if (mood === "sleep") {                            // gục xuống bàn ngáy khò khò
+          drawChar(ctx, who, (t + idx * 700) % 2400 < 1200 ? BODY_SLEEP1 : BODY_SLEEP2, "tired", sx, cy, 2.0);
+          snores.push([sx, idx]);
         } else if (mood === "slack") {
           drawChar(ctx, who, BODY_SIT1, "sneaky", sx, cy, 2.0);
         } else if (mood === "shop") {                               // ngày sale: lén săn deal (sếp tới gần là giả vờ làm)
@@ -1501,6 +1530,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
       if (f % 2) px(ctx, deskX + 11, fy - 42, 2, 2, "#FBE79B");     // lửa nến
     }
   });
+  snores.forEach(([sx, idx]) => spSnore(ctx, sx, cy, t, idx));
 
   // --- lớp sự kiện phủ trong văn phòng ---
   if (walker && walker.front) drawWalkerNow();                      // IT đi lối trước, thấy rõ cảnh sửa
@@ -1814,13 +1844,14 @@ function sceneMeet(ctx, av, f, W, H) {
   const mm = Math.max(5, stats.meetMin || 0);
   const t0 = ((W * seats[0]) | 0) + 20, t1 = ((W * seats[seats.length - 1]) | 0) + 74;
   px(ctx, t0 - 14, fy + 1, t1 - t0 + 28, 6, "#5A4A8C"); px(ctx, t0 - 12, fy + 2, t1 - t0 + 24, 4, "#6A5AA0");   // thảm dưới bàn
+  const dozers = [];
   seats.forEach((p, i) => {
     const sx = (W * p) | 0, me = people[i] === av;
     spSeatChair(ctx, sx, fy, me ? null : ["#2E3242", "#4A5068"]);
-    const doze = !me && i === 1 && f % 16 >= 9;                  // một người ngủ gật
+    const doze = !me && i === 1 && f % 16 >= 9;                  // một người ngủ gật (gục xuống bàn)
     const mood = me ? (mm > 45 ? "tired" : "focus") : doze ? "tired" : "focus";
-    drawChar(ctx, people[i], (f + i) % 6 < 3 ? BODY_SIT1 : BODY_SIT2, mood, sx, cy, 2.0);
-    if (doze && f % 4 >= 2) { ctx.fillStyle = "#4A5A96"; ctx.font = "8px monospace"; ctx.fillText("z", sx + 18, cy - 2); }
+    drawChar(ctx, people[i], doze ? (f % 8 < 4 ? BODY_SLEEP1 : BODY_SLEEP2) : (f + i) % 6 < 3 ? BODY_SIT1 : BODY_SIT2, mood, sx, cy, 2.0);
+    if (doze) dozers.push(sx);                                     // gục xuống bàn họp — Z + bóng mũi vẽ sau bàn
   });
   // bàn gỗ dài
   px(ctx, t0, fy - 26, t1 - t0, 4, "#B07A44"); px(ctx, t0, fy - 26, t1 - t0, 1, "#D49A5E");
@@ -1831,9 +1862,12 @@ function sceneMeet(ctx, av, f, W, H) {
   const extra = wide ? ["snack", "speaker", "jug", "note"] : ["speaker", "note"];
   seats.forEach((p, i) => {
     const sx = (W * p) | 0;
-    spSil(ctx, sx + 33, fy - 37, [[0, 0, 11, 8, "#3A4152"], [-2, 8, 15, 2, "#8A8FA0"]], "#1E1826");   // laptop
-    px(ctx, sx + 34, fy - 36, 9, 6, (f + i) % 5 === 0 ? "#B8F4FF" : "#5FD4F0");
-    px(ctx, sx + 35, fy - 35, 4, 1, "#E8FBFF");
+    if (dozers.includes(sx)) spSnore(ctx, sx, cy, f * 280, i);    // cảnh họp không có t (f = t/280); đầu úp chỗ laptop → bỏ laptop
+    else {
+      spSil(ctx, sx + 33, fy - 37, [[0, 0, 11, 8, "#3A4152"], [-2, 8, 15, 2, "#8A8FA0"]], "#1E1826");   // laptop
+      px(ctx, sx + 34, fy - 36, 9, 6, (f + i) % 5 === 0 ? "#B8F4FF" : "#5FD4F0");
+      px(ctx, sx + 35, fy - 35, 4, 1, "#E8FBFF");
+    }
     const cx = sx + 50;                                          // tách cà phê + đĩa
     px(ctx, cx - 1, fy - 27, 8, 1, "#E0E4EC"); px(ctx, cx, fy - 31, 6, 4, "#F5F7FA"); px(ctx, cx + 6, fy - 30, 2, 2, "#F5F7FA");
     px(ctx, cx + 1, fy - 31, 4, 1, "#6B4226");

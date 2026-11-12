@@ -14,8 +14,13 @@ const BODY_W = 48;                  // bề rộng thân danh nghĩa — khung d
 const POSE_COUNT = 16, WEAR_COUNT = 8, HAIR_COUNT = 10;
 const SIDE_POSES = new Set([8, 9, 10, 11, 12, 15]);       // cột thân dùng ĐẦU NGHIÊNG (khớp SIDE build-wardrobe.py)
 // khung của cảnh → cột thân cho động tác nhân viên (BODY_CLAP1/2 = 20/21, BODY_WAVE = 28, BODY_STRETCH = 29)
-const EMP_POSE = { 20: 13, 21: 7, 28: 14, 29: 15 };
+const EMP_POSE = { 20: 13, 21: 7, 28: 14, 29: 15, 30: 8, 31: 8 };
 const EMP_FALLBACK = { 13: 7, 7: 7, 14: 0, 15: 8 };        // bộ đồ chưa có ảnh → nhảy / đứng / ngồi gõ
+// NGỦ GỤC XUỐNG BÀN (khung 30-31, BODY_SLEEP1/2): thân ngồi gõ (2 tay trên bàn) + đầu nghiêng XOAY cúi xuống, dời ra
+// trước / xuống nằm lên tay. Hệ v9 không có ảnh dáng gục (đầu cố định) → xoay pixel lớp đầu bằng code, cache theo tóc.
+// [dời x, dời y] pixel sheet (đầu nằm úp trên mặt bàn, mũi chạm mép bàn); khung 31 = thở ra, lún thêm 1px
+const SLEEP_HEAD = { 30: [12, 1], 31: [12, 2] };
+const SLEEP_ANGLE = 1.1, SLEEP_PIVOT = [30, 30];
 const DYE_BASE = 160;
 // hàng cổ (đỉnh đầu + NECK trong build-wardrobe.py) theo [giới][chính diện, nghiêng]:
 // head-v9 phía trên vẽ đè thân, phía dưới (tóc dài) vẽ sau thân
@@ -144,6 +149,33 @@ function buildFor(av) {
   return built;
 }
 
+// đầu nghiêng (view 1) của kiểu tóc `hair` xoay SLEEP_ANGLE quanh cổ — lân cận gần nhất, không dùng ctx.rotate
+// (trình duyệt nhoè pixel, canvas giả của peek không có rotate)
+function sleepHead(b, g, hair) {
+  const key = g + "|" + hair;
+  b.sleep = b.sleep || {};
+  if (b.sleep[key]) return b.sleep[key];
+  const src = document.createElement("canvas");
+  src.width = SHEET_W; src.height = SHEET_H;
+  const sc = src.getContext("2d");
+  sc.drawImage(b.head, (hair * 2 + 1) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, 0, 0, SHEET_W, SHEET_H);
+  const S = sc.getImageData(0, 0, SHEET_W, SHEET_H).data;
+  const out = document.createElement("canvas");
+  out.width = SHEET_W; out.height = SHEET_H;
+  const oc = out.getContext("2d"), O = oc.getImageData(0, 0, SHEET_W, SHEET_H);
+  const c = Math.cos(SLEEP_ANGLE), s = Math.sin(SLEEP_ANGLE), [px0, py0] = SLEEP_PIVOT;
+  for (let j = 0; j < SHEET_H; j++) for (let i = 0; i < SHEET_W; i++) {
+    const X = i + 0.5 - px0, Y = j + 0.5 - py0;
+    const u = Math.floor(c * X + s * Y + px0), v = Math.floor(-s * X + c * Y + py0);   // xoay ngược về ảnh gốc
+    if (u < 0 || v < 0 || u >= SHEET_W || v >= SHEET_H) continue;
+    const a = (v * SHEET_W + u) * 4, o = (j * SHEET_W + i) * 4;
+    if (!S[a + 3]) continue;
+    for (let ch = 0; ch < 4; ch++) O.data[o + ch] = S[a + ch];
+  }
+  oc.putImageData(O, 0, 0);
+  return (b.sleep[key] = out);
+}
+
 // Vẽ nhân vật. frame 0-9 · (x, y) = góc trên-trái THÂN 48×72 · scale = hệ số phóng.
 // moodIdx giữ chữ ký cũ (mặt đi theo kiểu tóc, chưa đổi theo tâm trạng).
 // Trả về false nếu sheet chưa nạp xong (nơi gọi sẽ fallback sprite cũ).
@@ -192,6 +224,13 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
     // tóc dài dưới cằm vẽ SAU thân (rủ sau vai) → tay giơ lên khi nhảy không bị tóc che;
     // phần đầu trên cằm vẽ đè lên thân
     const hx = (hair * 2 + view) * SHEET_W, hy = g * SHEET_H, split = HEAD_SPLIT[g][view];
+    const sh = SLEEP_HEAD[frame];
+    if (sh) {                                                // gục xuống bàn: thân ngồi rồi đầu xoay đè lên
+      ctx.drawImage(b.body, (wear * POSE_COUNT + pose) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
+      ctx.drawImage(sleepHead(b, g, hair), 0, 0, SHEET_W, SHEET_H, dx + sh[0] * scale, y + sh[1] * scale, dw, dh);
+      if (flip) ctx.restore();
+      return true;
+    }
     ctx.drawImage(b.head, hx, hy + split, SHEET_W, SHEET_H - split, dx, y + split * scale, dw, (SHEET_H - split) * scale);
     ctx.drawImage(b.body, (wear * POSE_COUNT + pose) * SHEET_W, g * SHEET_H, SHEET_W, SHEET_H, dx, y, dw, dh);
     ctx.drawImage(b.head, hx, hy, SHEET_W, split, dx, y, dw, split * scale);
