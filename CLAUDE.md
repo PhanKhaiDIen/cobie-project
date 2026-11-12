@@ -537,6 +537,6 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Mặt theo tâm trạng (cười khi nhảy, cúi nhìn điện thoại) đã mất từ v9; tóc dựng/búi chạm mép khung.
 - Trên GitHub còn nhánh cũ đã merge (feat/thang-chuc, feat/tu-do-v9, art/nang-cap-ui, feat/su-kien-van-phong, các nhánh
   #14…) — chỉ xoá khi người dùng đồng ý.
-- Thư mục repo ở máy này: `C:SERSDIEN.PHANDOWNLOADSDONG-NGHIEP-AO-PIXEL` (CLAUDE.md mục Git ghi `E:Work Spacebie-project`
+- Thư mục repo ở máy này: `C:\Users\dien.phan\Downloads\dong-nghiep-ao-pixel` (mục Git ghi `E:\Work Space\cobie-project`
   là máy khác) — Chrome phải nạp extension từ đúng thư mục đang sửa. File `src/art/scenes-strip.js` đôi khi bị khoá tạm
   khi ghi bằng Python (`OSError 22`) → dùng công cụ Edit hoặc chạy lại.
