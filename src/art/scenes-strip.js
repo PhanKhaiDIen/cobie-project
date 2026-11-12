@@ -1256,7 +1256,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     if (lastX != null && walker.x !== lastX) WALK_LEFT.set(walker.who, walker.x < lastX);
     WALK_LAST_X.set(walker.who, walker.x);
     const goLeft = WALK_LEFT.has(walker.who) ? WALK_LEFT.get(walker.who) : true;
-    const turn = WALK_SIDE.includes(wPose) || [BODY_ACT1, BODY_ACT2, BODY_FIX1, BODY_FIX2, BODY_CARRY1, BODY_CARRY2].includes(wPose);
+    // quỳ sửa máy: máy tính ở bàn BÊN PHẢI chỗ quỳ → luôn quay phải (không theo hướng vừa đi vào)
+    const turn = WALK_SIDE.includes(wPose) || [BODY_ACT1, BODY_ACT2, BODY_CARRY1, BODY_CARRY2].includes(wPose);
     const hop = walker.cheer && wm ? (Math.floor(t / 180) % 2) * 3 : 0;   // nhún nhảy ăn mừng
     drawChar(ctx, walker.who, wPose, wMood, walker.x, cy - hop, 2.0, turn ? goLeft : false);
     if (walker.papers) {                                            // chồng tài liệu
@@ -1270,7 +1271,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
       px(ctx, walker.x + 8, cy + 28, 14, 1, "#8F5E31");
       px(ctx, walker.x + 13, cy + 24, 3, 10, "#E0A23C");
     }
-    if (walker.tool) px(ctx, walker.x + 22, cy + 28, 3, 8, "#3A4152"); // tuốc-nơ-vít
+    // tuốc-nơ-vít vẽ tay — ảnh quỳ sửa máy đã cầm sẵn thì thôi
+    if (walker.tool && !(wPose === BODY_FIX1 || wPose === BODY_FIX2)) px(ctx, walker.x + 22, cy + 28, 3, 8, "#3A4152");
     if (walker.cart) {                                              // xe lau nhà
       px(ctx, walker.x + 24, fy - 16, 16, 10, "#9AA2B5");
       px(ctx, walker.x + 26, fy - 14, 6, 6, "#4F6BD8");             // xô
