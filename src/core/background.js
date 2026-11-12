@@ -61,6 +61,12 @@ const DEFAULTS = {
   // THANH "SẾP NGHI NGỜ" 0-100: lướt mạng trong giờ +SUSP_UP / phút, làm-họp-tăng ca −SUSP_DOWN / phút.
   // Đầy → sếp gọi lên phòng (bossCallAt = lúc gọi, bar.js chiếu cảnh riêng ~25 giây) rồi tụt về SUSP_AFTER_CALL.
   suspicion: 0, bossCallAt: 0, bossCallsToday: 0,
+  // KPI NGÀY: 3 nhiệm vụ bốc từ KPI_POOL mỗi sáng ngày làm ([{id, text, done}]); xong 1 việc +KPI_COIN xu,
+  // đủ 3 → hộp quà +KPI_GIFT xu, kpiDoneFor = ngày đó, chuỗi kpiStreak +1 (ngày làm trượt KPI → về 0; ngày nghỉ giữ).
+  quests: [], kpiStreak: 0, kpiDoneFor: "", kpiGiftAt: 0,
+  breaksToday: 0, maxSuspToday: 0,   // số lần vào giải lao / mức Sếp nghi cao nhất — cho nhiệm vụ
+  realState: "",       // trạng thái THẬT lượt trước (state bị ngày lương đè) — để đếm lần vào giải lao
+  dayKeyPrev: "",      // ngày làm trước đó — xét mất chuỗi KPI khi sang ngày mới
   tabCount: 0,         // số tab đang mở (cảnh: ≥ 30 tab là bốc khói)
   history: {},         // { "2026-11-11": {work, meet, slack, ot, tabs, streak, scold} } — giữ 14 ngày
   seenEvents: {},      // sổ sưu tầm: { type: số lần gặp } — bar.js ghi
@@ -79,6 +85,41 @@ const DEFAULTS = {
                        // Chỉ lưu tên miền (không đường dẫn / nội dung), xoá khi không còn lướt.
 };
 const PAYDAY_BONUS = 150;   // = career.js
+// Mỗi nhiệm vụ: text hiện trên thẻ, goal(d) = tiến độ {v, max} để vẽ, ok(d, ctx) = đã đạt.
+// "end: true" = nhiệm vụ GIỮ GÌN (không vượt ngưỡng) — chỉ chốt khi đã qua giờ tan (ctx.afterWork).
+const KPI_POOL = [
+  { id: "work120",  text: "Làm đủ 120 phút",               ok: (d) => (d.workMinutesToday || 0) >= 120 },
+  { id: "work240",  text: "Làm đủ 240 phút",               ok: (d) => (d.workMinutesToday || 0) >= 240 },
+  { id: "focus45",  text: "Tập trung 45 phút liền",        ok: (d) => (d.longestStreakToday || 0) >= 45 },
+  { id: "focus90",  text: "Tập trung 90 phút liền",        ok: (d) => (d.longestStreakToday || 0) >= 90 },
+  { id: "break2",   text: "Đứng dậy giải lao 2 lần",       ok: (d) => (d.breaksToday || 0) >= 2 },
+  { id: "slack20",  text: "Lướt mạng không quá 20 phút",   end: true, ok: (d) => (d.slackMinutesToday || 0) <= 20 },
+  { id: "susp50",   text: "Giữ Sếp nghi dưới 50 cả ngày",  end: true, ok: (d) => (d.maxSuspToday || 0) < 50 },
+  { id: "meet60",   text: "Họp không quá 60 phút",         end: true, ok: (d) => (d.meetingMinutesToday || 0) <= 60 },
+  { id: "tabs15",   text: "Mở không quá 15 tab",           end: true, ok: (d) => (d.maxTabsToday || 0) <= 15 },
+  { id: "noOT",     text: "Về đúng giờ, không tăng ca",    end: true, ok: (d, c) => c.oneHourAfter && (d.overtimeMinutesToday || 0) <= 5 },
+];
+const KPI_COIN = 10, KPI_GIFT = 30;
+// bốc 3 nhiệm vụ cố định theo ngày (cả ngày không đổi dù service worker khởi động lại): ≤ 1 việc "làm đủ",
+// ≤ 1 việc "tập trung", ≤ 2 việc giữ gìn — để ngày nào cũng làm được
+function pickQuests(dayKey) {
+  const hash = (s) => {                                    // FNV-1a + trộn cuối — ngày liền nhau ra thứ tự khác hẳn
+    let h = 2166136261;
+    for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
+    return h >>> 0;
+  };
+  const order = KPI_POOL.map((q) => ({ q, r: hash(dayKey + ":" + q.id) })).sort((a, b) => a.r - b.r).map((x) => x.q);
+  const out = [], fam = {};
+  for (const q of order) {
+    const f = q.id.startsWith("work") ? "work" : q.id.startsWith("focus") ? "focus" : q.end ? "end" : q.id;
+    if ((fam[f] || 0) >= (f === "end" ? 2 : 1)) continue;
+    fam[f] = (fam[f] || 0) + 1;
+    out.push({ id: q.id, text: q.text, done: false });
+    if (out.length === 3) break;
+  }
+  return out;
+}
 const SUSP_UP = 4, SUSP_DOWN = 2, SUSP_AFTER_CALL = 50;   // ~25 phút lướt liên tục là bị gọi lên phòng
 
 function hostMatches(url, hosts) {
@@ -113,17 +154,22 @@ async function detect(countMinutes = false) {
       const h = { ...(data.history || {}) };
       h[data.dayKey] = { work: data.workMinutesToday, meet: data.meetingMinutesToday, slack: data.slackMinutesToday,
                          ot: data.overtimeMinutesToday, tabs: data.maxTabsToday, streak: data.longestStreakToday,
-                         scold: data.bossScoldToday, calls: data.bossCallsToday };
+                         scold: data.bossScoldToday, calls: data.bossCallsToday,
+                         kpi: (data.quests || []).filter((q) => q.done).length };
       const keys = Object.keys(h);
       keys.slice(0, Math.max(0, keys.length - 14)).forEach((k) => delete h[k]);
       data.history = h;
     }
+    data.dayKeyPrev = data.dayKey;
     data.dayKey = key;
     data.meetingMinutesToday = 0;
     data.workMinutesToday = 0;
     data.slackMinutesToday = 0; data.overtimeMinutesToday = 0; data.maxTabsToday = 0;
     data.longestStreakToday = 0; data.bossScoldToday = 0;
     data.suspicion = 0; data.bossCallsToday = 0;             // sáng ra sếp "quên" chuyện hôm qua
+    // hôm qua là ngày làm (có nhiệm vụ) mà không đủ KPI → mất chuỗi
+    if ((data.quests || []).length && data.kpiDoneFor !== data.dayKeyPrev) data.kpiStreak = 0;
+    data.quests = []; data.breaksToday = 0; data.maxSuspToday = 0;
   }
   // người dùng cũ: khởi tạo kinh nghiệm + xu từ lịch sử đã có (một lần)
   if (data.careerMinutes < 0) {
@@ -242,6 +288,33 @@ async function detect(countMinutes = false) {
       s = SUSP_AFTER_CALL;
     }
     data.suspicion = s;
+    data.maxSuspToday = Math.max(data.maxSuspToday || 0, s);
+  }
+  // đếm lần ĐỨNG DẬY giải lao (vào trạng thái break từ trạng thái khác)
+  if (state === "break" && data.realState !== "break") data.breaksToday = (data.breaksToday || 0) + 1;
+  data.realState = state;
+
+  // KPI NGÀY: chỉ ngày làm; bốc nhiệm vụ lần đầu trong ngày, chốt việc nào đạt
+  if (!dayOff && !(data.quests || []).length) data.quests = pickQuests(key);
+  if ((data.quests || []).length) {
+    const kctx = { afterWork: !dayOff && hour >= data.workEnd, oneHourAfter: !dayOff && hour >= data.workEnd + 1 };
+    let gained = 0;
+    data.quests = data.quests.map((q) => {
+      if (q.done) return q;
+      const def = KPI_POOL.find((p) => p.id === q.id);
+      if (!def || (def.end && !kctx.afterWork) || !def.ok(data, kctx)) return q;
+      gained++;
+      return { ...q, done: true };
+    });
+    if (gained) {
+      data.coinsBonus = (data.coinsBonus || 0) + gained * KPI_COIN;
+      if (data.quests.every((q) => q.done) && data.kpiDoneFor !== key) {
+        data.kpiDoneFor = key;
+        data.kpiStreak = (data.kpiStreak || 0) + 1;
+        data.coinsBonus += KPI_GIFT;
+        data.kpiGiftAt = Date.now();                 // bar.js mở hộp quà trên dải cảnh
+      }
+    }
   }
 
   // Ngày lương đè lên mọi trạng thái trong cả ngày hôm đó

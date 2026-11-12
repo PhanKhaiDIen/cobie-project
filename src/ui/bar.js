@@ -71,6 +71,23 @@ function updateSuspicion() {
     : "Lướt mạng trong giờ làm thì tăng, làm việc thì giảm. Đầy là bị gọi lên phòng."
     + (cfg.bossCallsToday ? ` Hôm nay đã bị gọi ${cfg.bossCallsToday} lần.` : "");
 }
+// KPI NGÀY (background chốt nhiệm vụ + xu): 3 ô trên thẻ, rê chuột xem danh sách; chuỗi ngày = ngọn lửa
+function updateKpi() {
+  const qs = cfg.quests || [], boxes = document.querySelectorAll("#kpiRow .q");
+  boxes.forEach((el, i) => {
+    const q = qs[i];
+    el.classList.toggle("on", !!(q && q.done));
+    el.innerHTML = q && q.done ? pxIcon("check") : "";
+    el.title = q ? (q.done ? "Xong: " : "Chưa: ") + q.text : "Hôm nay nghỉ — không có KPI";
+  });
+  const n = qs.filter((q) => q.done).length;
+  $("#kpiRow").title = qs.length
+    ? `KPI hôm nay ${n}/3 — mỗi việc +10 xu, đủ 3 việc mở hộp quà +30 xu\n` + qs.map((q) => (q.done ? "✓ " : "· ") + q.text).join("\n")
+    : "Hôm nay ngày nghỉ — không có KPI (chuỗi ngày vẫn giữ)";
+  $("#kpiStreak").textContent = cfg.kpiStreak || 0;
+  $("#kpiStreakBox").classList.toggle("cold", !cfg.kpiStreak);
+  $("#kpiStreakBox").title = `Chuỗi ${cfg.kpiStreak || 0} ngày làm liên tiếp đủ KPI (ngày nghỉ không làm mất chuỗi)`;
+}
 const BOSS_CALL_MS = 25000;   // cảnh "lên phòng sếp" chiếu bao lâu sau khi bị gọi
 function daysToSalary() {
   const now = new Date();
@@ -89,6 +106,7 @@ function updateStats() {
   $("#salaryCount").textContent = ds === 0 ? "!!" : ds;
   updateCareer();
   updateSuspicion();
+  updateKpi();
 }
 
 /* ---------------- thăng chức + xu (src/shared/career.js) ---------------- */
@@ -255,6 +273,20 @@ chrome.storage.onChanged.addListener((changes) => {
     updateStats();
   }
   if (changes.suspicion || changes.bossCallsToday) updateSuspicion();
+  if (changes.quests || changes.kpiStreak) {
+    updateKpi();
+    const was = (changes.quests && changes.quests.oldValue) || [], now = cfg.quests || [];
+    const fresh = now.find((q, i) => q.done && !(was[i] && was[i].id === q.id && was[i].done));
+    if (fresh && !demoState) {                                 // vừa xong một nhiệm vụ
+      const sp = $("#speech");
+      sp.hidden = false; sp.textContent = "Xong KPI: " + fresh.text + " (+10 xu)";
+      speechTimer = performance.now();
+    }
+  }
+  if (changes.kpiGiftAt && cfg.kpiGiftAt && !demoState) {      // đủ 3 nhiệm vụ → hộp quà + pháo giấy
+    globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true };
+    promoUntil = performance.now() + 12000;
+  }
   if (changes.bossCallAt && cfg.bossCallAt && !demoState) {   // vừa bị gọi lên phòng
     const sp = $("#speech");
     sp.hidden = false; sp.textContent = "Dạ... em lên liền ạ";

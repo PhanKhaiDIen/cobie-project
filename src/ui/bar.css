@@ -122,6 +122,17 @@ button, input { font-family: inherit; font-size: inherit; }
 .meter .track i.low { background: var(--berry); }
 .meter .track i.rank { background: var(--gold); }
 
+/* KPI ngày: ô trống = giấy lõm, xong = lá xanh có dấu tích; ngọn lửa chuỗi ngày */
+.kpi { display: flex; align-items: center; gap: calc(var(--u) * 1.5); color: var(--ink-mid); min-width: 0; }
+.kpi > span:first-child { flex: none; width: calc(var(--f1) * 5.2); }
+.kpi .q { flex: none; width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--wood-dk);
+  box-shadow: 0 0 0 var(--p, 1px) var(--line); display: grid; place-items: center; color: var(--leaf-ink); }
+.kpi .q.on { background: var(--leaf); }
+.kpi .q .ic { width: 80%; height: 80%; }
+.kpi .streak { display: flex; align-items: baseline; gap: var(--u); margin-left: calc(var(--u) * 2); white-space: nowrap; }
+.kpi .streak .ic { color: #E0602B; --ic2: #F2C14E; align-self: center; }
+.kpi .streak em { font-style: normal; color: var(--ink-dk); }
+.kpi .streak.cold { opacity: .45; }
 .id-stats { flex: none; display: grid; grid-template-columns: auto auto; column-gap: calc(var(--u) * 4); row-gap: var(--u);
   align-content: center; padding: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 2) 0; color: var(--ink-mid); }
 .id-stats div { display: flex; align-items: baseline; gap: calc(var(--u) * 1.5); white-space: nowrap; }

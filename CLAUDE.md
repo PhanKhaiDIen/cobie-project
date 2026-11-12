@@ -308,6 +308,20 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Soát: `BOSSCALL=1 node tools/peek.js working --w 1160 --h 128` · `SUSP=80 node tools/peek.js slacking`.
 - Chưa làm: dashboard 🧪 chưa có nút ép cảnh gọi lên phòng; thẻ tổng kết chưa hiện số lần bị gọi.
 
+## KPI ngày + chuỗi ngày (12/11/2026)
+
+- background.js `KPI_POOL` (10 nhiệm vụ) → `pickQuests(dayKey)` bốc 3 việc cố định theo ngày (băm FNV theo ngày+id),
+  tối đa 1 việc "làm đủ", 1 việc "tập trung", 2 việc giữ gìn (`end: true` — chỉ chốt sau giờ tan; `noOT` sau giờ tan + 1h).
+  Chỉ ngày làm (ngày nghỉ `quests = []`, chuỗi giữ nguyên). Lưu `quests [{id,text,done}]` — bar đọc text từ đây.
+- Xong 1 việc +`KPI_COIN` 10 xu, đủ 3 → +`KPI_GIFT` 30 xu, `kpiDoneFor` = ngày, `kpiStreak++`, `kpiGiftAt` (bar bật
+  `PROMO {msg, gift}` → băng rôn + `spGiftBox` cạnh nhân vật 12 giây). Xu cộng vào `coinsBonus` (key của background).
+  Sang ngày mới: hôm trước có nhiệm vụ mà `kpiDoneFor !== dayKeyPrev` → `kpiStreak = 0`. `history[ngày].kpi` = số việc xong.
+- Số liệu mới cho nhiệm vụ: `breaksToday` (đếm lần VÀO giải lao, so `realState` vì state bị ngày lương đè), `maxSuspToday`.
+- Thẻ: hàng `#kpiRow` dưới 2 thanh — 3 ô (xong = lá xanh + dấu tích, title = tên việc) + icon `flame` + số ngày chuỗi.
+- Thêm nhiệm vụ: 1 dòng `KPI_POOL` (id bắt đầu `work`/`focus` để vào nhóm giới hạn). Giả lập nhiều ngày: viết lại
+  scratchpad `kpi-sim.js` (giả Date + chrome.*, `new Function` trên mã background, chạy detect(true) mỗi phút 8h-20h).
+- Soát cảnh: `KPIGIFT=1 node tools/peek.js working --t 2000`.
+
 ## Cách test (không có framework)
 
 - **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.
@@ -394,7 +408,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   (chỉ lưu tên miền), sếp đi tới đứng sau lưng → Excel.
 
 **VIỆC TIẾP THEO đã bàn với người dùng (theo thứ tự ưu tiên):**
-1. **KPI ngày + chuỗi ngày** (ĐANG CHỜ LÀM): 3 nhiệm vụ nhỏ mỗi sáng gắn hành vi thật (vd "25 phút không mở mạng xã hội",
+1. ✅ **KPI ngày + chuỗi ngày** (đã làm, nhánh `feat/kpi-ngay` — xem mục riêng): 3 nhiệm vụ nhỏ mỗi sáng gắn hành vi thật (vd "25 phút không mở mạng xã hội",
    "nghỉ uống nước 2 lần", "về trước 18h") → thưởng xu, đủ 3 = hộp quà; chuỗi ngày có ngọn lửa trên thẻ nhân viên.
    Số liệu sẵn có: background đếm phút làm/họp/lướt/tăng ca, continuousWork, longestStreak, history 14 ngày.
 2. **Tương tác chuột**: bấm nhân vật / mèo / sếp có phản ứng; mini-game 20 giây chỉ lúc giải lao.

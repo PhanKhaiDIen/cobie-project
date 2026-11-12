@@ -684,6 +684,17 @@ function spNamePlate(ctx, x, fy, col) {
   px(ctx, x + 12, fy - 21, 10, 1, "#3A3E50");
 }
 // MÀN ĂN MỪNG THĂNG CHỨC (mọi cảnh): pháo giấy rơi + băng rôn giữa trần. p = { name, k 0..1 }
+function spGiftBox(ctx, cx, fy, t) {            // hộp quà KPI: nắp bật lên, xu bay ra
+  const open = Math.min(1, (t % 4000) / 1200), lid = (open * 8) | 0;
+  px(ctx, cx - 9, fy - 14, 18, 14, "#C8322B"); px(ctx, cx - 9, fy - 14, 18, 1, "#F0622B");
+  px(ctx, cx - 1, fy - 14, 3, 14, "#F2C14E");
+  px(ctx, cx - 11, fy - 18 - lid, 22, 5, "#D9443C"); px(ctx, cx - 1, fy - 18 - lid, 3, 5, "#F2C14E");
+  px(ctx, cx - 4, fy - 21 - lid, 3, 3, "#F2C14E"); px(ctx, cx + 2, fy - 21 - lid, 3, 3, "#F2C14E");
+  if (open >= 1) for (let i = 0; i < 5; i++) {
+    const k = ((t / 30 + i * 13) % 26) | 0;
+    px(ctx, cx - 8 + i * 4, fy - 18 - k, 3, 3, k % 6 < 3 ? "#F2C14E" : "#FBE79B");
+  }
+}
 function spPromo(ctx, W, H, t, p) {
   const cols = ["#F2C14E", "#E0588A", "#4EC9A8", "#6FA8DC", "#F0622B", "#FFFFFF"];
   for (let i = 0; i < 46; i++) {
@@ -691,7 +702,11 @@ function spPromo(ctx, W, H, t, p) {
     const y = ((t / (14 + (i % 5) * 3) + i * 23) % (H + 10)) - 6;
     px(ctx, x, y | 0, i % 3 ? 2 : 1, i % 2 ? 2 : 1, cols[i % cols.length]);
   }
-  const msg = "THĂNG CHỨC: " + String(p.name || "").toUpperCase() + "!";
+  const msg = p.msg || "THĂNG CHỨC: " + String(p.name || "").toUpperCase() + "!";   // msg: KPI, tiệc cuối năm…
+  if (p.gift) {                                                      // hộp quà đặt sàn, ngay bên trái nhân vật mình
+    const pp = globalThis.PLAYER_POS;
+    spGiftBox(ctx, pp ? Math.max(12, (pp.x / SCENE_SCALE - 6) | 0) : (W * 0.5) | 0, H - 10, t);
+  }
   const bw = msg.length * 5 + 16, bx = ((W - bw) / 2) | 0, by = 6 + (Math.floor(t / 300) % 2);
   px(ctx, bx - 1, by - 1, bw + 2, 15, "#5E1520"); px(ctx, bx, by, bw, 13, "#C8322B"); px(ctx, bx, by, bw, 1, "#F0622B");
   px(ctx, bx - 5, by + 3, 5, 9, "#8C1F2B"); px(ctx, bx + bw, by + 3, 5, 9, "#8C1F2B");
@@ -1962,5 +1977,5 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
     default:         sceneSleep(ctx, f, W, H); break;
   }
   const promo = globalThis.PROMO;                                     // bar.js bật khi vừa lên cấp
-  if (promo && promo.name) spPromo(ctx, W, H, t, promo);
+  if (promo && (promo.name || promo.msg)) spPromo(ctx, W, H, t, promo);
 }
