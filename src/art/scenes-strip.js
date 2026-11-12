@@ -469,6 +469,30 @@ const EVT_DUR = [9000, 9000, 20000, 13000, 11000, 12000, 16000, 30000,
                  18000, 18000, 8000, 20000, 16000, 16000, 16000];
 const POOL_DAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20];
 const POOL_NIGHT = [0, 1, 2, 8, 9, 10, 11, 12];
+// ƯU TIÊN SỰ KIỆN CHƯA GẶP (12/11/2026 — người chơi thường chỉ ở ~2 tháng, phải kịp thấy gần đủ sổ sưu tầm):
+// bar.js bơm globalThis.SEEN_EVENTS = seenEvents. Loại bốc được đã gặp mà pool còn loại chưa gặp → 70% đổi sang loại
+// chưa gặp. UFO (13) chưa từng gặp: 1/8 thay vì 1/29 (bảo hiểm sự kiện hiếm). Mèo (20) chỉ tính "đã gặp" khi gặp cả
+// capybara (21, chu kỳ lẻ). Chốt MỘT lần cho cả chu kỳ (EVT_PICK) — không thì vừa gặp (sổ ghi) lại đổi loại giữa chừng.
+// Chưa có sổ (dashboard, peek, recap) → bốc thuần như cũ.
+const EVT_PICK = new Map();
+function pickEventType(cycle, r, night) {
+  const key = cycle * 2 + (night ? 1 : 0);
+  if (EVT_PICK.has(key)) return EVT_PICK.get(key);
+  const pool = night ? POOL_NIGHT : POOL_DAY;
+  const seen = typeof globalThis !== "undefined" ? globalThis.SEEN_EVENTS : null;
+  let type = pool[r % pool.length];
+  if (((r >>> 12) % (seen && !seen[13] ? 8 : 29)) === 0) type = 13;   // UFO — hiếm, gặp là hên
+  else if (seen) {
+    const had = (ty) => (ty === 20 ? seen[20] && seen[21] : seen[ty]);
+    const fresh = pool.filter((ty) => !had(ty));
+    if (fresh.length && had(type) && (r >>> 5) % 10 < 7) type = fresh[(r >>> 16) % fresh.length];
+  }
+  if (seen) {
+    if (EVT_PICK.size > 400) EVT_PICK.clear();
+    EVT_PICK.set(key, type);
+  }
+  return type;
+}
 function officeEvent(t, night) {
   // Dashboard test có thể ép sự kiện qua globalThis.FORCE_EVENT = { type, k }
   if (typeof globalThis !== "undefined" && globalThis.FORCE_EVENT) {
@@ -478,9 +502,7 @@ function officeEvent(t, night) {
   const PERIOD = 330000;                                     // mỗi chu kỳ ~5.5 phút có 1 sự kiện
   const cycle = Math.floor(t / PERIOD);
   const r = ((cycle * 2654435761) ^ 0x9E37) >>> 0;
-  const pool = night ? POOL_NIGHT : POOL_DAY;
-  let type = pool[r % pool.length];
-  if (((r >>> 12) % 29) === 0) type = 13;                    // UFO — cực hiếm, gặp là hên
+  const type = pickEventType(cycle, r, night);
   const dur = EVT_DUR[type];
   const start = 10000 + ((r >>> 8) % (PERIOD - dur - 20000));
   const local = t - cycle * PERIOD - start;
