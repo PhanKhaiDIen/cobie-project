@@ -1153,7 +1153,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     if (FE && FE.slot != null && npcSlots.includes(FE.slot)) return FE.slot;        // dashboard / peek ép chỗ
     let h = (Math.floor(t / 330000) * 2654435761 + evIn.type * 40503) >>> 0;
     h ^= h >>> 13; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 16;
-    return npcSlots[h % npcSlots.length];
+    return npcSlots[(h >>> 0) % npcSlots.length];                   // ^ trả số CÓ DẤU → >>> 0 kẻo chỉ số âm
   })() : -1;
   const doorX = W - 46;
   officeDecor(ctx, W, fy, P, night, f, SLOTS, deco, t);             // nội thất sát vách kính, sau dãy bàn
