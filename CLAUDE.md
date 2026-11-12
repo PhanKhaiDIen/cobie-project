@@ -570,9 +570,9 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
    (preview/*-test.html, gitignore — dựng lại bằng cách chép src/ui/*.html, đổi đường dẫn `../` thành `/src/`, chèn
    `chrome` giả; mở qua `.claude/launch.json` "static" cổng 8765).
 4. Việc dở dang / cần làm tiếp:
-   - LỖI CỔ NHÂN VẬT NỮ (người dùng báo): hàng 29 trống giữa cằm (lớp đầu, HEAD_SPLIT 29) và thân → cổ thủng thấy nền.
-     Đã sửa `build-wardrobe.py` (nữ: `hm & (yy < chin)` — thân giữ lại cổ) và dựng lại `--only female-o00 … female-o07`.
-     Kiểm lại: ghép body + head nữ, hàng 29 phải kín; ô nam phải không đổi (so `design/forge/build/body-v9-truoc-co.png`).
+   - ✅ LỖI CỔ NHÂN VẬT NỮ (người dùng báo): hàng 29 trống giữa cằm (lớp đầu, HEAD_SPLIT 29) và thân. Sửa 2 chỗ:
+     `build-wardrobe.py` nữ chỉ xoá trên cằm (`hm & (yy < chin)`), đã dựng lại 8 bộ đồ nữ (ô nam không đổi pixel nào) ·
+     `charsheet.js` `HEAD_DY` áp headDy đo được (khung đi 11 hạ đầu 1px, nam khung 12 nâng 1px) — trước đây bỏ qua.
    - Dáng ngủ gục còn thiếu ảnh (Codex hết quota): đồ nữ o05-o07, đồ nam o06-o07, tóc úp 6-9 → xem mục Hệ sprite v9.
    - Kiểm tra quota Codex (`codex` → `/status`) trước khi chạy tiếp; ưu tiên người dùng tự vẽ bằng ChatGPT/Gemini.
 5. Đổi máy: dữ liệu extension (nhân vật, tiền, tài sản, sổ) nằm trong Chrome từng máy → ✎ THÔNG TIN → XUẤT / NHẬP.
