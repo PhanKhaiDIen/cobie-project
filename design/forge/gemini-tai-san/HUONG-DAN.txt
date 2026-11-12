@@ -33,4 +33,4 @@ KIEM TRA truoc khi luu:
   - Sai mot chut ve ti le khong sao: script se co anh ve dung chieu cao trong game
 
 XONG (co the lam dan, mon nao co ket-qua.png thi game dung anh, chua co thi van ve bang code nhu cu):
-  bao Claude de viet / chay build-tai-san.py (tach nen hong, thu nho ve dung co, ghep vao sheet).
+  python design/forge/build-tai-san.py   (tach nen hong, thu nho ve dung co, ghep taisan-v1.png + taisan-meta.js)
