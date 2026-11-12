@@ -9,7 +9,15 @@ Mọi dữ liệu lưu `chrome.storage.local`, KHÔNG gửi đi đâu.
 
 - **KHÔNG thêm attribution vào commit/PR** (không `Co-Authored-By: Claude`, không
   "Generated with Claude"). Người dùng yêu cầu rõ — đã từng phải filter-branch gỡ.
-- Commit message tiếng Việt không dấu, mô tả gạch đầu dòng.
+- **Commit chuyên nghiệp** (người dùng yêu cầu 12/11/2026) — tiếng Việt KHÔNG dấu, theo Conventional Commits:
+  - Tiêu đề `<loai>(<pham-vi>): <mo ta>` — loai: feat · fix · docs · refactor · style · perf · test · chore · art;
+    phạm vi: bar · background · scenes · recap · shop · creator · kpi · art · tools · docs… Mệnh lệnh, viết thường,
+    ≤ 72 ký tự, không chấm cuối. Vd `feat(kpi): hien ten va tien do nhiem vu tren the nhan vien`.
+  - Dòng trống → thân: 1-2 câu VÌ SAO (vấn đề / yêu cầu) rồi gạch đầu dòng THAY ĐỔI GÌ, xuống dòng ~72 ký tự.
+    Chân nếu cần: `Lien quan: <nhanh>` · `BREAKING CHANGE: …` (đổi dữ liệu storage không tương thích).
+  - Mỗi commit MỘT thay đổi logic (tách code / tài liệu / công cụ thử khi độc lập); `git add` đúng từng file, không
+    kèm preview/ hay thư mục lượt Codex lỗi. Trước khi commit: `node --check` + `git diff --stat`.
+  - Message nhiều dòng: ghi ra file tạm rồi `git commit -F <file>` (tránh lỗi quote/encoding trên Windows).
 - Art nhân vật v9 sinh bằng `design/forge/build-wardrobe.py` / `build-npc.py` (gen-sheets.js là hệ v7 cũ).
 - Hạn chế dùng Codex: việc Claude tự làm được thì tự làm; hỏi trước khi chạy loạt Codex.
 - Luôn `node --check` các file JS đã sửa (không có bundler/test framework).
@@ -23,8 +31,8 @@ src/core/background.js        bộ não: detect() mỗi phút (alarm) + theo s�
                               (chỉ cộng khi countMinutes=true từ alarm); ngày lương clamp tháng ngắn
 src/core/windows.js           quản lý cửa sổ: icon → creator (chưa config) / bar; message
                               "open-creator"/"open-dashboard"; tự mở bar khi configured=true
-src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã NV, pill trạng thái, cấp bậc, 3 thanh
-                              tâm trạng/năng lượng/thăng chức, phút làm/họp, ngày tới lương, xu) + phím
+src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã NV, pill trạng thái, cấp bậc,
+                              2 thanh sếp nghi/thăng chức (bỏ tâm trạng + năng lượng 12/11), phút làm/họp/lướt, xu, ngày tới lương) + phím
                               Cửa hàng / Tổng kết / Sửa / Thử + XEM THỬ 8 cảnh, dưới là dải cảnh canvas.
                               Bố cục KHOÁ: tự nảy về kích thước khi bị resize. bar.js bơm globalThis
                               WORK_STATS / CAREER / SLACK_SITE / FRIENDS cho scene; trackEvent ghi seenEvents;
@@ -32,7 +40,7 @@ src/ui/bar.html + bar.js      CỬA SỔ CHÍNH: THẺ NHÂN VIÊN (ảnh, mã N
 src/ui/detail.html/.js        màn TẠO NHÂN VẬT (cửa sổ riêng 400×700, 4 tab v9: NGOẠI HÌNH ·
                               TÓC · ĐỒ · THÔNG TIN — tên, ngành, giờ làm, ngày lương, MÃ NHÂN VẬT
                               DNA1, bạn bè, ⬇ XUẤT / ⬆ NHẬP dữ liệu). Lưu xong tự window.close()
-src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày) + sổ sưu tầm 22 mục
+src/ui/recap.html/.js         thẻ tổng kết 1080×1920 (hôm nay / 7 ngày / truyện 4 khung) + sổ sưu tầm 28 mục
 src/ui/shop.html/.js          nút 🛒: CỬA HÀNG GÓC BÀN (xem thử / mua / bày đồ) + lộ trình thăng chức
 src/ui/dock.js                định vị cửa sổ creator giữa màn hình
 src/ui/bar.css                THEME PIXEL "THẺ NHÂN VIÊN" dùng chung 5 màn (xem mục Giao diện)
@@ -226,12 +234,12 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 ## Tính năng "viral" (11/2026)
 
 - **Thẻ tổng kết + sổ sưu tầm**: nút 🏆 → `src/ui/recap.html/.js` (cửa sổ riêng). Thẻ canvas 1080×1920
-  (hôm nay / 7 ngày) có danh hiệu theo số liệu (`titleOf`), LƯU ẢNH / SAO CHÉP. Sổ: 22 mục
+  (hôm nay / 7 ngày) có danh hiệu theo số liệu (`titleOf`), LƯU ẢNH / SAO CHÉP. Sổ: 28 mục
   (`EVENT_NAMES`, index = type sự kiện, 21 = capybara) đọc `seenEvents`.
 - **Số liệu** (background.js, reset mỗi ngày, ngày cũ vào `history` 14 ngày): `slackMinutesToday`,
   `overtimeMinutesToday`, `maxTabsToday`, `longestStreakToday`, `tabCount`; bar.js ghi `seenEvents` +
   `bossScoldToday` (`trackEvent`). background KHÔNG ghi đè các key do trang khác ghi (xem vòng `delete`).
-- **Sự kiện theo ngày/giờ thật** (scenes): 17:00-17:15 cả phòng đi về · ngày đôi 9.9→12.12 săn sale
+- **Sự kiện theo ngày/giờ thật** (scenes): giờ tan (`workHours().end`, KHÔNG gắn cứng 17h) +15 phút cả phòng đi về · ngày đôi 9.9→12.12 săn sale
   (mood `shop`, băng rôn) · sáng thứ Hai zombie (mood `coffee`) · `season()` Tết/Noel/Halloween
   (`seasonDecor`, bảng `TET_DATES` tới 2030) · capybara xen kẽ mèo (chu kỳ lẻ) · lương bay đi.
 - **Phản ứng hành vi thật** (bar.js bơm `WORK_STATS {tabs, meetMin, workEnd}`): ≥ 30 tab bốc khói ·
@@ -295,6 +303,78 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   (băng rôn + pháo giấy, vẽ đè MỌI cảnh trong renderStrip).
 - Soát: `LEVEL=5 DECOR=duck,luckycat,corgi node tools/peek.js working` · `LEVEL=2 PROMO=1 node tools/peek.js break`.
 
+## Thanh "Sếp nghi ngờ" + phòng giám đốc (12/11/2026)
+
+- background.js: `suspicion` 0-100, mỗi phút (alarm) lướt mạng trong giờ +`SUSP_UP` 4, làm/họp/tăng ca −`SUSP_DOWN` 2
+  (nghỉ / ở nhà giữ nguyên). Chạm 100 → `bossCallAt = Date.now()`, `bossCallsToday++`, tụt về `SUSP_AFTER_CALL` 50.
+  Sang ngày mới reset; `history[ngày].calls`. ~25 phút lướt liên tục là bị gọi.
+- bar: thanh thứ 3 "Sếp nghi" (`#suspBar`, ≥ 40 vàng, ≥ 70 đỏ, title có số lần bị gọi hôm nay). Trong `BOSS_CALL_MS`
+  25 giây sau `bossCallAt` → `globalThis.BOSS_CALL` → renderStrip vẽ `sceneBossRoom` ĐÈ mọi cảnh (XEM THỬ thì không).
+  `globalThis.SUSPICION ≥ 70` → khi lướt mạng sếp ghé bàn dày hơn (chu kỳ 50 khung thay vì 80).
+- Cảnh: tường gỗ, cửa sổ lớn trời theo giờ thật (ctx co giãn KHÔNG có save/clip — vẽ trời tay), sếp khua tay sau bàn,
+  mình đứng cúi đầu + mồ hôi, câu la `BOSS_ROOM_LINES` đổi mỗi 3 giây.
+- Soát: `BOSSCALL=1 node tools/peek.js working --w 1160 --h 128` · `SUSP=80 node tools/peek.js slacking`.
+- Chưa làm: dashboard 🧪 chưa có nút ép cảnh gọi lên phòng; thẻ tổng kết chưa hiện số lần bị gọi.
+
+## KPI ngày + chuỗi ngày (12/11/2026)
+
+- background.js `KPI_POOL` (10 nhiệm vụ) → `pickQuests(dayKey)` bốc 3 việc cố định theo ngày (băm FNV theo ngày+id),
+  tối đa 1 việc "làm đủ", 1 việc "tập trung", 2 việc giữ gìn (`end: true` — chỉ chốt sau giờ tan; `noOT` sau giờ tan + 1h).
+  Chỉ ngày làm (ngày nghỉ `quests = []`, chuỗi giữ nguyên). Lưu `quests [{id,text,done}]` — bar đọc text từ đây.
+- Xong 1 việc +`KPI_COIN` 10 xu, đủ 3 → +`KPI_GIFT` 30 xu, `kpiDoneFor` = ngày, `kpiStreak++`, `kpiGiftAt` (bar bật
+  `PROMO {msg, gift}` → băng rôn + `spGiftBox` cạnh nhân vật 12 giây). Xu cộng vào `coinsBonus` (key của background).
+  Sang ngày mới: hôm trước có nhiệm vụ mà `kpiDoneFor !== dayKeyPrev` → `kpiStreak = 0`. `history[ngày].kpi` = số việc xong.
+- Số liệu mới cho nhiệm vụ: `breaksToday` (đếm lần VÀO giải lao, so `realState` vì state bị ngày lương đè), `maxSuspToday`.
+- Thẻ: hàng `#kpiRow` TRẢI NGANG đáy thẻ (`.idcard` là lưới 3 cột × 2 hàng, KPI ở cột 2-3 hàng 2) — 3 ô (xong = lá xanh +
+  dấu tích, trượt = hồng + X, ô đang xem viền vàng) + `#kpiNext` "tên: tiến độ" của MỘT việc, tự xoay 5 giây / bấm để
+  chuyển + icon `flame` + số ngày chuỗi. Người dùng phải THẤY nhiệm vụ không cần rê chuột (12/11) — tên việc + `prog`
+  giữ NGẮN (vd "Lướt mạng ≤ 20 phút: 25/20' trượt"), giải thích dài để ở `tip` (chỉ hiện khi rê chuột).
+- background ghi mỗi lượt `quests[i].prog / fail / tip / text` (text lấy lại từ `KPI_POOL` → đổi tên việc là cập nhật ngay).
+  Việc giữ gìn `fail = true` ngay khi vượt ngưỡng (không đợi giờ tan). Sáng có KPI mới → bong bóng "KPI hôm nay: …".
+- Thêm nhiệm vụ: 1 dòng `KPI_POOL` (id bắt đầu `work`/`focus` để vào nhóm giới hạn). Giả lập nhiều ngày: viết lại
+  scratchpad `kpi-sim.js` (giả Date + chrome.*, `new Function` trên mã background, chạy detect(true) mỗi phút 8h-20h).
+- Soát cảnh: `KPIGIFT=1 node tools/peek.js working --t 2000`.
+
+## Truyện 4 khung (12/11/2026)
+
+- recap.js `comicPanels()` chọn 4 cảnh theo số liệu hôm nay: (1) sáng vào ca / thứ Hai cà phê · (2) họp ≥ 30' → phòng họp,
+  có giải lao → pantry, không thì shipper trà sữa (ev 17) · (3) bị gọi lên phòng → `BOSS_CALL`, lướt ≥ 10' → slacking `t=5600`
+  (sếp đứng sau lưng), bị la → ev 3, không thì cày deadline · (4) tăng ca ≥ 30' → OT 21h30, đủ KPI → hộp quà, không thì về nhà.
+- `drawComic()` vẽ mỗi khung bằng renderStrip 480×192 → phóng ĐÚNG ×2 (160×64 pixel thẻ); ép cờ toàn cục
+  (`PANEL_FLAGS`: FORCE_HOUR/FORCE_EVENT/BOSS_CALL/PROMO/SLACK_SITE/…) rồi trả lại như cũ. `t < 10000` = chu kỳ 0 chưa
+  có sự kiện ngẫu nhiên. Lưu ảnh: `dong-nghiep-ao-truyen-<ngày>.png`.
+- Soát không cần Chrome: chép recap.html thành trang thử có `chrome.*` giả (storage.get trả số liệu mẫu), mở qua
+  launch.json "static", bấm tab, rồi thay body bằng `<img src=canvas.toDataURL()>` để xem đủ khung.
+
+## Tiệc cuối năm — YEP (12/11/2026)
+
+- scenes-strip.js `yepDayKey(d)`: thứ 6 cuối cùng tháng 12 + thứ 6 cách mùng 1 Tết 7-13 ngày (`TET_DATES`); `yepNow()` =
+  ngày đó 16h-22h (hoặc `FORCE_YEP`). renderStrip: working/overtime/slacking → `sceneYEP` (BOSS_CALL vẫn được ưu tiên trước).
+- Vòng 60 giây theo t: 0-18s sếp phát biểu (bong bóng cạnh đầu) · 18-32s bốc thăm (hộp lắc, số nhảy) · 32-60s công bố:
+  băng rôn đổi thành "TRÚNG: …!", giải bay từ hộp xuống trên đầu mình, cả phòng nhảy, pháo giấy.
+- `YEP_PRIZES` [id, tên, trọng số/100, xu]: xe máy 2% (300 xu) · điện thoại 4% · nồi cơm / voucher 14% … chảo 18%.
+  `yepPrize()` băm FNV (ngày tiệc + `PLAYER_NAME` do bar bơm) → mỗi buổi tiệc một giải cố định. Icon `spPrize(id)`.
+- bar.js `recordYepPrize()`: lần đầu thấy `YEP_PRIZE` của ngày đó → `yepPrizes[ngày]`, `yepCoins += xu` (key riêng của
+  bar; `coinBalance` trong career.js đã cộng `yepCoins`), `seenEvents[22]` (sổ sưu tầm mục 22 "Tiệc tất niên", hiếm).
+- Soát: `YEP=1 node tools/peek.js working --t 5000|25000|40000` · `PNAME=Lan` đổi giải · `DATE=2026-12-25T17:00 … --hour 17`.
+
+## Sự kiện công sở VN + giờ làm thật (12/11/2026)
+
+- NGƯỜI DÙNG: "tùy công ty mà nhân viên mới đi về chứ đâu phải lúc nào cũng 17:00" → mọi sự kiện theo giờ dùng
+  `workHours()` (đọc `WORK_STATS.workStart/workEnd` do bar.js bơm từ tab Thông tin; mặc định 9-18) + `fmtHour()`.
+  Đừng gắn cứng giờ tan/giờ vào ca nữa. (Giờ nghỉ trưa 12-13h vẫn cố định.)
+- `vnOfficeEvent()` (chỉ ngày thường, văn phòng ban ngày, không trùng lúc cả phòng đi về): `altar` mùng 1/rằm âm lịch
+  giờ đầu ca (`lunarDay()` — thuật toán Hồ Ngọc Đức, +7) · `lunch` 11:45-12:00 nếu ca có giờ trưa · `teambuild` thứ 6
+  cuối tháng 1.5 giờ trước giờ tan (trừ ngày YEP). Người đứng ở KHUNG CỬA (`doorX - 4`) để không đè đồ / bàn cuối.
+  Lời thoại `VN_LINES` vẽ bằng `bubble()` cạnh dòng giờ tan. Team building: renderStrip đổi TẠM áo của STAFF + mình sang
+  `UNIFORM` (try/finally trả lại) + băng rôn bên trái + sếp cầm loa.
+- Ngoài văn phòng: `groupchat` = sceneSleep 23h-23h45 (điện thoại trên tủ sáng + rung + bong bóng tin nhắn sếp) ·
+  `latepay` = `sceneLatePay` trong 2 giờ đầu ca ngày lương (F5 app ngân hàng, số dư 1.204đ) rồi mới tới cảnh lương về.
+- Sổ sưu tầm: cảnh đặt `globalThis.VN_EVENT` → bar.js `trackVnEvent()` ghi `seenEvents[VN_EVENT_BOOK[id]]` (23-27) tối đa
+  1 lần/ngày/sự kiện (`vnSeen` — key của bar). recap.js `EVENT_NAMES` có 28 mục.
+- Soát: `VN=lunch|altar|teambuild node tools/peek.js working --hour 10` · `VN=groupchat … off` · `VN=latepay … salary` ·
+  giờ tan: `WEND=19 node tools/peek.js working --hour 19.05`.
+
 ## Cách test (không có framework)
 
 - **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.
@@ -335,7 +415,12 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   (`feat/<ten>`, sửa lỗi `fix/<ten>`, tài liệu `docs/<ten>`) → commit → push → mở **Pull Request
   vào main** → merge trên GitHub → về `main`, `git pull`, xoá nhánh đã merge.
 - KHÔNG commit thẳng lên `main`, KHÔNG merge local rồi push main.
-- Mô tả PR tiếng Việt, KHÔNG có dòng "Generated with Claude Code".
+- **PR chuyên nghiệp** (người dùng yêu cầu 12/11/2026), KHÔNG có dòng "Generated with Claude Code":
+  - Tiêu đề cùng định dạng commit `<loai>(<pham-vi>): <mo ta>` không dấu, ≤ 72 ký tự (GitHub dùng làm commit khi
+    merge/squash). PR gom nhiều tính năng → loại chính + phạm vi chung.
+  - Mô tả tiếng Việt CÓ dấu, theo khung `## Tóm tắt` (vì sao) · `## Thay đổi` (nhóm gạch đầu dòng) ·
+    `## Cách kiểm tra` (lệnh peek / bước trong Chrome) · `## Lưu ý` (key storage mới, rủi ro, việc chưa làm) ·
+    `## Thứ tự merge` (nếu nhánh xếp chồng).
 - Lịch sử đã được filter-branch để gỡ attribution — KHÔNG thêm lại.
 - Máy này CHƯA có `gh` CLI và trình duyệt trong app CHƯA đăng nhập GitHub (repo private → 404): Claude push nhánh,
   rồi đưa link `https://github.com/PhanKhaiDIen/cobie-project/compare/main...<nhánh>?expand=1` + tiêu đề + mô tả
@@ -381,13 +466,27 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   (chỉ lưu tên miền), sếp đi tới đứng sau lưng → Excel.
 
 **VIỆC TIẾP THEO đã bàn với người dùng (theo thứ tự ưu tiên):**
-1. **KPI ngày + chuỗi ngày** (ĐANG CHỜ LÀM): 3 nhiệm vụ nhỏ mỗi sáng gắn hành vi thật (vd "25 phút không mở mạng xã hội",
+1. ✅ **KPI ngày + chuỗi ngày** (đã làm, nhánh `feat/kpi-ngay` — xem mục riêng): 3 nhiệm vụ nhỏ mỗi sáng gắn hành vi thật (vd "25 phút không mở mạng xã hội",
    "nghỉ uống nước 2 lần", "về trước 18h") → thưởng xu, đủ 3 = hộp quà; chuỗi ngày có ngọn lửa trên thẻ nhân viên.
    Số liệu sẵn có: background đếm phút làm/họp/lướt/tăng ca, continuousWork, longestStreak, history 14 ngày.
 2. **Tương tác chuột**: bấm nhân vật / mèo / sếp có phản ứng; mini-game 20 giây chỉ lúc giải lao.
 3. **Sổ sưu tầm có độ hiếm** (thường / hiếm / huyền thoại) + biến thể shiny (Người Nhện đen, UFO hút sếp, mèo đen).
 4. **Quay clip 10 giây** dải cảnh (MediaRecorder) xuất video dọc kèm khung thẻ để đăng TikTok.
 5. Để sau: phim dài tập công sở, bảng xếp hạng bạn bè, "Công sở Wrapped" cuối năm.
+6. Giữ hướng EXTENSION (đã cân nhắc desktop app Tauri 12/11/2026 — để sau). Khi chạm code thì gom dần lệnh `chrome.*`
+   về một chỗ để sau này port được.
+
+**KHO Ý TƯỞNG (12/11/2026, làm dần — ưu tiên ★):**
+- ✅ **Thanh "Sếp nghi ngờ"** (đã làm, nhánh `feat/sep-nghi-ngo` — xem mục riêng bên dưới).
+- ✅ **Truyện 4 khung** (đã làm, nhánh `feat/comic-4-khung`): tab "Truyện 4 khung" trong cửa sổ Tổng kết.
+- ✅ **Tiệc cuối năm (YEP)** (đã làm, nhánh `feat/tiec-cuoi-nam` — xem mục riêng).
+- ✅ Sự kiện công sở VN (nhánh `feat/su-kien-cong-so-vn` — xem mục riêng): cơm trưa chung, group chat 23h, cúng thần tài,
+  team building, lương về trễ. CHƯA làm: đi muộn gặp sếp ở thang máy · mất mạng cả công ty.
+- Gameplay: drama NPC nhiều tập (mỗi ngày một mẩu, đủ tuần mở kết) · kèo cược xu với đồng nghiệp ("hôm nay sếp la ai") ·
+  nghỉ phép tốn xu (đi biển/Đà Lạt gửi ảnh về, NPC lén lấy đồ bàn mình) · thực tập sinh ngồi cạnh từ cấp Trưởng nhóm.
+- Bùng nổ hiếm (để chụp khoe): sếp bị UFO hút 1/500 + thông báo · Godzilla ngoài kính · "nghỉ việc" giả sau 5 ngày
+  OT liên tục (ôm thùng ra, quay lại vì quên sạc) · tỷ phú phát lì xì · văn phòng ma Halloween.
+- Nội dung đăng: "đồng nghiệp ảo nhận xét về bạn" (câu hài từ số liệu tuần) · chọn phe hằng tháng (trà sữa vs cà phê).
 
 **CÒN LẠI (không gấp):**
 - Chữ vẽ trong canvas cảnh (bong bóng, băng rôn, tên bạn bè) còn monospace — đổi sang Tiny5 phải nới khung bong bóng.

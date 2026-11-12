@@ -50,17 +50,23 @@
         <span id="rankPill" class="rank-pill">Thực tập sinh</span>
       </header>
       <div class="meters">
-        <div class="meter"><span>Tâm trạng</span><div class="track"><i id="moodBar"></i></div></div>
-        <div class="meter"><span>Năng lượng</span><div class="track"><i id="energyBar"></i></div></div>
+        <div class="meter" id="suspMeter"><span>Sếp nghi</span><div class="track"><i id="suspBar"></i></div></div>
         <div class="meter" id="rankMeter"><span>Thăng chức</span><div class="track"><i id="rankBar" class="rank"></i></div></div>
       </div>
     </div>
     <div class="id-stats">
       <div><em id="workMin">0</em>phút làm</div>
       <div><em id="meetMin">0</em>phút họp</div>
-      <div><em id="salaryCount">—</em>ngày tới lương</div>
+      <div id="slackStat"><em id="slackMin">0</em>phút lướt</div>
       <div><em id="coinCount" class="coin">0</em>xu</div>
+      <div class="wide"><em id="salaryCount">—</em>ngày tới lương</div>
       <div class="barcode"></div>
+    </div>
+    <!-- KPI NGÀY: trải ngang dưới cả cột thanh lẫn cột số liệu — 3 ô + tên/tiến độ việc đang xem + chuỗi ngày -->
+    <div class="kpi" id="kpiRow">
+      <span>KPI</span><b class="q"></b><b class="q"></b><b class="q"></b>
+      <span class="kpi-next" id="kpiNext"></span>
+      <span class="streak" id="kpiStreakBox"><i data-ic="flame"></i><em id="kpiStreak">0</em>ngày</span>
     </div>
   </div>
 
