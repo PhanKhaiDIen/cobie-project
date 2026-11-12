@@ -86,7 +86,7 @@ const DEFAULTS = {
 };
 const PAYDAY_BONUS = 150;   // = career.js
 // LÊN CẤP LÀ TĂNG LƯƠNG: [giờ làm-họp để lên cấp, xu / giờ] — phải khớp RANKS (h, pay) trong career.js
-const RANK_PAY = [[0, 10], [88, 12], [520, 15], [1300, 20], [2600, 28], [4680, 40], [7800, 60]];
+const RANK_PAY = [[0, 10], [18, 12], [42, 15], [72, 20], [120, 28], [180, 40], [270, 60]];
 const payRate = (careerMin) => {                     // hệ số lương của cấp đang giữ (thực tập = 1)
   let r = RANK_PAY[0][1];
   for (const [h, pay] of RANK_PAY) if (careerMin / 60 >= h) r = pay;

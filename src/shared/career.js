@@ -15,20 +15,20 @@
 const POINTS_PER_COIN = 6;      // 1 giờ làm ≈ 10 xu, tăng ca ≈ 20 xu
 const PAYDAY_BONUS = 150;
 
-// h = số GIỜ làm + họp tích luỹ để lên cấp: nhịp công sở thật TUA NHANH ×3 (thật: thử việc 2 tháng,
-// chuyên viên 1 năm … chủ tịch 15 năm). Extension ghi nhận ~6 giờ/ngày × 22 ngày ≈ 130 giờ/tháng.
+// h = số GIỜ làm + họp tích luỹ để lên cấp. NHỊP 2 THÁNG (người dùng 12/11/2026: người chơi thường chỉ gắn bó ~2 tháng)
+// → Chủ tịch sau ~45 ngày làm. Extension ghi nhận ~6 giờ / ngày làm.
 // t = thời gian ước tính hiện trong cửa hàng. chair = màu ghế [tối, sáng], plate = màu bảng tên ("" = chưa có)
 // card = màu dải bên trái THẺ NHÂN VIÊN trên thanh (lên cấp = "cấp thẻ mới")
-// pay = LƯƠNG theo cấp, xu / giờ làm-họp (×XU_VND: 10 xu = 100.000đ). Lên cấp là tăng lương (người dùng 12/11/2026):
+// pay = LƯƠNG theo cấp, xu / giờ làm-họp (×XU_VND: 10 xu = 1 triệu). Lên cấp là tăng lương (người dùng 12/11/2026):
 // background.js nhân phút làm với pay/10 của cấp ĐANG GIỮ lúc làm (không truy thu) — bảng RANK_PAY bên đó phải khớp.
 const RANKS = [
-  { name: "Thực tập sinh", h: 0,    pay: 10, t: "",           card: "#B5BAC8", chair: ["#22262F", "#3A3E50"], plate: "" },
-  { name: "Nhân viên",     h: 88,   pay: 12, t: "≈ 3 tuần",   card: "#9ED4E8", chair: ["#22262F", "#3A3E50"], plate: "#B5BAC8" },
-  { name: "Chuyên viên",   h: 520,  pay: 15, t: "≈ 4 tháng",  card: "#6FA8DC", chair: ["#2E5E8C", "#4F86B8"], plate: "#B5BAC8" },
-  { name: "Trưởng nhóm",   h: 1300, pay: 20, t: "≈ 10 tháng", card: "#8FD16A", chair: ["#2C6A5E", "#4EC9A8"], plate: "#C98B52" },
-  { name: "Trưởng phòng",  h: 2600, pay: 28, t: "≈ 20 tháng", card: "#D9A06A", chair: ["#6B3E26", "#9C6440"], plate: "#C98B52" },
-  { name: "Giám đốc",      h: 4680, pay: 40, t: "≈ 3 năm",    card: "#E0606A", chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
-  { name: "Chủ tịch",      h: 7800, pay: 60, t: "≈ 5 năm",    card: "#E8B04A", chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
+  { name: "Thực tập sinh", h: 0,   pay: 10, t: "",            card: "#B5BAC8", chair: ["#22262F", "#3A3E50"], plate: "" },
+  { name: "Nhân viên",     h: 18,  pay: 12, t: "≈ 3 ngày",    card: "#9ED4E8", chair: ["#22262F", "#3A3E50"], plate: "#B5BAC8" },
+  { name: "Chuyên viên",   h: 42,  pay: 15, t: "≈ 1,5 tuần",  card: "#6FA8DC", chair: ["#2E5E8C", "#4F86B8"], plate: "#B5BAC8" },
+  { name: "Trưởng nhóm",   h: 72,  pay: 20, t: "≈ 2,5 tuần",  card: "#8FD16A", chair: ["#2C6A5E", "#4EC9A8"], plate: "#C98B52" },
+  { name: "Trưởng phòng",  h: 120, pay: 28, t: "≈ 1 tháng",   card: "#D9A06A", chair: ["#6B3E26", "#9C6440"], plate: "#C98B52" },
+  { name: "Giám đốc",      h: 180, pay: 40, t: "≈ 6 tuần",    card: "#E0606A", chair: ["#7A1F2B", "#B5382F"], plate: "#F2C14E", rug: true },
+  { name: "Chủ tịch",      h: 270, pay: 60, t: "≈ 2 tháng",   card: "#E8B04A", chair: ["#9A6E08", "#F2C14E"], plate: "#F2C14E", rug: true },
 ];
 // lương theo cấp để hiện: "150.000đ/giờ" · thưởng ngày lương cũng nhân theo cấp
 const payText = (lvl) => fmtMoney(RANKS[lvl].pay) + "/giờ";
@@ -74,6 +74,58 @@ const DECOR_ITEMS = [
 const DECOR_SLOTS = { left: "Góc trái bàn", right: "Góc phải bàn", floor: "Dưới gầm bàn" };
 const DEFAULT_DECOR = { left: "", right: "lamp", floor: "" };
 
+// TÀI SẢN (12/11/2026): nhà + xe + nội thất, giá theo NHỊP 2 THÁNG (thu nhập 2 tháng ≈ 7000 xu ≈ 700 triệu).
+// Storage (chỉ shop.js ghi): ownedAssets [id…] · house id đang ở · vehicle id đang đi. Món giá 0 = có sẵn.
+// Cảnh (scenes-home.js) đọc qua globalThis.CAREER.home = homeForScene(cfg). room = số món nội thất bày được.
+const HOUSES = [
+  { id: "tro",     name: "Phòng trọ 15m²",         price: 0,    room: 2 },
+  { id: "trogac",  name: "Phòng trọ có gác",       price: 200,  room: 3 },
+  { id: "ccmini",  name: "Chung cư mini",          price: 800,  room: 4 },
+  { id: "canho",   name: "Căn hộ 2 phòng ngủ",     price: 2500, room: 6 },
+  { id: "nhapho",  name: "Nhà phố 3 tầng",         price: 4000, room: 8 },
+  { id: "bietthu", name: "Biệt thự sân vườn",      price: 7000, room: 10 },
+];
+const VEHICLES = [
+  { id: "bus",     name: "Xe buýt (đi bộ ra trạm)", price: 0 },
+  { id: "bike",    name: "Xe đạp",                  price: 30 },
+  { id: "wave",    name: "Xe số",                   price: 150 },
+  { id: "scooter", name: "Xe tay ga",               price: 400 },
+  { id: "sh",      name: "Tay ga cao cấp",          price: 1000 },
+  { id: "ev",      name: "Ô tô điện mini",          price: 2000 },
+  { id: "sedan",   name: "Sedan",                   price: 3500 },
+  { id: "suv",     name: "SUV 7 chỗ",               price: 5000 },
+  { id: "super",   name: "Siêu xe mui trần",        price: 9000 },
+];
+// nội thất: bày theo thứ tự mua, tối đa HOUSES[].room món (nhà to bày được nhiều hơn)
+const FURNITURE = [
+  { id: "poster",  name: "Tranh treo tường",  price: 5 },
+  { id: "plant",   name: "Chậu cây lá",       price: 8 },
+  { id: "nlamp",   name: "Đèn ngủ",           price: 10 },
+  { id: "rug",     name: "Thảm lông",         price: 15 },
+  { id: "shelf",   name: "Kệ sách",           price: 25 },
+  { id: "tv",      name: "TV màn phẳng",      price: 40 },
+  { id: "sofa",    name: "Sofa",              price: 60 },
+  { id: "fishtank", name: "Bể cá",            price: 80 },
+  { id: "pet",     name: "Mèo cưng",          price: 120 },
+  { id: "gaming",  name: "Góc PC gaming",     price: 200 },
+  { id: "piano",   name: "Đàn piano",         price: 350 },
+  { id: "massage", name: "Ghế massage",       price: 500 },
+];
+const ASSET_GROUPS = { house: ["Nhà ở", HOUSES], vehicle: ["Xe", VEHICLES], furniture: ["Nội thất", FURNITURE] };
+function ownedAssetsOf(cfg) {
+  const own = new Set(cfg.ownedAssets || []);
+  [...HOUSES, ...VEHICLES].forEach((it) => { if (!it.price) own.add(it.id); });
+  return own;
+}
+// { house, vehicle, furniture: [id…] đang bày, houseLv 0-5 } — id lạ / chưa mua → mặc định
+function homeForScene(cfg) {
+  const own = ownedAssetsOf(cfg);
+  const house = HOUSES.find((h) => h.id === cfg.house && own.has(h.id)) || HOUSES[0];
+  const vehicle = VEHICLES.find((v) => v.id === cfg.vehicle && own.has(v.id)) || VEHICLES[0];
+  const furniture = (cfg.ownedAssets || []).filter((id) => FURNITURE.some((it) => it.id === id)).slice(0, house.room);
+  return { house: house.id, houseLv: HOUSES.indexOf(house), vehicle: vehicle.id, furniture };
+}
+
 function rankIndex(minutes) {
   const h = (minutes || 0) / 60;
   let i = 0;
@@ -94,8 +146,9 @@ function hoursLeftText(hoursLeft) {
   return d > 44 ? `${h} giờ (~${Math.round(d / 22)} tháng)` : `${h} giờ (~${d} ngày làm)`;
 }
 // HIỂN THỊ TIỀN (12/11/2026): dữ liệu vẫn tính bằng XU (key storage giữ nguyên), giao diện hiện ĐỒNG — 1 xu =
-// XU_VND đồng → 1 giờ làm ≈ 100.000đ (lương công sở ~20 triệu/tháng). Chỉ ghi "đ", không ghi "VNĐ" (tiền trong game).
-const XU_VND = 10000;
+// XU_VND đồng. LƯƠNG GAME cho sướng mắt (nhịp 2 tháng): thực tập 1 triệu/giờ → 2 tháng ≈ 700 triệu, đủ chạm biệt thự /
+// siêu xe. Chỉ ghi "đ", không ghi "VNĐ" (tiền trong game).
+const XU_VND = 100000;
 // fmtMoney(125) → "1.250.000đ" · fmtMoney(125, true) → "1,25tr" (chỗ chật: thẻ nhân viên, băng rôn)
 function fmtMoney(xu, short) {
   const d = Math.round(xu) * XU_VND, sign = d < 0 ? "−" : "", a = Math.abs(d);
@@ -119,5 +172,5 @@ function deskDecorOf(cfg) {
 }
 // gói gọn cho scenes: globalThis.CAREER = careerForScene(cfg)
 function careerForScene(cfg) {
-  return { level: rankIndex(cfg.careerMinutes), decor: deskDecorOf(cfg), name: cfg.name || "" };
+  return { level: rankIndex(cfg.careerMinutes), decor: deskDecorOf(cfg), name: cfg.name || "", home: homeForScene(cfg) };
 }
