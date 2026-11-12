@@ -78,25 +78,39 @@ const KPI_ROTATE_MS = 5000;
 function kpiLine(q, withTip) {
   return q.text + (q.prog ? ": " + q.prog : "") + (q.done ? " ✓" : "") + (withTip && q.tip ? " (" + q.tip + ")" : "");
 }
+// Chưa có nhiệm vụ: chỉ nói "nghỉ" khi ĐÚNG là ngày nghỉ (CN, T7 không làm — cùng luật background). Ngày làm mà
+// chưa có thì background chưa chạy bản mới / chưa chạy lại → nhờ nó detect ngay (tối đa 1 lần mỗi 20 giây).
+let kpiAskedAt = -Infinity;
+function noKpiText() {
+  const dow = new Date().getDay();
+  if (dow === 0 || (dow === 6 && !cfg.workSaturday)) return "Hôm nay nghỉ, không có KPI";
+  if (performance.now() - kpiAskedAt > 20000) {
+    kpiAskedAt = performance.now();
+    try { chrome.runtime.sendMessage("detect-now").catch(() => {}); } catch { /* bar cũ sau reload */ }
+  }
+  return "Đang lấy KPI hôm nay…";
+}
 function updateKpi() {
   const qs = cfg.quests || [], boxes = document.querySelectorAll("#kpiRow .q");
   if (qs.length) kpiIdx %= qs.length;
+  const empty = qs.length ? "" : noKpiText();
   boxes.forEach((el, i) => {
     const q = qs[i];
     el.classList.toggle("on", !!(q && q.done));
     el.classList.toggle("fail", !!(q && !q.done && q.fail));
     el.classList.toggle("cur", !!q && i === kpiIdx);
     el.innerHTML = q && q.done ? pxIcon("check") : q && q.fail ? pxIcon("x") : "";
-    el.title = q ? kpiLine(q, true) : "Hôm nay nghỉ — không có KPI";
+    el.title = q ? kpiLine(q, true) : empty;
   });
   const cur = qs[kpiIdx], line = $("#kpiNext");
-  line.textContent = cur ? kpiLine(cur) : "Hôm nay nghỉ, không có KPI";
+  line.textContent = cur ? kpiLine(cur) : empty;
   line.className = "kpi-next" + (cur && cur.done ? " done" : cur && cur.fail ? " fail" : "");
   const n = qs.filter((q) => q.done).length;
   $("#kpiRow").title = qs.length
     ? `KPI hôm nay ${n}/3 — mỗi việc +10 xu, đủ 3 việc mở hộp quà +30 xu (bấm để xem việc khác)\n`
       + qs.map((q) => (q.done ? "✓ " : q.fail ? "✗ " : "· ") + kpiLine(q, true)).join("\n")
-    : "Hôm nay ngày nghỉ — không có KPI (chuỗi ngày vẫn giữ)";
+    : empty + (empty.startsWith("Hôm nay nghỉ") ? " (chuỗi ngày vẫn giữ)"
+      : " — nếu chờ quá 1 phút vẫn trống: chrome://extensions → reload extension rồi đóng/mở lại thanh");
   $("#kpiStreak").textContent = cfg.kpiStreak || 0;
   $("#kpiStreakBox").classList.toggle("cold", !cfg.kpiStreak);
   $("#kpiStreakBox").title = `Chuỗi ${cfg.kpiStreak || 0} ngày làm liên tiếp đủ KPI (ngày nghỉ không làm mất chuỗi)`;
@@ -223,7 +237,11 @@ function loop(t) {
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
-  if (cfg && (cfg.quests || []).length > 1 && t - kpiTimer > KPI_ROTATE_MS) { kpiTimer = t; kpiIdx++; updateKpi(); }
+  if (cfg && t - kpiTimer > KPI_ROTATE_MS) {               // xoay việc đang xem; chưa có KPI thì hỏi lại background
+    kpiTimer = t;
+    if ((cfg.quests || []).length > 1) kpiIdx++;
+    updateKpi();
+  }
   globalThis.SUSPICION = demoState ? 0 : (cfg && cfg.suspicion) || 0;   // sếp đi tuần dày hơn khi nghi
   // vừa bị gọi lên phòng → cảnh riêng đè trạng thái hiện tại (XEM THỬ thì không)
   globalThis.BOSS_CALL = !demoState && !!cfg && Date.now() - (cfg.bossCallAt || 0) < BOSS_CALL_MS;
