@@ -202,7 +202,7 @@ if (E.FRIEND) globalThis.FRIENDS = [{ name: E.FRIEND, av: { gender: 1, skin: 0, 
   const frames = [];
   for (const key of argv) {
     let state = key, ev = null;
-    if (/^ev:\d+$/.test(key)) { state = "working"; ev = { type: +key.slice(3), k: K != null ? +K : 0.5, capy: !!E.CAPY }; }
+    if (/^ev:\d+$/.test(key)) { state = "working"; ev = { type: +key.slice(3), k: K != null ? +K : 0.5, capy: !!E.CAPY, slot: E.SLOT != null ? +E.SLOT : undefined }; }
     globalThis.FORCE_EVENT = ev;
     globalThis.FORCE_HOUR = HOUR != null ? +HOUR : (state === "overtime" ? 21 : 10);
     const cv = new FakeCanvas(W, H);
