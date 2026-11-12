@@ -334,10 +334,20 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - **Xu**: số dư = `floor(coinPoints/6) + coinsBonus + yepCoins - coinsSpent` (tăng ca ×2).
 - **Tài sản** (12/11/2026, `HOUSES` 6 hạng · `VEHICLES` 9 loại · `FURNITURE` 12 món trong career.js; shop ghi `ownedAssets`,
   `house`, `vehicle`): cửa hàng có 2 tab Tài sản / Góc bàn, ô xem trước rộng vẽ đúng cảnh thật. `homeForScene(cfg)` →
-  `CAREER.home`. `src/art/scenes-home.js`: `sceneHomeLife` (cảnh "home" — vòng 40 giây: 16 giây chạy xe về trên phố,
-  nền trôi theo `RIDE_SPEED`, rồi đứng trước nhà, xe đậu cạnh) · `drawHouse` 6 mặt tiền · `drawBike` (người vẽ TRƯỚC,
+  `CAREER.home`. `src/art/scenes-home.js`: `sceneHomeLife` (cảnh "home" — đứng trước nhà, xe đậu cạnh; KHÔNG còn chạy xe
+  lặp lại) · ĐI LÀM / TAN CA (người dùng: "khi làm thực tế thì đâu có phần xem cảnh" — nhà / xe chỉ hiện lúc vắng máy):
+  bar.js `checkCommute` bật `COMMUTE {dir, t0}` 20 giây (`COMMUTE_MS`) đúng lúc đang nhìn — lần đầu vào ca trong ngày làm
+  (trước giờ vào + 4h) và lần đầu sang "ở nhà" sau giờ tan (tăng ca thì không); `commuteInFor` / `commuteOutFor` (key của bar).
+  renderStrip → `sceneCommute(dir, k)`: nhà ↔ chạy xe (kẹt xe giờ cao điểm sáng / chiều) ↔ toà công ty (`drawOfficeTower`,
+  màu theo công ty). Khối dùng chung `streetBg` / `rideMe` / `frontOf` / `parkMine`. Bàn làm việc có `spCommuteGear` (mũ bảo
+  hiểm đúng màu / chìa khoá ô tô / thẻ xe buýt). Truyện 4 khung: khung 1 đi làm, khung 4 về tới nhà; dashboard Đặc biệt 2 nút;
+  peek `COMMUTE=in|out CK=0..1` · `drawHouse` 6 mặt tiền · `drawBike` (người vẽ TRƯỚC,
   yên ngang đùi dáng ngồi fy-28, `BIKE_RIDER`) · `drawCar` (người vẽ bằng `drawCharTop` — canvas phụ cắt ngang mép cửa,
-  scaledCtx không có clip) · `bedroomDecor` (phòng ngủ đổi tường theo hạng nhà + bày nội thất, tối đa `room` món; mèo
+  scaledCtx không có clip) · ẢNH NHÀ / XE (người dùng vẽ bằng ChatGPT/Gemini theo `design/forge/gemini-tai-san/`, 12/11/2026):
+  `build-tai-san.py` tách nền #FF00FF, thu nhỏ BOX + lượng tử 40 màu (nhà theo chiều cao, xe theo chiều dài — xe to hơn bản
+  code ~1.3× cho người chibi vừa yên / kính), bản đêm `dem.png` cắt cùng hộp bản ngày → `src/art/assets/taisan-v1.png` +
+  `src/art/taisan-meta.js` (`TAISAN_META`, nạp TRƯỚC scenes-home.js). `taisanDraw` vẽ ảnh nếu có, không thì hình code;
+  cửa nhà `HOUSE_DOOR`, yên xe `BIKE_SEAT` (xe ảnh: xe trước rồi người), ghế lái + mép kính `CAR_SEAT` · `bedroomDecor` (phòng ngủ đổi tường theo hạng nhà + bày nội thất, tối đa `room` món; mèo
   trên giường chỉ khi mua "Mèo cưng"). Soát: `HOUSE=bietthu VEH=super FURN=tv,sofa,pet node tools/peek.js home --t 20000`
   (t < 16000 = đang chạy xe) · `… off --hour 2`.
   Mỗi key chỉ MỘT nơi ghi: background (`careerMinutes coinPoints coinsBonus paydayBonusFor`), shop

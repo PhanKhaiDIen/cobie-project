@@ -1,0 +1,36 @@
+THIET KE LAI NHA + XE (tai san) — tu lam bang ChatGPT (chatgpt.com) hoac Gemini, khong ton Codex
+
+Moi thu muc con = 1 mon:
+  nha-1-tro                Phong tro 15m2
+  nha-2-tro-gac            Phong tro co gac
+  nha-3-chung-cu-mini      Chung cu mini
+  nha-4-can-ho             Can ho 2 phong ngu
+  nha-5-nha-pho            Nha pho 3 tang
+  nha-6-biet-thu           Biet thu san vuon
+  xe-1-xe-dap              Xe dap
+  xe-2-xe-so               Xe so
+  xe-3-tay-ga              Xe tay ga
+  xe-4-tay-ga-cao-cap      Tay ga cao cap
+  xe-5-oto-dien            O to dien mini
+  xe-6-sedan               Sedan
+  xe-7-suv                 SUV 7 cho
+  xe-8-sieu-xe             Sieu xe mui tran
+
+VOI TUNG THU MUC:
+  1. chatgpt.com (hoac gemini.google.com) -> chat MOI cho moi mon
+  2. Dinh kem anh tham chieu o thu muc goc gemini-tai-san:  tham-chieu-dung.png
+     (de AI ve CUNG co pixel, CUNG net vien, dung TI LE so voi nguoi)
+  3. Dan toan bo noi dung prompt.txt cua thu muc do, gui
+  4. Tai anh ve, luu vao CHINH thu muc do voi ten:  ket-qua.png
+  5. (Chi NHA, tuy chon) trong CUNG cuoc chat, dan tiep prompt-dem.txt -> luu anh thanh:  dem.png
+     Khong co dem.png thi game tu lam toi anh ban ngay vao buoi toi.
+
+KIEM TRA truoc khi luu:
+  - Nen hong tim phang #FF00FF, KHONG bong do, KHONG chu / logo / bien so co chu
+  - Nha: nhin THANG mat tien, khong phoi canh; xe: nhin NGANG, dau xe quay sang PHAI
+  - Xe KHONG co nguoi lai (game tu ve nhan vat ngoi len); kinh o to de TRONG
+  - Net pixel to, giong nhan vat tham chieu (khong min nhu tranh ve)
+  - Sai mot chut ve ti le khong sao: script se co anh ve dung chieu cao trong game
+
+XONG (co the lam dan, mon nao co ket-qua.png thi game dung anh, chua co thi van ve bang code nhu cu):
+  python design/forge/build-tai-san.py   (tach nen hong, thu nho ve dung co, ghep taisan-v1.png + taisan-meta.js)

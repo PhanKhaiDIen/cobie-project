@@ -245,6 +245,7 @@ function loop(t) {
   globalThis.SEEN_EVENTS = demoState ? null : (cfg && cfg.seenEvents) || {};   // sự kiện chưa gặp được ưu tiên bốc
   globalThis.BANK_CALL = !demoState && !!cfg && coinBalance(cfg) < 0;   // trễ hạn trả góp → ngân hàng gọi (officeHigh)
   checkFestNotice(t);                                    // ngày lễ / tất niên → chấm đỏ trên icon (background vẽ)
+  checkCommute(t, state);                                // sáng đi làm / chiều tan ca bằng xe của mình (20 giây)
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
   if (cfg && t - kpiTimer > KPI_ROTATE_MS) {               // xoay việc đang xem; chưa có KPI thì hỏi lại background
@@ -354,6 +355,26 @@ function ackFest() {
 }
 document.addEventListener("mouseenter", ackFest);
 document.addEventListener("pointerdown", ackFest);
+
+// ĐI LÀM / TAN CA: nhà + xe mua được chỉ hiện ở cảnh "ở nhà" (thường lúc vắng máy) → chiếu đoạn đường đi làm / về nhà ĐÚNG
+// lúc người dùng đang nhìn thanh (loop chỉ chạy khi trang hiện): lần đầu VÀO CA trong ngày làm (trước giờ vào + 4 giờ) ·
+// lần đầu sang "ở nhà" sau giờ tan (tăng ca thì chưa). Mỗi chiều một lần / ngày — commuteInFor / commuteOutFor (key của bar).
+function checkCommute(t, state) {
+  const C = globalThis.COMMUTE;
+  if (C && C.t0 != null && t - C.t0 >= COMMUTE_MS) globalThis.COMMUTE = null;
+  if (!cfg || demoState || globalThis.COMMUTE || typeof sceneCommute !== "function") return;
+  const d = new Date(), dow = d.getDay(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  if (!((dow > 0 && dow < 6) || (dow === 6 && cfg.workSaturday))) return;
+  const hr = d.getHours() + d.getMinutes() / 60, ws = Number(cfg.workStart ?? 9), we = Number(cfg.workEnd ?? 18);
+  let dir = null;
+  if (["working", "meeting", "slacking"].includes(state) && hr < ws + 4 && cfg.commuteInFor !== day) dir = "in";
+  else if (state === "home" && hr >= we && hr < we + 5 && cfg.commuteOutFor !== day) dir = "out";
+  if (!dir) return;
+  const key = dir === "in" ? "commuteInFor" : "commuteOutFor";
+  cfg[key] = day;
+  chrome.storage.local.set({ [key]: day });
+  globalThis.COMMUTE = { dir, t0: t };
+}
 
 async function init() {
   cfg = await chrome.storage.local.get(null);

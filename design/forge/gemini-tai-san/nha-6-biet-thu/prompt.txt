@@ -1,0 +1,8 @@
+Create ONE game asset image: A luxurious two-storey Vietnamese garden villa: white walls, a red clay tiled hip roof, white columns at the front porch, large windows, a dark wooden double front door, trimmed green hedges along the front, a palm tree at the left side and the edge of a small blue swimming pool at the right side.
+
+STYLE (match the attached reference image exactly): chunky pixel art game asset, the SAME pixel size, the same dark 1-pixel outline weight and the same soft cel shading (2-3 tones per material, light from the top-left) as the attached office-worker character sprite. Cosy, warm, slightly cute Vietnamese office-life game look, readable at small size, clean silhouette, no dithering noise, no anti-aliased blur.
+VIEW: flat orthographic FRONT view of the facade (like a side-scrolling platformer background building), NO perspective, NO 3/4 angle, the ground line is perfectly horizontal at the bottom.
+SCALE: the attached character is the scale reference (he is 1 'person' tall). The front door is 1.4 people tall; the villa is wide and grand, about 2.8 times wider than tall.
+FRAMING: the whole object fully visible and centred, nothing cropped (the very top of a tall tower may touch the top edge), the object fills about 80% of the image.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the object, no ground shadow, no floor, no sky, no glow.
+DO NOT draw: any person or rider, text, letters, numbers, logos, brand names, license plate characters, watermark, signature, UI, border or frame.
