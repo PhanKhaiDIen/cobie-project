@@ -22,9 +22,9 @@ function drawHomePreview(t) {
   ctx.clearRect();
   try {
     if (trial && (trial.asset === "furniture" || trial.asset === "seasonal")) sceneSleep(ctx, Math.floor(t / 280), W, H);
-    else if (Sheets.ready) {                                         // xe: đang chạy về · nhà: đứng trước nhà
-      const tt = trial && trial.asset === "vehicle" ? t % 16000 : 16000 + (t % 24000);
-      sceneHomeLife(ctx, cfg.avatar || {}, tt, Math.floor(tt / 280), W, H);
+    else if (Sheets.ready) {                                         // xe: đang chạy đi làm · nhà: đứng trước nhà
+      if (trial && trial.asset === "vehicle") sceneCommute(ctx, cfg.avatar || {}, t, Math.floor(t / 280), W, H, "in", 0.5);
+      else sceneHomeLife(ctx, cfg.avatar || {}, t, Math.floor(t / 280), W, H);
     }
   } finally { globalThis.CAREER = saved; }
 }

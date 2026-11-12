@@ -1534,6 +1534,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
         spDecorRight(ctx, myDecor.right, deskX, fy, f, lampOn);
         spDecorFloor(ctx, myDecor.floor, deskX, fy, f);
         if (myRank && myRank.plate) spNamePlate(ctx, deskX, fy, myRank.plate);
+        // xe của mình hiện cả ngày làm: mũ bảo hiểm / chìa khoá ô tô / thẻ xe buýt trên mặt bàn (scenes-home.js)
+        if (typeof spCommuteGear === "function") spCommuteGear(ctx, (CR.home || {}).vehicle, deskX, fy, f);
         if (slack) spSitePage(ctx, slackSkin, deskX + 8, fy - 41, 16, 9, f);   // màn hình bàn mình = trang đang lướt
       }
       if (idx !== PLAYER && friendOf(idx) && occupied.includes(sx)) {   // tên bạn bè trên đầu
@@ -2515,6 +2517,12 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   ctx.clearRect(0, 0, W, H);
   if (globalThis.BOSS_CALL) state = "bosscall";                     // bị gọi lên phòng: đè mọi cảnh
   else if ((state === "working" || state === "overtime" || state === "slacking") && yepNow()) state = "yep";
+  // ĐI LÀM / TAN CA (scenes-home.js sceneCommute): bar.js bật COMMUTE {dir, t0} đúng lúc người dùng đang nhìn; dashboard /
+  // truyện 4 khung ép {dir, k} hoặc {dir} (lặp). Chỉ nhường phòng giám đốc.
+  const CM = globalThis.COMMUTE;
+  const cmK = CM && typeof sceneCommute === "function"
+    ? (CM.k != null ? CM.k : CM.t0 != null ? (t - CM.t0) / COMMUTE_MS : (t % COMMUTE_MS) / COMMUTE_MS) : 1;
+  if (state !== "bosscall" && cmK >= 0 && cmK < 1) state = "commute";
   globalThis.YEP_PRIZE = null; globalThis.VN_EVENT = null;
   // TEAM BUILDING: cả phòng (và mình) mặc áo đồng phục — đổi tạm áo của STAFF trong khung này rồi trả lại
   const office = state === "working" || state === "overtime" || state === "slacking";
@@ -2527,6 +2535,7 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   switch (state) {
     case "yep":      sceneYEP(ctx, av, f, t, W, H); break;
     case "bosscall": sceneBossRoom(ctx, av, f, t, W, H); break;
+    case "commute":  sceneCommute(ctx, av, t, f, W, H, CM.dir, cmK); break;
     case "working":  sceneWork(ctx, av, f, t, W, H); break;
     case "overtime": sceneOT(ctx, av, f, t, W, H); break;
     case "meeting":  sceneMeet(ctx, av, f, W, H); break;

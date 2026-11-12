@@ -131,7 +131,7 @@ function drawCard() {
 /* ---------- TRUYỆN 4 KHUNG: một ngày của mình kể bằng 4 cảnh thật ---------- */
 // Mỗi khung = renderStrip với giờ / sự kiện / cờ ép (FORCE_HOUR, FORCE_EVENT, BOSS_CALL, PROMO…) chọn theo
 // số liệu hôm nay. Cảnh vẽ vào canvas 480×192 rồi phóng đúng ×2 (= 160×64 pixel thẻ) để giữ pixel sắc.
-const PANEL_FLAGS = ["FORCE_HOUR", "FORCE_EVENT", "BOSS_CALL", "PROMO", "SLACK_SITE", "SLACK_DEMO", "SUSPICION", "WORK_STATS"];
+const PANEL_FLAGS = ["FORCE_HOUR", "FORCE_EVENT", "BOSS_CALL", "PROMO", "SLACK_SITE", "SLACK_DEMO", "SUSPICION", "WORK_STATS", "COMMUTE"];
 function comicPanels() {
   const work = cfg.workMinutesToday || 0, meet = cfg.meetingMinutesToday || 0, slack = cfg.slackMinutesToday || 0;
   const ot = cfg.overtimeMinutesToday || 0, calls = cfg.bossCallsToday || 0, scold = cfg.bossScoldToday || 0;
@@ -139,9 +139,11 @@ function comicPanels() {
   const ws = Number(cfg.workStart ?? 9), we = Number(cfg.workEnd ?? 18);
   const monday = new Date().getDay() === 1;
   const p = [];
-  // 1. buổi sáng
-  p.push({ state: "working", hour: ws - 0.3, t: 4000,
-    cap: monday ? "Sáng thứ Hai. Cà phê là chân ái." : `${ws}h kém — vào ca, mở máy.` });
+  // 1. buổi sáng: chạy xe của mình đi làm (cảnh đi làm — nhà / xe mua được có mặt trong truyện); thứ Hai vẫn ly cà phê
+  const veh = VEHICLES.find((v) => v.id === homeForScene(cfg).vehicle) || VEHICLES[0];
+  if (monday) p.push({ state: "working", hour: ws - 0.3, t: 4000, cap: "Sáng thứ Hai. Cà phê là chân ái." });
+  else p.push({ state: "working", hour: ws - 0.5, t: 4000, commute: { dir: "in", k: 0.5 },
+    cap: veh.id === "bus" ? `${ws}h kém — bắt xe buýt đi làm.` : `${ws}h kém — ${veh.name.toLowerCase()} lăn bánh đi làm.` });
   // 2. giữa buổi
   if (meet >= 30) p.push({ state: "meeting", hour: ws + 1.5, t: 4000, cap: `Họp ${hm(meet)}. "5 phút thôi mà…"` });
   else if ((cfg.breaksToday || 0) > 0) p.push({ state: "break", hour: 10.5, t: 4000, cap: "Đứng dậy pha ly cà phê." });
@@ -154,7 +156,7 @@ function comicPanels() {
   // 4. kết
   if (ot >= 30) p.push({ state: "overtime", hour: 21.5, t: 4000, cap: `Tăng ca ${hm(ot)}. Văn phòng chỉ còn mình.` });
   else if (kpiAll) p.push({ state: "working", hour: we - 0.5, t: 3000, gift: true, cap: "Đủ KPI — mở hộp quà!" });
-  else p.push({ state: "home", hour: we + 1, t: 4000, cap: "Tan làm. Về nhà thôi!" });
+  else p.push({ state: "home", hour: we + 1, t: 4000, commute: { dir: "out", k: 0.92 }, cap: "Tan làm. Về tới nhà mình rồi!" });
   return p;
 }
 function drawComic() {
@@ -174,7 +176,7 @@ function drawComic() {
     try {
       globalThis.FORCE_HOUR = pn.hour; globalThis.FORCE_EVENT = pn.ev || null;
       globalThis.BOSS_CALL = !!pn.call; globalThis.PROMO = pn.gift ? { msg: "ĐỦ KPI! +" + fmtMoney(30, true).toUpperCase(), gift: true } : null;
-      globalThis.SLACK_SITE = pn.site || ""; globalThis.SLACK_DEMO = false; globalThis.SUSPICION = 0;
+      globalThis.SLACK_SITE = pn.site || ""; globalThis.SLACK_DEMO = false; globalThis.SUSPICION = 0; globalThis.COMMUTE = pn.commute || null;
       globalThis.WORK_STATS = { workMin: pn.deadline ? 400 : 120, continuous: 10, tabs: cfg.maxTabsToday || 8,
                                 meetMin: cfg.meetingMinutesToday || 0, workEnd: Number(cfg.workEnd ?? 18),
                                 workStart: Number(cfg.workStart ?? 9) };

@@ -78,6 +78,8 @@ const SPECIAL = [
   ["Tiệc tân gia", "home", { FORCE_VN: "housewarm" }, 12000, false],
   ["Kẹt xe giờ tan", "home", { FORCE_VN: "traffic" }, 12000, false],
   ["Ngân hàng gọi (trễ trả góp)", "working", { FORCE_VN: "bankcall" }, 12000, true],
+  ["Sáng đi làm (xe của mình)", "working", { COMMUTE: { dir: "in" }, FORCE_HOUR: 8.6 }, 20000, false],
+  ["Tan ca về nhà", "home", { COMMUTE: { dir: "out" }, FORCE_HOUR: 18.3 }, 20000, false],
 ];
 // NGÀY LỄ (scenes holiday()): mỗi dịp một nút "Lễ: …" — cảnh văn phòng ban ngày, vòng 24 giây của người đi lại
 const HOLIDAY_NAMES = {
@@ -85,7 +87,7 @@ const HOLIDAY_NAMES = {
   reunif: "30/4", national: "2/9", midautumn: "Trung thu", women2010: "20/10", teacher: "20/11", sale: "Sale ngày đôi",
 };
 Object.entries(HOLIDAY_NAMES).forEach(([id, nm]) => SPECIAL.push(["Lễ: " + nm, "working", { FORCE_HOLIDAY: id }, 24000, true]));
-const SPECIAL_FLAGS = ["FORCE_YEP", "BOSS_CALL", "PROMO", "FORCE_VN", "SLACK_SITE", "SUSPICION", "FORCE_HOLIDAY", "FORCE_DECOR"];
+const SPECIAL_FLAGS = ["FORCE_YEP", "BOSS_CALL", "PROMO", "FORCE_VN", "SLACK_SITE", "SUSPICION", "FORCE_HOLIDAY", "FORCE_DECOR", "COMMUTE"];
 // "Chỉ trang trí": nút Lễ ép FORCE_DECOR thay FORCE_HOLIDAY — xem những ngày treo trang trí mà chưa tới cao điểm
 // (không người đi lại, không thoại, không tuyết / pháo hoa)
 let decorOnly = false;
