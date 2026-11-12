@@ -376,6 +376,23 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Soát: `VN=lunch|altar|teambuild node tools/peek.js working --hour 10` · `VN=groupchat … off` · `VN=latepay … salary` ·
   giờ tan: `WEND=19 node tools/peek.js working --hour 19.05`.
 
+## Hoạt cảnh ngày lễ (12/11/2026)
+
+- NGƯỜI DÙNG: "các animation trong những ngày đó lại phải khác chứ" — trước chỉ có đồ trang trí đứng yên, nay mỗi dịp
+  có HOẠT CẢNH riêng trong văn phòng (officeHigh). `holiday()` (scenes-strip.js) ưu tiên ngày cụ thể hơn mùa:
+  valentine 14/2 · women83 8/3 · reunif 28-30/4 · national 31/8-2/9 · women2010 20/10 · teacher 20/11 ·
+  midautumn (`MIDAUTUMN_DATES` rằm tháng 8, 4 ngày trước tới ngày rằm) · tet/xmas/halloween (`season()`) · sale (`saleDay()`).
+  `FORCE_HOLIDAY` ép một dịp (saleDay/season/holiday đều nghe theo).
+- 4 lớp mỗi dịp: `holidaySky` ngoài kính (tuyết Noel, trăng + đèn lồng Trung thu, ma bay Halloween, pháo hoa đêm Tết) ·
+  `holidayActor` người đi lại sau dãy bàn, vòng 24 giây cửa → bàn → đứng làm việc của dịp → ra (`HOLIDAY_ACTOR`: chỉ dùng
+  NPC không ngồi bàn — BOSS / SHIPPER / ITGUY; đội đầu santa/pumpkin, đạo cụ lì xì / bao quà / hoa / bánh / hộp hàng / vali)
+  · `holidayRoom` trong phòng (cánh mai đào rơi, tim bay, đèn chập chờn, hộp hàng chất đống) · `seasonDecor` treo trần +
+  món dưới sàn cho mọi dịp · thoại `HOLIDAY_LINES` (hiện 2/3 thời gian, nhường giờ về / sự kiện VN).
+- Người đi lại nhường sự kiện văn phòng có walker, sự kiện VN, giờ về; ban đêm (OT) chỉ còn trang trí + ngoài kính.
+- Dashboard tab Đặc biệt: nút "Lễ: …" (`HOLIDAY_NAMES`); lịch ngày đặc biệt liệt kê cả ngày lễ.
+- Soát: `HOL=tet|xmas|halloween|valentine|women83|women2010|teacher|midautumn|sale|reunif|national node tools/peek.js
+  working --hour 10 --t 10000` (t 10000 = lúc người đi lại đang đứng ở bàn); đêm: `… overtime --hour 21`.
+
 ## Cách test (không có framework)
 
 - **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html. Tab **Đặc biệt** = bảng `SPECIAL`
