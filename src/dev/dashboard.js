@@ -76,7 +76,13 @@ const SPECIAL = [
   ["Lương về trễ", "salary", { FORCE_VN: "latepay" }, 12000, false],
   ["Lương đã về", "salary", { FORCE_HOUR: 15 }, 12000, false],
 ];
-const SPECIAL_FLAGS = ["FORCE_YEP", "BOSS_CALL", "PROMO", "FORCE_VN", "SLACK_SITE", "SUSPICION"];
+// NGÀY LỄ (scenes holiday()): mỗi dịp một nút "Lễ: …" — cảnh văn phòng ban ngày, vòng 24 giây của người đi lại
+const HOLIDAY_NAMES = {
+  tet: "Tết", xmas: "Noel", halloween: "Halloween", valentine: "Valentine 14/2", women83: "8/3",
+  reunif: "30/4", national: "2/9", midautumn: "Trung thu", women2010: "20/10", teacher: "20/11", sale: "Sale ngày đôi",
+};
+Object.entries(HOLIDAY_NAMES).forEach(([id, nm]) => SPECIAL.push(["Lễ: " + nm, "working", { FORCE_HOLIDAY: id }, 24000, true]));
+const SPECIAL_FLAGS = ["FORCE_YEP", "BOSS_CALL", "PROMO", "FORCE_VN", "SLACK_SITE", "SUSPICION", "FORCE_HOLIDAY"];
 let special = null;          // { i, st } — st = đồng hồ riêng của cảnh (ms), tua / tạm dừng như sự kiện
 let userHour = false;        // đã kéo thanh giờ → không tự ép 10h nữa
 const spGrid = $("#spGrid");
@@ -256,8 +262,10 @@ function refreshDays() {
   const from = globalThis.FORCE_DATE ? new Date(globalThis.FORCE_DATE) : new Date();
   const out = [];
   const saved = globalThis.FORCE_DATE;
-  let prevSeason = null;
-  for (let i = 0; i < 120 && out.length < 8; i++) {
+  const savedHol = globalThis.FORCE_HOLIDAY;
+  globalThis.FORCE_HOLIDAY = null;                         // lịch tính theo ngày thật, không theo nút ép lễ
+  let prevHol = null;
+  for (let i = 0; i < 200 && out.length < 10; i++) {
     const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, 12);
     const dow = d.getDay(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     const tags = [];
@@ -266,13 +274,15 @@ function refreshDays() {
     if ((ld === 1 || ld === 15) && dow !== 0 && dow !== 6) tags.push((ld === 1 ? "mùng 1" : "rằm") + " — cúng thần tài đầu ca");
     if (dow === 5 && d.getDate() + 7 > dim && !yepDayKey(d)) tags.push("team building chiều");
     globalThis.FORCE_DATE = d.toISOString();
-    const sale = saleDay(), ss = season();
+    const sale = saleDay(), hl = holiday();
     globalThis.FORCE_DATE = saved;
     if (sale) tags.push("săn sale " + sale);
-    if (ss && ss !== prevSeason) tags.push("bắt đầu " + { tet: "trang trí Tết", xmas: "trang trí Noel", halloween: "Halloween" }[ss]);
-    prevSeason = ss;
+    const multiDay = ["tet", "xmas", "halloween", "midautumn", "reunif", "national"].includes(hl);
+    if (hl && hl !== "sale" && hl !== prevHol) tags.push((multiDay ? "bắt đầu " : "ngày ") + HOLIDAY_NAMES[hl]);
+    prevHol = hl;
     if (tags.length) out.push(`<div><em>${d.getDate()}/${d.getMonth() + 1}</em> — ${tags.join(" · ")}</div>`);
   }
+  globalThis.FORCE_HOLIDAY = savedHol;
   $("#daysList").innerHTML = out.join("") || "<div>…</div>";
 }
 refreshDays();
