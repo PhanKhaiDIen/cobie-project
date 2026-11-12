@@ -241,6 +241,8 @@ function loop(t) {
   globalThis.SLACK_SITE = demoState ? "" : (cfg && cfg.slackHost) || "";
   globalThis.SLACK_DEMO = demoState === "slacking";
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
+  globalThis.SEEN_EVENTS = demoState ? null : (cfg && cfg.seenEvents) || {};   // sự kiện chưa gặp được ưu tiên bốc
+  checkFestNotice(t);                                    // ngày lễ / tất niên → chấm đỏ trên icon (background vẽ)
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
   if (cfg && t - kpiTimer > KPI_ROTATE_MS) {               // xoay việc đang xem; chưa có KPI thì hỏi lại background
@@ -324,6 +326,32 @@ function recordYepPrize() {
   sp.hidden = false; sp.textContent = `Trúng ${p.name.toLowerCase()}! (+${fmtMoney(p.coins)})`;
   speechTimer = performance.now();
 }
+
+// CHẤM ĐỎ TRÊN ICON khi văn phòng có lễ / tiệc tất niên / săn sale (12/11/2026): người chơi thôi để ý thanh nhưng
+// extension vẫn chạy → ngày đặc biệt kéo họ ngó lại. Bar ghi festNotice {day, label} (scenes holiday() / yepDayKey);
+// background vẽ badge "!" cho tới khi người dùng rê chuột / bấm vào thanh (festAckFor = ngày đó).
+const FEST_LABEL = { tet: "Tết", xmas: "Noel", halloween: "Halloween", valentine: "Valentine", women83: "8/3",
+  reunif: "lễ 30/4", national: "Quốc khánh 2/9", midautumn: "Trung thu", women2010: "20/10", teacher: "20/11", sale: "săn sale" };
+let festCheckAt = -1e9;
+function checkFestNotice(t) {
+  if (!cfg || demoState || t - festCheckAt < 60000) return;
+  festCheckAt = t;
+  const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const hol = holiday(), label = yepDayKey(d) ? "tiệc tất niên" : hol ? FEST_LABEL[hol] : "";
+  const cur = cfg.festNotice || {};
+  if (cur.day === day && cur.label === label) return;
+  const upd = { festNotice: label ? { day, label } : null };
+  Object.assign(cfg, upd);
+  chrome.storage.local.set(upd);
+}
+function ackFest() {
+  const n = cfg && cfg.festNotice;
+  if (!n || cfg.festAckFor === n.day) return;
+  cfg.festAckFor = n.day;
+  chrome.storage.local.set({ festAckFor: n.day });
+}
+document.addEventListener("mouseenter", ackFest);
+document.addEventListener("pointerdown", ackFest);
 
 async function init() {
   cfg = await chrome.storage.local.get(null);

@@ -368,8 +368,15 @@ async function detect(countMinutes = false) {
     working: "", meeting: "🎧", slacking: "👀",
     break: "☕", overtime: "🌙", home: "", salary: "💰", off: ""
   };
-  chrome.action.setBadgeText({ text: badges[state] || "" });
-  if (state === "salary") {
+  // ngày lễ / tất niên chưa ngó tới (bar.js ghi festNotice, festAckFor) → chấm đỏ "!" thay badge trạng thái
+  const fest = await chrome.storage.local.get(["festNotice", "festAckFor"]);
+  const fn = fest.festNotice;
+  const festOn = !!(fn && fn.day === key && fest.festAckFor !== key);
+  chrome.action.setTitle({ title: festOn ? `Đồng Nghiệp Ảo — văn phòng đang có ${fn.label}!` : "Đồng Nghiệp Ảo" });
+  chrome.action.setBadgeText({ text: festOn ? "!" : badges[state] || "" });
+  if (festOn) {
+    chrome.action.setBadgeBackgroundColor({ color: "#E0303A" });
+  } else if (state === "salary") {
     chrome.action.setBadgeBackgroundColor({ color: "#F6C453" });
   } else if (state === "overtime") {
     chrome.action.setBadgeBackgroundColor({ color: "#5A4FCF" });
@@ -402,6 +409,8 @@ chrome.alarms.onAlarm.addListener((a) => {
 // Phản ứng nhanh khi người dùng chuyển tab / chuyển cửa sổ (kể cả rời Chrome sang ứng dụng khác)
 chrome.tabs.onActivated.addListener(() => detect());
 chrome.windows.onFocusChanged.addListener(() => detect());
+// bar báo có lễ / người dùng vừa ngó thanh → vẽ lại chấm đỏ ngay, khỏi đợi lượt mỗi phút
+chrome.storage.onChanged.addListener((ch) => { if (ch.festNotice || ch.festAckFor) detect(); });
 chrome.tabs.onUpdated.addListener((id, info) => {
   if (info.status === "complete" || info.audible !== undefined) detect();
 });
