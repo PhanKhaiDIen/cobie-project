@@ -100,12 +100,19 @@ function staffMood(idx, f) {
 function realDate() {
   return typeof globalThis !== "undefined" && globalThis.FORCE_DATE ? new Date(globalThis.FORCE_DATE) : new Date();
 }
+// globalThis.FORCE_HOLIDAY (dashboard / peek HOL=) ép một dịp lễ: saleDay / season / holiday đều nghe theo
+const forcedHoliday = () => (typeof globalThis !== "undefined" && globalThis.FORCE_HOLIDAY) || null;
 function saleDay() {                            // 9.9 · 10.10 · 11.11 · 12.12 → "11.11", ngày khác → null
+  const fh = forcedHoliday();
+  if (fh) return fh === "sale" ? "11.11" : null;
   const d = realDate(), m = d.getMonth() + 1;
   return m === d.getDate() && m >= 9 ? m + "." + m : null;
 }
 const TET_DATES = ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03"];   // mùng 1 Tết
+const MIDAUTUMN_DATES = ["2026-09-25", "2027-09-15", "2028-10-03", "2029-09-22", "2030-09-12"];   // rằm tháng 8 âm
 function season() {                             // "tet" | "xmas" | "halloween" | null
+  const fh = forcedHoliday();
+  if (fh) return ["tet", "xmas", "halloween"].includes(fh) ? fh : null;
   const d = realDate(), m = d.getMonth() + 1, day = d.getDate();
   if (m === 12 && day >= 15 && day <= 26) return "xmas";
   if ((m === 10 && day >= 25) || (m === 11 && day === 1)) return "halloween";
@@ -115,9 +122,51 @@ function season() {                             // "tet" | "xmas" | "halloween" 
   }
   return null;
 }
-function seasonDecor(ctx, W, fy, f) {           // trang trí theo mùa: treo dọc trần + một món dưới sàn
-  const sn = season();
-  if (!sn) return;
+// NGÀY LỄ có HOẠT CẢNH RIÊNG (người đi lại + hiệu ứng + lời thoại + trang trí) — ngày cụ thể ưu tiên hơn mùa.
+// "reunif" = 28-30/4 (trước nghỉ 30/4-1/5), "national" = 31/8-2/9: cả phòng xách vali về quê.
+function holiday() {
+  const fh = forcedHoliday();
+  if (fh) return fh;
+  const d = realDate(), m = d.getMonth() + 1, day = d.getDate();
+  if (m === 2 && day === 14) return "valentine";
+  if (m === 3 && day === 8) return "women83";
+  if (m === 4 && day >= 28 && day <= 30) return "reunif";
+  if ((m === 8 && day === 31) || (m === 9 && day <= 2)) return "national";
+  if (m === 10 && day === 20) return "women2010";
+  if (m === 11 && day === 20) return "teacher";
+  for (const s of MIDAUTUMN_DATES) {
+    const diff = (d - new Date(s + "T00:00:00")) / 86400000;
+    if (diff >= -4 && diff < 1) return "midautumn";
+  }
+  return season() || (saleDay() ? "sale" : null);
+}
+const HOLIDAY_LINES = {
+  tet: ["CHÚC MỪNG NĂM MỚI!", "AN KHANG THỊNH VƯỢNG!", "LÌ XÌ ĐÂU SẾP ƠI?"],
+  xmas: ["MERRY CHRISTMAS CẢ NHÀ!", "HO HO HO! QUÀ NÈ!", "SECRET SANTA CỦA AI ĐÂY?"],
+  halloween: ["TRICK OR TREAT!", "BOO! SỢ CHƯA?", "AI TẮT ĐÈN ĐÓ?!"],
+  valentine: ["CÓ AI TẶNG SÔ-CÔ-LA KHÔNG?", "F.A VẪN ĐI LÀM ĐỦ CÔNG", "HOA CỦA AI GIAO TỚI NÈ!"],
+  women83: ["CHÚC CHỊ EM 8/3 VUI VẺ!", "HOA CHO CÁC CHỊ ĐÂY!", "HÔM NAY CHỊ EM NGHỈ TAY!"],
+  women2010: ["CHÚC CHỊ EM 20/10 HẠNH PHÚC!", "HOA CHO CÁC CHỊ ĐÂY!", "TỐI NAY CÔNG TY BAO ĂN!"],
+  teacher: ["20/11 TRI ÂN NGƯỜI DẪN DẮT!", "CẢM ƠN SẾP CẦM TAY CHỈ VIỆC!", "HOA CHO MENTOR NÈ!"],
+  midautumn: ["BÁNH TRUNG THU CÔNG TY TẶNG!", "THẬP CẨM HAY ĐẬU XANH?", "TỐI NAY RƯỚC ĐÈN KHÔNG?"],
+  sale: ["ĐƠN CỦA AI ĐÂY?", "CHỐT ĐƠN XONG RỒI LÀM TIẾP", "SHIPPER LẠI TỚI KÌA!"],
+  reunif: ["SẮP NGHỈ LỄ 30/4 RỒI!", "VÉ XE VỀ QUÊ CÓ CHƯA?", "CHIỀU NAY CHO VỀ SỚM ĐI SẾP!"],
+  national: ["MỪNG QUỐC KHÁNH 2/9!", "NGHỈ LỄ ĐI ĐÂU CẢ NHÀ?", "VỀ QUÊ THÔI!"],
+};
+function spHeart(ctx, x, y, c) {                // trái tim 5×4
+  px(ctx, x, y, 2, 2, c); px(ctx, x + 3, y, 2, 2, c); px(ctx, x, y + 1, 5, 2, c); px(ctx, x + 1, y + 3, 3, 1, c); px(ctx, x + 2, y + 4, 1, 1, c);
+}
+function spStarLantern(ctx, x, y, c) {          // đèn ông sao 7×7
+  px(ctx, x + 3, y, 1, 7, c); px(ctx, x, y + 3, 7, 1, c); px(ctx, x + 1, y + 1, 5, 5, c);
+  px(ctx, x + 3, y + 3, 1, 1, "#FBE79B");
+}
+function spBouquet(ctx, x, y) {                 // bó hoa cầm tay ~8×10
+  px(ctx, x + 3, y + 5, 2, 5, "#3E7A4E"); px(ctx, x + 1, y + 6, 6, 2, "#F5EFDD");
+  [["#E0588A", 0, 1], ["#F2C14E", 3, 0], ["#C8322B", 5, 2], ["#FF8FA8", 2, 3]].forEach(([c, dx, dy]) => px(ctx, x + dx, y + dy, 3, 3, c));
+}
+function seasonDecor(ctx, W, fy, f) {           // trang trí theo dịp: treo dọc trần + một món dưới sàn
+  const sn = holiday();
+  if (!sn || sn === "sale") return;             // ngày sale đã có băng rôn riêng
   for (let x = 30, k = 0; x < W - 60; x += 74, k++) {
     if (sn === "tet") {                         // lồng đèn đỏ
       px(ctx, x + 3, 3, 1, 4, "#8F5E31"); px(ctx, x, 7, 7, 8, "#D62B2B"); px(ctx, x + 1, 6, 5, 1, "#F2C14E");
@@ -125,9 +174,21 @@ function seasonDecor(ctx, W, fy, f) {           // trang trí theo mùa: treo d�
     } else if (sn === "xmas") {                 // dây đèn nháy
       px(ctx, x - 20, 4, 60, 1, "#2C6A5E");
       [0, 12, 24, 36].forEach((dx, i) => px(ctx, x - 16 + dx, 5, 3, 3, (i + k + f) % 3 === 0 ? "#FFF3D6" : ["#D62B2B", "#3ECF7A", "#F2C14E"][(i + k) % 3]));
-    } else {                                    // dơi halloween
+    } else if (sn === "halloween") {            // dơi halloween
       const by = 8 + ((f + k * 3) % 4);
       px(ctx, x + 3, by, 3, 3, "#1E1826"); px(ctx, x, by - 1 + (f % 2), 3, 2, "#1E1826"); px(ctx, x + 6, by - 1 + (f % 2), 3, 2, "#1E1826");
+    } else if (sn === "valentine") {            // dây tim
+      px(ctx, x - 20, 4, 60, 1, "#C85A78");
+      [0, 14, 28].forEach((dx, i) => spHeart(ctx, x - 14 + dx, 6 + ((f + i + k) % 2), i % 2 ? "#FF8FA8" : "#E0588A"));
+    } else if (sn === "midautumn") {            // đèn ông sao đung đưa
+      const sw = ((f + k) % 4) - 1.5 | 0;
+      px(ctx, x + 3, 3, 1, 4, "#8F5E31"); spStarLantern(ctx, x + sw, 7, k % 2 ? "#F2C14E" : "#D62B2B");
+    } else if (sn === "reunif" || sn === "national") {   // cờ đỏ sao vàng nhỏ
+      px(ctx, x - 20, 4, 60, 1, "#8A8FA0");
+      [0, 18, 36].forEach((dx) => { px(ctx, x - 16 + dx, 5, 9, 6, "#D62B2B"); px(ctx, x - 13 + dx, 7, 3, 2, "#F2C14E"); });
+    } else {                                    // 8/3, 20/10, 20/11: dây hoa
+      px(ctx, x - 20, 4, 60, 1, "#3E7A4E");
+      [0, 10, 20, 30, 40].forEach((dx, i) => px(ctx, x - 18 + dx, 5 + (i % 2), 4, 4, ["#E0588A", "#F2C14E", "#FF8FA8", "#C8322B"][(i + k) % 4]));
     }
   }
   const gx = W - 72;
@@ -140,9 +201,123 @@ function seasonDecor(ctx, W, fy, f) {           // trang trí theo mùa: treo d�
     [[0, -15, 18], [0, -23, 14], [0, -31, 10]].forEach(([dy0, dy, w], i) => px(ctx, gx + 9 - w / 2, fy + dy, w, 9, i % 2 ? "#3E7A4E" : "#2C6A5E"));
     px(ctx, gx + 7, fy - 34, 4, 4, "#F2C14E");
     [[4, -20], [11, -15], [8, -26], [13, -22]].forEach(([dx, dy], i) => px(ctx, gx + dx, fy + dy, 2, 2, (i + f) % 2 ? "#D62B2B" : "#FFF3D6"));
-  } else {                                      // bí ngô
+  } else if (sn === "halloween") {              // bí ngô
     px(ctx, gx + 2, fy - 10, 14, 10, "#E07A1F"); px(ctx, gx + 8, fy - 13, 2, 3, "#3E7A4E");
     px(ctx, gx + 5, fy - 7, 2, 2, "#1E1826"); px(ctx, gx + 11, fy - 7, 2, 2, "#1E1826"); px(ctx, gx + 5, fy - 4, 8, 1, f % 2 ? "#F2C14E" : "#1E1826");
+  } else if (sn === "valentine") {              // bóng bay trái tim
+    px(ctx, gx + 8, fy - 22, 1, 22, "#C9C4D4"); spHeart(ctx, gx + 6, fy - 27 - (f % 2), "#E0588A");
+  } else if (sn === "midautumn") {              // mâm bánh trung thu
+    px(ctx, gx, fy - 6, 18, 6, "#8C2A24"); px(ctx, gx + 2, fy - 10, 6, 4, "#C9972F"); px(ctx, gx + 9, fy - 10, 6, 4, "#E0A23C");
+    px(ctx, gx + 4, fy - 9, 2, 1, "#8A6510"); px(ctx, gx + 11, fy - 9, 2, 1, "#8A6510");
+  } else if (sn === "women83" || sn === "women2010" || sn === "teacher") {   // lẵng hoa
+    px(ctx, gx + 4, fy - 10, 10, 10, "#C9972F"); px(ctx, gx + 4, fy - 10, 10, 1, "#E0A23C");
+    spBouquet(ctx, gx + 5, fy - 20);
+  }
+}
+// NGƯỜI ĐI LẠI NGÀY LỄ (sau dãy bàn, chu kỳ 24 giây): từ cửa đi tới chỗ ngồi → đứng làm "việc của dịp" → quay ra.
+// Dùng NPC KHÔNG ngồi bàn (sếp, shipper, IT) để không trùng người đang ngồi. leave = đi một chiều từ bàn ra cửa (về quê).
+const HOLIDAY_ACTOR = {   // [người, chỗ đích (slot), đạo cụ, đội đầu, đi về]
+  tet: ["BOSS", 2, "lixi"], xmas: ["BOSS", 2, "sack", "santa"], halloween: ["ITGUY", 1, "candy", "pumpkin"],
+  valentine: ["SHIPPER", 1, "flower"], women83: ["BOSS", 1, "flower"], women2010: ["BOSS", 1, "flower"],
+  teacher: ["ITGUY", -1, "flower"], midautumn: ["BOSS", 2, "mooncake"], sale: ["SHIPPER", 3, "parcel"],
+  reunif: ["ITGUY", 2, "suitcase", null, true], national: ["ITGUY", 2, "suitcase", null, true],
+};
+function holidayActor(ctx, hol, W, fy, cy, t, f, doorX, SLOTS) {
+  const cfg = HOLIDAY_ACTOR[hol];
+  if (!cfg) return;
+  const [whoName, slot, prop, head, leave] = cfg;
+  const who = { BOSS, SHIPPER, ITGUY }[whoName];
+  const lerp = (a, b, p) => (a + (b - a) * Math.max(0, Math.min(1, p))) | 0;
+  const ph = (t % 24000) / 24000;
+  // 20/11: sếp đứng ở cửa nhận hoa, IT ôm hoa đi tới
+  if (hol === "teacher") drawChar(ctx, BOSS, BODY_STAND, "happy", doorX - 4, cy, 2.0, true);
+  const target = slot < 0 ? doorX - 30 : ((W * SLOTS[slot]) | 0) - 34;
+  let x, flip, pose = walkSide(t), standing = false, sp = 0;
+  if (leave) {                                                      // xách vali từ bàn ra cửa
+    if (ph >= 0.8) return;
+    x = lerp(target, doorX - 4, ph / 0.8); flip = false;
+  } else if (ph < 0.3) { x = lerp(doorX - 4, target, ph / 0.3); flip = true; }
+  else if (ph < 0.6) { x = target; flip = true; pose = BODY_STAND; standing = true; sp = (ph - 0.3) / 0.3; }
+  else if (ph < 0.9) { x = lerp(target, doorX - 4, (ph - 0.6) / 0.3); flip = false; }
+  else return;
+  if (prop === "sack") {                                            // bao quà ông già Noel đeo sau lưng
+    const bx = flip ? x + 20 : x + 2;
+    spSil(ctx, bx, cy + 14, [[0, 2, 10, 12, "#8C5A30"], [2, 0, 6, 3, "#C9C4D4"]]);
+  }
+  drawChar(ctx, who, pose, "happy", x, cy, 2.0, flip);
+  if (head === "santa") {                                           // mũ + râu ông già Noel
+    px(ctx, x + 9, cy - 1, 14, 4, "#D62B2B"); px(ctx, flip ? x + 6 : x + 20, cy - 4, 5, 4, "#D62B2B");
+    px(ctx, flip ? x + 4 : x + 24, cy - 5, 3, 3, "#FFFFFF"); px(ctx, x + 8, cy + 3, 16, 2, "#FFFFFF");
+    px(ctx, x + 10, cy + 12, 12, 5, "#FFFFFF"); px(ctx, x + 12, cy + 17, 8, 2, "#FFFFFF");
+  } else if (head === "pumpkin") {                                  // đầu bí ngô
+    spSil(ctx, x + 8, cy, [[0, 1, 16, 14, "#E07A1F"], [7, -2, 2, 3, "#3E7A4E"]]);
+    px(ctx, x + 11, cy + 5, 3, 3, "#1E1826"); px(ctx, x + 18, cy + 5, 3, 3, "#1E1826");
+    px(ctx, x + 12, cy + 10, 8, 2, f % 2 ? "#F2C14E" : "#1E1826");
+  }
+  const hx = flip ? x + 2 : x + 22, hy = cy + 22;                   // tay cầm đạo cụ
+  if (prop === "lixi") { px(ctx, hx, hy, 5, 7, "#D62B2B"); px(ctx, hx + 1, hy + 2, 3, 2, "#F2C14E"); }
+  else if (prop === "candy") { px(ctx, hx, hy + 2, 7, 6, "#E07A1F"); px(ctx, hx + 1, hy + 1, 5, 1, "#1E1826"); px(ctx, hx + 2, hy, 3, 1, "#E0588A"); }
+  else if (prop === "flower") spBouquet(ctx, hx - 1, hy - 6);
+  else if (prop === "mooncake") { px(ctx, hx - 1, hy + 1, 9, 7, "#C8322B"); px(ctx, hx - 1, hy + 1, 9, 2, "#F2C14E"); px(ctx, hx + 2, hy + 4, 3, 2, "#F2C14E"); }
+  else if (prop === "parcel") { px(ctx, hx - 2, hy, 11, 8, "#C98B52"); px(ctx, hx + 3, hy, 1, 8, "#8C5A30"); px(ctx, hx - 2, hy + 3, 11, 1, "#8C5A30"); }
+  else if (prop === "suitcase") { px(ctx, hx - 1, hy + 3, 8, 11, "#3A4466"); px(ctx, hx + 1, hy + 1, 4, 2, "#1E1826"); px(ctx, hx, hy + 13, 2, 2, "#1E1826"); px(ctx, hx + 5, hy + 13, 2, 2, "#1E1826"); }
+  if (!standing) return;
+  // việc của dịp lúc đứng ở bàn: quà / lì xì bay lên, tim, "BOO!"
+  const rx = flip ? x - 6 : x + 30, ry = (cy + 6 - sp * 14) | 0;
+  if (hol === "tet") { px(ctx, rx, ry, 5, 7, "#D62B2B"); px(ctx, rx + 1, ry + 2, 3, 2, "#F2C14E"); }
+  else if (hol === "xmas") spSil(ctx, rx, ry, [[0, 2, 8, 6, "#3ECF7A"], [3, 2, 2, 6, "#D62B2B"], [0, 0, 8, 2, "#D62B2B"]]);
+  else if (hol === "halloween") { ctx.fillStyle = "#E0303A"; ctx.font = "bold 9px monospace"; ctx.fillText("BOO!", rx - 4, cy - 2); }
+  else if (["valentine", "women83", "women2010"].includes(hol)) for (let i = 0; i < 3; i++) spHeart(ctx, rx - 4 + i * 6, ry - i * 3, i % 2 ? "#FF8FA8" : "#E0588A");
+  else if (hol === "midautumn") { px(ctx, rx, ry, 8, 6, "#C8322B"); px(ctx, rx, ry, 8, 2, "#F2C14E"); }
+  else if (hol === "sale" && sp > 0.5) { px(ctx, target + 30, fy - 8, 10, 8, "#C98B52"); px(ctx, target + 34, fy - 8, 1, 8, "#8C5A30"); }
+}
+// hiệu ứng TRONG PHÒNG theo dịp (vẽ đè trên dãy bàn): cánh mai đào rơi, tim bay, đèn chập chờn, hộp hàng chất đống
+function holidayRoom(ctx, hol, W, H, fy, t, f, doorX) {
+  if (hol === "tet") {
+    for (let i = 0; i < Math.ceil(W / 22); i++) {
+      const x = ((i * 47 + Math.sin(t / 700 + i) * 6) % W + W) % W, y = 4 + ((t / (55 + (i % 5) * 7) + i * 29) % (fy - 4));
+      px(ctx, x | 0, y | 0, 2, 2, i % 3 ? "#F2C14E" : "#FF8FA8");
+    }
+  } else if (hol === "valentine") {
+    for (let i = 0; i < Math.ceil(W / 70); i++) {
+      const x = (i * 83 + 20) % W, y = fy - ((t / 60 + i * 41) % (fy - 6));
+      spHeart(ctx, (x + Math.sin(t / 500 + i) * 3) | 0, y | 0, i % 2 ? "#FF8FA8" : "#E0588A");
+    }
+  } else if (hol === "halloween") {             // đèn chập chờn 2 lần mỗi 9 giây
+    const k = t % 9000;
+    if (k < 250 || (k > 450 && k < 650)) dither(ctx, 0, 0, W, H, "#0E0B18", 2);
+  } else if (hol === "sale") {                  // hộp hàng chất đống gần cửa, nhiều dần theo giờ
+    const n = Math.max(1, Math.min(7, Math.floor(realHour() - 8)));
+    for (let i = 0; i < n; i++) {
+      const bx = doorX - 28 + (i % 3) * 9, by = fy - 8 - Math.floor(i / 3) * 7;
+      px(ctx, bx, by, 9, 7, i % 2 ? "#C98B52" : "#B5793F"); px(ctx, bx + 4, by, 1, 7, "#8C5A30");
+    }
+  }
+}
+// HOẠT CẢNH NGOÀI KÍNH theo dịp (vẽ ngay sau bầu trời, trước khung kính): tuyết, trăng rằm, ma bay, pháo hoa Tết
+function holidaySky(ctx, hol, W, skyB, t, night) {
+  if (hol === "xmas") {                         // tuyết rơi ngoài kính
+    for (let i = 0; i < Math.ceil(W / 9); i++) {
+      const x = ((i * 53 + Math.sin(t / 900 + i) * 5) % W + W) % W, y = 4 + ((t / (40 + (i % 4) * 9) + i * 17) % (skyB - 6));
+      px(ctx, x | 0, y | 0, i % 3 ? 1 : 2, i % 3 ? 1 : 2, "#FFFFFF");
+    }
+  } else if (hol === "midautumn") {             // trăng rằm to + đèn lồng bay
+    const mx = (W * 0.66) | 0;
+    px(ctx, mx, 6, 14, 14, night ? "#FBE79B" : "#F5EFDD"); px(ctx, mx + 2, 4, 10, 18, night ? "#FBE79B" : "#F5EFDD");
+    px(ctx, mx - 2, 8, 18, 10, night ? "#FBE79B" : "#F5EFDD"); px(ctx, mx + 4, 10, 3, 2, "#E8D58A"); px(ctx, mx + 8, 14, 2, 2, "#E8D58A");
+    for (let i = 0; i < 3; i++) {
+      const lx = ((t / 70 + i * 140) % (W + 20)) - 10, ly = skyB - 10 - ((t / 90 + i * 30) % (skyB - 14));
+      px(ctx, lx | 0, ly | 0, 4, 5, "#E0602B"); px(ctx, (lx | 0) + 1, (ly | 0) + 1, 2, 3, "#F2C14E");
+    }
+  } else if (hol === "halloween") {             // con ma trắng bay ngang kính
+    const gx = ((t / 45) % (W + 40)) - 20, gy = 8 + Math.sin(t / 400) * 4;
+    spSil(ctx, gx | 0, gy | 0, [[0, 0, 10, 9, "#F2EFE8"], [0, 9, 3, 3, "#F2EFE8"], [4, 9, 2, 2, "#F2EFE8"], [7, 9, 3, 3, "#F2EFE8"]]);
+    px(ctx, (gx | 0) + 2, (gy | 0) + 3, 2, 2, "#1E1826"); px(ctx, (gx | 0) + 6, (gy | 0) + 3, 2, 2, "#1E1826");
+  } else if (hol === "tet" && night) {          // pháo hoa giao thừa
+    for (let b = 0; b < 2; b++) {
+      const ph = ((t / 1600) + b * 0.5) % 1, cx = (W * (0.3 + b * 0.35)) | 0, cy0 = 10 + b * 4, r = ph * 12;
+      for (let a = 0; a < 10; a++) px(ctx, cx + Math.cos(a * 0.63) * r | 0, cy0 + Math.sin(a * 0.63) * r | 0, 2, 2, b ? "#F2C14E" : "#E0588A");
+    }
   }
 }
 
@@ -962,6 +1137,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     else if (evt.type === 12) evFireworks(ctx, W, evt.k, t);
     else if (evt.type === 13) evUFO(ctx, W, evt.k, t, f);
   }
+  const hol = holiday();                                            // ngày lễ: hoạt cảnh ngoài kính / người đi lại / thoại
+  holidaySky(ctx, hol, W, skyB, t, night);
   for (let x = 0; x <= W; x += 52) px(ctx, x, 3, 2, skyB - 3, P.frame);  // đố kính
   px(ctx, 0, 3, W, 1, P.frame);
   px(ctx, 0, skyB, W, 3, P.sill);                                  // bệ kính
@@ -1133,6 +1310,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     ctx.fillStyle = "#4A2E1E"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center";
     ctx.fillText("TEAM BUILDING " + realDate().getFullYear(), bxs + 60, 12); ctx.textAlign = "left";
   }
+  // người đi lại NGÀY LỄ — nhường cho sự kiện văn phòng có người đi, sự kiện VN, giờ về
+  if (hol && !night && !goHome && !vnEv && !walker) holidayActor(ctx, hol, W, fy, cy, t, f, doorX, SLOTS);
   if (goHome) {
     for (let i = 0; i < 4; i++) {
       const q = ((t / 9000) + i * 0.25) % 1;
@@ -1408,6 +1587,7 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     });
   }
   seasonDecor(ctx, W, fy, f);
+  holidayRoom(ctx, hol, W, H, fy, t, f, doorX);
   const sale = !night && saleDay();
   if (sale) {                                                       // băng rôn SALE treo trần
     const bxs = (W * 0.5 - 34) | 0;
@@ -1434,6 +1614,9 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
     let msg = ls[Math.floor(t / 4000) % ls.length];
     if (vnEv === "altar" && lunarDay(realDate()) === 15) msg = msg.replace("MÙNG 1", "RẰM");
     bubble(msg, doorX - 150, vnEv === "teambuild" ? "#B5382F" : "#3A4466");
+  } else if (hol && !night && HOLIDAY_LINES[hol] && Math.floor(t / 5000) % 3 !== 2) {   // thoại ngày lễ (nghỉ 1/3 thời gian)
+    const ls = HOLIDAY_LINES[hol];
+    bubble(ls[Math.floor(t / 15000) % ls.length], (W * 0.3) | 0, "#B5382F");
   }
   if ((stats.tabs || 0) >= 30 && !needBreak) {                      // mở ≥ 30 tab → bốc khói đầu
     for (let i = 0; i < 3; i++) {
