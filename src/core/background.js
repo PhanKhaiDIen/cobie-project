@@ -71,7 +71,9 @@ const DEFAULTS = {
   careerMinutes: -1,   // tổng phút làm + họp; -1 = chưa khởi tạo → lấy từ lịch sử 14 ngày
   coinPoints: 0,       // 1 điểm / phút làm-họp, thêm 1 / phút tăng ca; 6 điểm = 1 xu
   coinsBonus: 0,       // xu thưởng ngày lương
-  paydayBonusFor: ""   // "YYYY-M" đã thưởng ngày lương
+  paydayBonusFor: "",  // "YYYY-M" đã thưởng ngày lương
+  slackHost: ""       // TÊN MIỀN trang giải trí đang xem (vd youtube.com) — cảnh lướt mạng vẽ lại giao diện trang đó trên laptop.
+                       // Chỉ lưu tên miền (không đường dẫn / nội dung), xoá khi không còn lướt.
 };
 const PAYDAY_BONUS = 150;   // = career.js
 
@@ -239,6 +241,7 @@ async function detect(countMinutes = false) {
   const dOt = (data.overtimeMinutesToday || 0) - before.o;
   if (dWork + dMeet > 0) data.careerMinutes += dWork + dMeet;
   if (dWork + dMeet + dOt > 0) data.coinPoints = (data.coinPoints || 0) + dWork + dMeet + dOt;
+  data.slackHost = state === "slacking" ? host : "";
   data.reason = reason;      // vì sao ra trạng thái này — thanh dưới hiện khi rê chuột vào nhãn trạng thái
 
   data.state = state;

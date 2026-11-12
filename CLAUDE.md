@@ -182,8 +182,15 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   NGUYÊN (pixel game = N pixel thiết bị), cao canvas 64–80 tuỳ DPI → cảnh phải
   **co giãn theo H**: `fy = H - 10`, nhân vật đứng `cy = fy - 48`, tường kính đáy
   `skyB = H - 26`, sự kiện ngoài trời đọc biến module `CUR_H`.
-- 8 cảnh: working/overtime (văn phòng lầu cao tường kính — officeHigh), meeting,
-  break (pantry), slacking (góc chill), salary (sân khấu), home (phố đêm), off (phòng ngủ).
+- 8 cảnh: working/overtime/slacking (văn phòng lầu cao tường kính — officeHigh; slacking = mode "slack"), meeting,
+  break (pantry), salary (sân khấu), home (phố đêm), off (phòng ngủ).
+- **Lướt mạng = vẫn ở VĂN PHÒNG** (11/2026, người dùng: lướt web vẫn ngồi ở bàn): `sceneSlack` → `officeHigh(…, "slack")`.
+  Player ngồi đúng chỗ, mặt lén lút; màn hình bàn mình + khung phóng to trên bàn (`spBrowser`) vẽ lại giao diện trang
+  đang xem: background lưu `slackHost` (CHỈ tên miền, xoá khi hết lướt) → bar.js `SLACK_SITE` → `siteSkin(host)` →
+  `spSitePage` (youtube/tiktok/facebook/insta/shop/movie/twitch/music/social/news; `excel` khi bị bắt). ~22s một lần
+  SẾP đi từ cửa sau dãy bàn tới đứng sau lưng ~4s (alt-tab sang Excel). XEM THỬ "Lướt" lần lượt mọi loại (`SITE_DEMO`).
+  Thêm loại trang: 1 dòng `SITE_SKINS` + 1 nhánh trong `spSitePage` (R() tự cắt trong khung). Sổ sưu tầm ghi cả lúc lướt.
+  Soát: `SITE=tiktok.com node tools/peek.js slacking --t 5000` (sếp: `--t 2000`). Góc chill cũ (sceneChill) đã bỏ.
 - **Phòng họp** (`sceneMeet`, làm lại 11/2026 theo ảnh mẫu người dùng): tông xanh, cửa sổ hắt nắng xiên, màn hình
   phát sáng `spMeetScreen` (3 slide: biểu đồ / ảnh + gạch đầu dòng / KPI), SẾP (`BOSS`) thuyết trình: que chỉ
   vào màn hình, mỗi ~3s quay sang khua tay (BODY_SCOLD1 lật), bong bóng câu `MEET_LINES` xen với đồng hồ

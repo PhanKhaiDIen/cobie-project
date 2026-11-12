@@ -19,7 +19,7 @@ const CUT = 150;             // cắt mỗi dòng code
 
 const SCENES = {
   working: "officeHigh", overtime: "officeHigh", meeting: "sceneMeet", break: "sceneBreakRoom",
-  slacking: "sceneChill", salary: "sceneSalaryDay", home: "sceneStreet", off: "sceneSleep",
+  slacking: "officeHigh", salary: "sceneSalaryDay", home: "sceneStreet", off: "sceneSleep",
 };
 
 // hàm top-level: từ "function name(" tới dòng "}" đầu tiên ở cột 0

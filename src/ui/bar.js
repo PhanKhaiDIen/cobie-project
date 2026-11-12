@@ -186,6 +186,9 @@ function loop(t) {
     workEnd: cfg && cfg.workEnd != null ? Number(cfg.workEnd) : 18,   // tan đúng giờ → pháo hoa
   };
   globalThis.FRIENDS = (cfg && cfg.friends) || [];       // đồng nghiệp thêm bằng mã nhân vật
+  // cảnh lướt mạng: laptop hiện giao diện trang đang xem (chỉ tên miền); XEM THỬ thì lần lượt mọi loại trang
+  globalThis.SLACK_SITE = demoState ? "" : (cfg && cfg.slackHost) || "";
+  globalThis.SLACK_DEMO = demoState === "slacking";
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
@@ -215,7 +218,7 @@ function placeSpeech(t) {
 // SỔ SƯU TẦM: mỗi lần một sự kiện văn phòng BẮT ĐẦU thì ghi nhận (chỉ ở trạng thái thật, không tính XEM THỬ)
 let lastEvKey = "";
 function trackEvent(state, t) {
-  if (demoState || !cfg || (state !== "working" && state !== "overtime") || globalThis.FORCE_EVENT) return;
+  if (demoState || !cfg || (state !== "working" && state !== "overtime" && state !== "slacking") || globalThis.FORCE_EVENT) return;   // lướt mạng cũng ở văn phòng
   const ev = officeEvent(t, state === "overtime");
   const cycle = Math.floor(t / 330000);
   const type = ev ? (ev.type === 20 && cycle % 2 === 1 ? 21 : ev.type) : -1;     // 21 = capybara
