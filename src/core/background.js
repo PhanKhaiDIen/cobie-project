@@ -85,19 +85,29 @@ const DEFAULTS = {
                        // Chỉ lưu tên miền (không đường dẫn / nội dung), xoá khi không còn lướt.
 };
 const PAYDAY_BONUS = 150;   // = career.js
-// Mỗi nhiệm vụ: text hiện trên thẻ, goal(d) = tiến độ {v, max} để vẽ, ok(d, ctx) = đã đạt.
-// "end: true" = nhiệm vụ GIỮ GÌN (không vượt ngưỡng) — chỉ chốt khi đã qua giờ tan (ctx.afterWork).
+// Mỗi nhiệm vụ: text hiện trên thẻ, ok(d, ctx) = đã đạt, prog(d) = [tiến độ NGẮN hiện trên thẻ, đã trượt?],
+// tip = giải thích thêm (chỉ hiện khi rê chuột). "end: true" = nhiệm vụ GIỮ GÌN (không vượt ngưỡng) — chỉ chốt
+// khi đã qua giờ tan (ctx.afterWork).
+const n0 = (v) => v || 0;
 const KPI_POOL = [
-  { id: "work120",  text: "Làm đủ 120 phút",               ok: (d) => (d.workMinutesToday || 0) >= 120 },
-  { id: "work240",  text: "Làm đủ 240 phút",               ok: (d) => (d.workMinutesToday || 0) >= 240 },
-  { id: "focus45",  text: "Tập trung 45 phút liền",        ok: (d) => (d.longestStreakToday || 0) >= 45 },
-  { id: "focus90",  text: "Tập trung 90 phút liền",        ok: (d) => (d.longestStreakToday || 0) >= 90 },
-  { id: "break2",   text: "Đứng dậy giải lao 2 lần",       ok: (d) => (d.breaksToday || 0) >= 2 },
-  { id: "slack20",  text: "Lướt mạng không quá 20 phút",   end: true, ok: (d) => (d.slackMinutesToday || 0) <= 20 },
-  { id: "susp50",   text: "Giữ Sếp nghi dưới 50 cả ngày",  end: true, ok: (d) => (d.maxSuspToday || 0) < 50 },
-  { id: "meet60",   text: "Họp không quá 60 phút",         end: true, ok: (d) => (d.meetingMinutesToday || 0) <= 60 },
-  { id: "tabs15",   text: "Mở không quá 15 tab",           end: true, ok: (d) => (d.maxTabsToday || 0) <= 15 },
-  { id: "noOT",     text: "Về đúng giờ, không tăng ca",    end: true, ok: (d, c) => c.oneHourAfter && (d.overtimeMinutesToday || 0) <= 5 },
+  { id: "work120",  text: "Làm đủ 120 phút",               ok: (d) => n0(d.workMinutesToday) >= 120, prog: (d) => [`${n0(d.workMinutesToday)}/120'`] },
+  { id: "work240",  text: "Làm đủ 240 phút",               ok: (d) => n0(d.workMinutesToday) >= 240, prog: (d) => [`${n0(d.workMinutesToday)}/240'`] },
+  { id: "focus45",  text: "Tập trung 45 phút liền",        ok: (d) => n0(d.longestStreakToday) >= 45,
+    prog: (d) => [`${n0(d.longestStreakToday)}/45'`], tip: "tính đoạn làm liền dài nhất hôm nay — rời máy là đếm lại" },
+  { id: "focus90",  text: "Tập trung 90 phút liền",        ok: (d) => n0(d.longestStreakToday) >= 90,
+    prog: (d) => [`${n0(d.longestStreakToday)}/90'`], tip: "tính đoạn làm liền dài nhất hôm nay — rời máy là đếm lại" },
+  { id: "break2",   text: "Giải lao 2 lần",                ok: (d) => n0(d.breaksToday) >= 2,
+    prog: (d) => [`${n0(d.breaksToday)}/2`], tip: "rời máy 5 phút trong giờ làm = 1 lần giải lao" },
+  { id: "slack20",  text: "Lướt mạng ≤ 20 phút",           end: true, ok: (d) => n0(d.slackMinutesToday) <= 20,
+    prog: (d) => [`${n0(d.slackMinutesToday)}/20'`, n0(d.slackMinutesToday) > 20] },
+  { id: "susp50",   text: "Sếp nghi dưới 50",              end: true, ok: (d) => n0(d.maxSuspToday) < 50,
+    prog: (d) => [`cao nhất ${n0(d.maxSuspToday)}`, n0(d.maxSuspToday) >= 50], tip: "thanh Sếp nghi không được chạm 50 lần nào trong ngày" },
+  { id: "meet60",   text: "Họp ≤ 60 phút",                 end: true, ok: (d) => n0(d.meetingMinutesToday) <= 60,
+    prog: (d) => [`${n0(d.meetingMinutesToday)}/60'`, n0(d.meetingMinutesToday) > 60] },
+  { id: "tabs15",   text: "Mở ≤ 15 tab",                   end: true, ok: (d) => n0(d.maxTabsToday) <= 15,
+    prog: (d) => [`cao nhất ${n0(d.maxTabsToday)}`, n0(d.maxTabsToday) > 15], tip: "tính lúc mở nhiều tab nhất trong ngày" },
+  { id: "noOT",     text: "Về đúng giờ",                   end: true, ok: (d, c) => c.oneHourAfter && n0(d.overtimeMinutesToday) <= 5,
+    prog: (d) => [`tăng ca ${n0(d.overtimeMinutesToday)}'`, n0(d.overtimeMinutesToday) > 5], tip: "tăng ca không quá 5 phút — chốt sau giờ tan 1 tiếng" },
 ];
 const KPI_COIN = 10, KPI_GIFT = 30;
 // bốc 3 nhiệm vụ cố định theo ngày (cả ngày không đổi dù service worker khởi động lại): ≤ 1 việc "làm đủ",
@@ -302,9 +312,15 @@ async function detect(countMinutes = false) {
     data.quests = data.quests.map((q) => {
       if (q.done) return q;
       const def = KPI_POOL.find((p) => p.id === q.id);
-      if (!def || (def.end && !kctx.afterWork) || !def.ok(data, kctx)) return q;
+      if (!def) return q;
+      const [prog, fail] = def.prog(data);                 // tiến độ hiện ngay trên thẻ
+      // tip: giải thích + mốc chốt của việc giữ gìn — bar chỉ hiện khi rê chuột
+      const tip = [def.tip, def.end && def.id !== "noOT" ? `chốt sau ${data.workEnd}h` : ""].filter(Boolean).join(" · ");
+      if (fail || (def.end && !kctx.afterWork) || !def.ok(data, kctx)) {
+        return { ...q, text: def.text, prog: fail ? prog + " trượt" : prog, fail: !!fail, tip };
+      }
       gained++;
-      return { ...q, done: true };
+      return { ...q, text: def.text, done: true, prog, fail: false, tip };
     });
     if (gained) {
       data.coinsBonus = (data.coinsBonus || 0) + gained * KPI_COIN;

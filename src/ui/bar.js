@@ -72,22 +72,36 @@ function updateSuspicion() {
     + (cfg.bossCallsToday ? ` Hôm nay đã bị gọi ${cfg.bossCallsToday} lần.` : "");
 }
 // KPI NGÀY (background chốt nhiệm vụ + xu): 3 ô trên thẻ, rê chuột xem danh sách; chuỗi ngày = ngọn lửa
+// Tên + tiến độ của MỘT nhiệm vụ hiện ngay cạnh 3 ô (tự xoay vòng 5 giây / bấm để chuyển), ô đang xem viền vàng.
+let kpiIdx = 0, kpiTimer = 0;
+const KPI_ROTATE_MS = 5000;
+function kpiLine(q, withTip) {
+  return q.text + (q.prog ? ": " + q.prog : "") + (q.done ? " ✓" : "") + (withTip && q.tip ? " (" + q.tip + ")" : "");
+}
 function updateKpi() {
   const qs = cfg.quests || [], boxes = document.querySelectorAll("#kpiRow .q");
+  if (qs.length) kpiIdx %= qs.length;
   boxes.forEach((el, i) => {
     const q = qs[i];
     el.classList.toggle("on", !!(q && q.done));
-    el.innerHTML = q && q.done ? pxIcon("check") : "";
-    el.title = q ? (q.done ? "Xong: " : "Chưa: ") + q.text : "Hôm nay nghỉ — không có KPI";
+    el.classList.toggle("fail", !!(q && !q.done && q.fail));
+    el.classList.toggle("cur", !!q && i === kpiIdx);
+    el.innerHTML = q && q.done ? pxIcon("check") : q && q.fail ? pxIcon("x") : "";
+    el.title = q ? kpiLine(q, true) : "Hôm nay nghỉ — không có KPI";
   });
+  const cur = qs[kpiIdx], line = $("#kpiNext");
+  line.textContent = cur ? kpiLine(cur) : "Hôm nay nghỉ, không có KPI";
+  line.className = "kpi-next" + (cur && cur.done ? " done" : cur && cur.fail ? " fail" : "");
   const n = qs.filter((q) => q.done).length;
   $("#kpiRow").title = qs.length
-    ? `KPI hôm nay ${n}/3 — mỗi việc +10 xu, đủ 3 việc mở hộp quà +30 xu\n` + qs.map((q) => (q.done ? "✓ " : "· ") + q.text).join("\n")
+    ? `KPI hôm nay ${n}/3 — mỗi việc +10 xu, đủ 3 việc mở hộp quà +30 xu (bấm để xem việc khác)\n`
+      + qs.map((q) => (q.done ? "✓ " : q.fail ? "✗ " : "· ") + kpiLine(q, true)).join("\n")
     : "Hôm nay ngày nghỉ — không có KPI (chuỗi ngày vẫn giữ)";
   $("#kpiStreak").textContent = cfg.kpiStreak || 0;
   $("#kpiStreakBox").classList.toggle("cold", !cfg.kpiStreak);
   $("#kpiStreakBox").title = `Chuỗi ${cfg.kpiStreak || 0} ngày làm liên tiếp đủ KPI (ngày nghỉ không làm mất chuỗi)`;
 }
+$("#kpiRow").addEventListener("click", () => { kpiIdx++; kpiTimer = performance.now(); updateKpi(); });
 const BOSS_CALL_MS = 25000;   // cảnh "lên phòng sếp" chiếu bao lâu sau khi bị gọi
 function daysToSalary() {
   const now = new Date();
@@ -209,6 +223,7 @@ function loop(t) {
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
+  if (cfg && (cfg.quests || []).length > 1 && t - kpiTimer > KPI_ROTATE_MS) { kpiTimer = t; kpiIdx++; updateKpi(); }
   globalThis.SUSPICION = demoState ? 0 : (cfg && cfg.suspicion) || 0;   // sếp đi tuần dày hơn khi nghi
   // vừa bị gọi lên phòng → cảnh riêng đè trạng thái hiện tại (XEM THỬ thì không)
   globalThis.BOSS_CALL = !demoState && !!cfg && Date.now() - (cfg.bossCallAt || 0) < BOSS_CALL_MS;
@@ -293,8 +308,14 @@ chrome.storage.onChanged.addListener((changes) => {
   }
   if (changes.suspicion || changes.bossCallsToday) updateSuspicion();
   if (changes.quests || changes.kpiStreak) {
-    updateKpi();
     const was = (changes.quests && changes.quests.oldValue) || [], now = cfg.quests || [];
+    if (now.length && (!was.length || was[0].id !== now[0].id) && !demoState) {   // sáng ra: báo KPI mới
+      kpiIdx = 0;
+      const sp = $("#speech");
+      sp.hidden = false; sp.textContent = "KPI hôm nay: " + now.map((q) => q.text.toLowerCase()).join(" · ");
+      speechTimer = performance.now();
+    }
+    updateKpi();
     const fresh = now.find((q, i) => q.done && !(was[i] && was[i].id === q.id && was[i].done));
     if (fresh && !demoState) {                                 // vừa xong một nhiệm vụ
       const sp = $("#speech");

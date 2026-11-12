@@ -317,7 +317,12 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   `PROMO {msg, gift}` → băng rôn + `spGiftBox` cạnh nhân vật 12 giây). Xu cộng vào `coinsBonus` (key của background).
   Sang ngày mới: hôm trước có nhiệm vụ mà `kpiDoneFor !== dayKeyPrev` → `kpiStreak = 0`. `history[ngày].kpi` = số việc xong.
 - Số liệu mới cho nhiệm vụ: `breaksToday` (đếm lần VÀO giải lao, so `realState` vì state bị ngày lương đè), `maxSuspToday`.
-- Thẻ: hàng `#kpiRow` dưới 2 thanh — 3 ô (xong = lá xanh + dấu tích, title = tên việc) + icon `flame` + số ngày chuỗi.
+- Thẻ: hàng `#kpiRow` TRẢI NGANG đáy thẻ (`.idcard` là lưới 3 cột × 2 hàng, KPI ở cột 2-3 hàng 2) — 3 ô (xong = lá xanh +
+  dấu tích, trượt = hồng + X, ô đang xem viền vàng) + `#kpiNext` "tên: tiến độ" của MỘT việc, tự xoay 5 giây / bấm để
+  chuyển + icon `flame` + số ngày chuỗi. Người dùng phải THẤY nhiệm vụ không cần rê chuột (12/11) — tên việc + `prog`
+  giữ NGẮN (vd "Lướt mạng ≤ 20 phút: 25/20' trượt"), giải thích dài để ở `tip` (chỉ hiện khi rê chuột).
+- background ghi mỗi lượt `quests[i].prog / fail / tip / text` (text lấy lại từ `KPI_POOL` → đổi tên việc là cập nhật ngay).
+  Việc giữ gìn `fail = true` ngay khi vượt ngưỡng (không đợi giờ tan). Sáng có KPI mới → bong bóng "KPI hôm nay: …".
 - Thêm nhiệm vụ: 1 dòng `KPI_POOL` (id bắt đầu `work`/`focus` để vào nhóm giới hạn). Giả lập nhiều ngày: viết lại
   scratchpad `kpi-sim.js` (giả Date + chrome.*, `new Function` trên mã background, chạy detect(true) mỗi phút 8h-20h).
 - Soát cảnh: `KPIGIFT=1 node tools/peek.js working --t 2000`.
