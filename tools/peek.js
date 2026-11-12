@@ -161,7 +161,7 @@ class FakeImage {
 globalThis.chrome = { runtime: { getURL: (p) => p } };
 globalThis.document = { createElement: () => new FakeCanvas() };
 globalThis.Image = FakeImage;
-for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js", "scenes-fest.js"])
+for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js", "scenes-fest.js", "scenes-home.js"])
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/art", f), "utf8"), { filename: f });
 vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/shared/career.js"), "utf8"), { filename: "career.js" });
 
@@ -180,6 +180,12 @@ const E = process.env;
 if (E.LEVEL || E.DECOR) {
   const [left = "", right = "lamp", floor = ""] = (E.DECOR || "").split(",");
   globalThis.CAREER = { level: +(E.LEVEL || 0), decor: { left, right: right || "lamp", floor } };
+}
+// tài sản (scenes-home.js): HOUSE=tro|trogac|ccmini|canho|nhapho|bietthu VEH=bus|bike|wave|scooter|sh|ev|sedan|suv|super
+// FURN=tv,sofa,pet… (cảnh home / off)
+if (E.HOUSE || E.VEH || E.FURN) {
+  const cfg = { ownedAssets: [E.HOUSE, E.VEH, ...(E.FURN || "").split(",")].filter(Boolean), house: E.HOUSE, vehicle: E.VEH };
+  globalThis.CAREER = { ...(globalThis.CAREER || { level: 0, decor: {} }), home: homeForScene(cfg) };
 }
 if (E.SITE) globalThis.SLACK_SITE = E.SITE;   // cảnh lướt mạng: SITE=youtube.com | tiktok.com | shopee.vn …
 if (E.PROMO) globalThis.PROMO = { name: RANKS[Math.max(1, +(E.LEVEL || 1))].name };

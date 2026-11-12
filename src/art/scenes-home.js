@@ -1,0 +1,305 @@
+/* ================= TÀI SẢN: NHÀ + XE + NỘI THẤT (cảnh "home" và "off") =================
+   Người dùng (12/11/2026): mua nhà, xe, nội thất bằng lương game (career.js HOUSES / VEHICLES / FURNITURE).
+   bar.js bơm globalThis.CAREER.home = { house, houseLv, vehicle, furniture: [id…] } (homeForScene).
+   - sceneHomeLife: vòng 40 giây — 16 giây đầu chạy XE về trên phố đêm (nền trôi theo tốc độ xe), sau đó đứng trước NHÀ
+     của mình (6 hạng), xe đậu trước cửa.
+   - bedroomDecor: phòng ngủ đổi tường / giường theo hạng nhà + bày nội thất đã mua (tối đa HOUSES[].room món).
+   Vẽ bằng code (px / fArt của scenes-fest.js) — không dùng Codex. Nhân vật lái xe = dáng ngồi nghiêng BODY_SIT1. */
+
+const homeOf = () => (globalThis.CAREER && globalThis.CAREER.home) || { house: "tro", houseLv: 0, vehicle: "bus", furniture: [] };
+// tốc độ nền trôi (px logic / giây) theo xe
+const RIDE_SPEED = { bus: 36, bike: 60, wave: 110, scooter: 120, sh: 130, ev: 150, sedan: 170, suv: 170, super: 240 };
+const CARS = { ev: 1, sedan: 1, suv: 1, super: 1 };
+
+/* ---------- xe (nhìn nghiêng, đầu xe bên PHẢI). (x, fy) = góc trái đáy; trả vị trí đặt người ngồi ---------- */
+function wheel(ctx, cx, cy, r, t, rim) {
+  for (let a = 0; a < 16; a++) {
+    const ang = a / 16 * Math.PI * 2;
+    px(ctx, cx + Math.round(Math.cos(ang) * r), cy + Math.round(Math.sin(ang) * r), 1, 1, "#14121F");
+  }
+  px(ctx, cx - r + 1, cy - 1, r * 2 - 1, 3, "#14121F"); px(ctx, cx - 1, cy - r + 1, 3, r * 2 - 1, "#14121F");
+  px(ctx, cx - 1, cy - 1, 3, 3, rim || "#B5BAC8");
+  const s = Math.floor(t / 90) % 2;                                  // nan hoa quay
+  px(ctx, cx + (s ? -r + 2 : 0), cy + (s ? 0 : -r + 2), s ? r * 2 - 3 : 1, s ? 1 : r * 2 - 3, "#5A5F70");
+}
+// xe 2 bánh: yên cao NGANG ĐÙI dáng ngồi (fy-28), chân đặt sàn / bàn đạp fy-10 → người vẽ tại (x-4, fy-58) TRƯỚC xe
+const BIKE_RIDER = { dx: -4, dy: -58 };
+function drawBike(ctx, id, x, fy, t) {
+  const wy = fy - 7;
+  if (id === "bike") {
+    wheel(ctx, x + 6, wy, 7, t); wheel(ctx, x + 36, wy, 7, t);
+    const c = "#2E7FD0";
+    for (let i = 0; i < 18; i++) px(ctx, x + 8 + i, wy - Math.round(i * 0.9), 2, 1, c);       // khung chéo
+    px(ctx, x + 10, fy - 25, 18, 2, c); px(ctx, x + 18, fy - 25, 2, 18, c);                       // ống trên · cọc yên
+    for (let i = 0; i < 20; i++) px(ctx, x + 28 + Math.round(i * 0.4), fy - 32 + i, 2, 1, c);    // càng trước
+    px(ctx, x + 26, fy - 33, 7, 2, "#1E1826"); px(ctx, x + 12, fy - 28, 10, 2, "#1E1826");      // ghi đông · yên
+    px(ctx, x + 17, fy - 9, 5, 2, "#5A5F70");                                                     // bàn đạp
+    return;
+  }
+  const P = {
+    wave:    { body: "#C8322B", dk: "#8C1F1A", trim: "#E8EDF2", len: 46 },
+    scooter: { body: "#E8EDF2", dk: "#9AA2B5", trim: "#4F6BD8", len: 48 },
+    sh:      { body: "#1E1826", dk: "#0E0B14", trim: "#C9972F", len: 52 },
+  }[id] || { body: "#C8322B", dk: "#8C1F1A", trim: "#E8EDF2", len: 46 };
+  const L = P.len;
+  wheel(ctx, x + 8, wy, 7, t); wheel(ctx, x + L - 8, wy, 7, t);
+  if (id === "wave") {                                              // xe số: thân gầy, động cơ lộ, sàn để chân trống
+    px(ctx, x + 2, fy - 28, 22, 2, "#1E1826");                                                   // yên
+    px(ctx, x + 2, fy - 26, 24, 6, P.body); px(ctx, x + 2, fy - 26, 24, 1, P.trim);
+    px(ctx, x + 18, fy - 20, 14, 8, P.dk); px(ctx, x + 20, fy - 18, 9, 3, "#8A8FA0");          // động cơ
+    px(ctx, x + 6, fy - 12, 14, 2, "#5A5F70");                                                   // ống xả
+    for (let i = 0; i < 22; i++) px(ctx, x + 30 + Math.round(i * 0.45), fy - 32 + i, 3, 1, P.body);   // càng trước
+    px(ctx, x + 30, fy - 36, 8, 5, P.body); px(ctx, x + 38, fy - 35, 2, 3, "#FFF3B0");           // đầu đèn
+    px(ctx, x + 28, fy - 37, 10, 1, "#1E1826");                                                   // ghi đông
+  } else {                                                          // tay ga: đuôi bầu, sàn để chân, yếm trước cao
+    px(ctx, x + 1, fy - 27, 24, 14, P.body); px(ctx, x + 1, fy - 27, 24, 2, P.trim);            // đuôi
+    px(ctx, x + 3, fy - 29, 20, 2, "#1E1826");                                                   // yên
+    px(ctx, x + 22, fy - 13, 14, 4, P.dk);                                                        // sàn để chân
+    px(ctx, x + L - 18, fy - 36, 9, 27, P.body); px(ctx, x + L - 16, fy - 36, 2, 27, P.trim);    // yếm trước
+    px(ctx, x + L - 15, fy - 42, 7, 6, P.body); px(ctx, x + L - 9, fy - 40, 2, 3, "#FFF3B0");   // đầu đèn
+    px(ctx, x + L - 19, fy - 43, 11, 1, "#1E1826");                                               // ghi đông
+    if (id === "sh") { px(ctx, x + 2, fy - 21, 22, 1, P.trim); px(ctx, x + L - 18, fy - 24, 9, 1, P.trim); }
+    px(ctx, x, fy - 24, 2, 3, Math.floor(t / 400) % 2 ? "#FF4A3D" : "#8C1F1A");                // đèn hậu
+  }
+}
+// chỉ vẽ PHẦN TRÊN nhân vật (h dòng logic từ đỉnh hộp) — người ngồi trong ô tô không lộ chân dưới gầm.
+// scaledCtx không có clip → vẽ sprite vào canvas phụ 64×72 rồi chép phần trên ra canvas thật.
+let TOP_CAN = null;
+function drawCharTop(ctx, av, body, x, y, h) {
+  const R = ctx.__real;
+  if (!R || typeof drawCharSprite !== "function" || !Sheets.ready) return drawChar(ctx, av, body, "happy", x, y, 2.0);
+  if (!TOP_CAN) { TOP_CAN = document.createElement("canvas"); TOP_CAN.width = SHEET_W; TOP_CAN.height = SHEET_H; }
+  const c = TOP_CAN.getContext("2d");
+  c.clearRect(0, 0, SHEET_W, SHEET_H);
+  drawCharSprite(c, FRAME_OF.get(body) ?? 8, 1, av, (SHEET_W - BODY_W) / 2, 0, 1, false);
+  const X = ctx.__X(x) - (SHEET_W - BODY_W) / 2, Y = ctx.__Y(y), hr = Math.min(SHEET_H, ctx.__Y(y + h) - Y);
+  R.imageSmoothingEnabled = false;
+  R.drawImage(TOP_CAN, 0, 0, SHEET_W, hr, X, Y, SHEET_W, hr);
+}
+// ô tô: vẽ THÂN SAU người ngồi (ghế, kính) rồi THÂN TRƯỚC đè lên nửa người dưới
+function drawCar(ctx, id, x, fy, t, av, night) {
+  const S = {
+    ev:    { len: 58, h: 16, roof: 22, c: "#7FD1C8", dk: "#4E9C94", glass: 30 },
+    sedan: { len: 76, h: 15, roof: 20, c: "#E8EDF2", dk: "#9AA2B5", glass: 34 },
+    suv:   { len: 80, h: 20, roof: 22, c: "#2E3A55", dk: "#1E263A", glass: 40 },
+    super: { len: 82, h: 13, roof: 0,  c: "#E0303A", dk: "#9C1C24", glass: 0 },
+  }[id];
+  const L = S.len, top = fy - 7 - S.h, mid = x + (L >> 1);
+  // kính + mui (sau người)
+  if (S.roof) {
+    px(ctx, mid - S.glass / 2 - 4, top - S.roof, S.glass + 8, S.roof, S.dk);
+    px(ctx, mid - S.glass / 2 - 2, top - S.roof + 2, S.glass + 4, S.roof - 2, night ? "#2A3350" : "#9ED4E8");
+  }
+  // người lái: dáng ngồi nghiêng, đầu ló trên mép cửa
+  const sx = mid - 20, sy = top - 22;                              // hông chìm dưới mép cửa, đầu nằm trong kính
+  if (av && Sheets.ready) drawCharTop(ctx, av, BODY_SIT1, sx, sy, top + 3 - sy);   // cắt ngang mép cửa
+  if (S.roof) {                                                      // khung cửa đè lên người (thấy qua kính)
+    px(ctx, mid - S.glass / 2 - 4, top - S.roof, 2, S.roof, S.dk); px(ctx, mid + S.glass / 2 + 2, top - S.roof, 2, S.roof, S.dk);
+    px(ctx, mid + 10, top - S.roof + 2, 2, S.roof - 2, S.dk);              // cột giữa sau đầu người lái
+    px(ctx, mid - S.glass / 2 - 4, top - S.roof, S.glass + 8, 2, S.dk);
+  } else {                                                           // mui trần: kính chắn gió
+    px(ctx, mid + 10, top - 7, 2, 7, "#9ED4E8"); px(ctx, mid + 12, top - 9, 2, 3, "#9ED4E8");
+  }
+  // thân trước (che nửa dưới người)
+  px(ctx, x, top, L, S.h, S.c);
+  px(ctx, x + 2, top + 1, L - 4, 1, "rgba(255,255,255,0.45)");
+  px(ctx, x, top + S.h - 4, L, 4, S.dk);
+  px(ctx, x + L - 4, top + 3, 4, 4, "#FFF3B0"); px(ctx, x, top + 3, 3, 4, Math.floor(t / 500) % 2 ? "#FF4A3D" : "#B51E1E");
+  px(ctx, mid - 2, top + 5, 6, 1, S.dk);                             // tay nắm cửa
+  if (id === "super") { px(ctx, x + 4, top + 8, L - 8, 1, "#1E1826"); px(ctx, x - 2, top - 2, 8, 2, "#1E1826"); }   // cánh gió
+  wheel(ctx, x + 13, fy - 7, 7, t, "#C9C4D4"); wheel(ctx, x + L - 13, fy - 7, 7, t, "#C9C4D4");
+}
+// mũ bảo hiểm (xe máy) đè lên tóc — (sx, sy) hộp nhân vật dáng ngồi
+function helmet(ctx, sx, sy, col) {
+  px(ctx, sx + 9, sy - 1, 16, 4, col); px(ctx, sx + 8, sy + 3, 18, 3, col); px(ctx, sx + 8, sy + 6, 4, 6, col);
+  px(ctx, sx + 11, sy, 6, 1, "rgba(255,255,255,0.5)"); px(ctx, sx + 20, sy + 12, 6, 1, "#1E1826");
+}
+
+/* ---------- 6 hạng nhà (mặt tiền). (x, fy) = góc trái đáy; trả {w, door} ---------- */
+function drawHouse(ctx, lv, x, fy, night, f) {
+  const win = (wx, wy, w, h, on) => {
+    px(ctx, wx - 1, wy - 1, w + 2, h + 2, "#1E1826");
+    px(ctx, wx, wy, w, h, on ? (night ? "#F2C14E" : "#9ED4E8") : night ? "#2A2E44" : "#7FB6CC");
+    if (on && night) px(ctx, wx, wy, w, 1, "#FBE79B");
+  };
+  if (lv === 0) {                                                   // DÃY TRỌ 1 tầng: 3 cửa, mái tôn, dây phơi đồ
+    const w = 126, y = fy - 50;
+    px(ctx, x, y, w, 50, "#B8A88A"); px(ctx, x, y + 14, w, 1, "#A09070"); px(ctx, x - 3, y - 5, w + 6, 5, "#7A8494");
+    for (let i = 0; i < w + 6; i += 4) px(ctx, x - 3 + i, y - 5, 1, 5, "#5A6474");                    // sóng tôn
+    for (let i = 0; i < 3; i++) {
+      const dx = x + 8 + i * 40;
+      px(ctx, dx, fy - 32, 16, 32, i === 1 ? "#4F6BD8" : "#6A7088"); win(dx + 20, fy - 28, 12, 10, i === 1 || f % 7 === i);
+      ctx.fillStyle = "#1E1826"; ctx.font = "6px monospace"; ctx.fillText("P." + (i + 1), dx + 3, fy - 34);
+    }
+    px(ctx, x + 2, y + 4, w - 4, 1, "#5A5F70");                                                      // dây phơi
+    [["#E0588A", 10], ["#F2C14E", 30], ["#6FA8DC", 70], ["#FFFFFF", 92]].forEach(([c, dx], i) =>
+      px(ctx, x + dx, y + 5, 6, 7 + (i % 2) * 2, c));
+    return { w, door: x + 48 + 8 };
+  }
+  if (lv === 1) {                                                   // TRỌ CÓ GÁC: 2 tầng, máy lạnh, cửa sắt kéo
+    const w = 76, y = fy - 68;
+    px(ctx, x, y, w, 68, "#D8C8A8"); px(ctx, x - 3, y - 4, w + 6, 4, "#A0543A");
+    win(x + 8, y + 10, 20, 16, true); win(x + 46, y + 10, 20, 16, f % 9 < 6);
+    px(ctx, x + 48, y + 30, 16, 7, "#E8EDF2"); px(ctx, x + 50, y + 32, 12, 1, "#9AA2B5");        // cục nóng máy lạnh
+    px(ctx, x + 6, fy - 32, 32, 32, "#5A5F70");
+    for (let i = 0; i < 32; i += 3) px(ctx, x + 6 + i, fy - 32, 1, 32, "#3A3E50");                 // cửa xếp
+    win(x + 46, fy - 26, 18, 14, true);
+    px(ctx, x, y + 40, w, 2, "#A08868");
+    return { w, door: x + 22 };
+  }
+  if (lv === 2) {                                                   // CHUNG CƯ MINI 6 tầng hẹp, tầng trệt để xe
+    const w = 58, y = 2;
+    px(ctx, x, y, w, fy - y, "#E8E0D0"); px(ctx, x, y, w, 2, "#B5A88E");
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) win(x + 6 + c * 18, y + 6 + r * 12, 10, 7, (r * 3 + c + (f >> 3)) % 4 !== 0);
+    px(ctx, x + 2, fy - 14, w - 4, 14, "#3A3E50");
+    for (let i = 0; i < 4; i++) { px(ctx, x + 6 + i * 13, fy - 8, 9, 4, ["#C8322B", "#E8EDF2", "#4F6BD8", "#1E1826"][i]); }
+    px(ctx, x + w - 22, fy - 20, 20, 5, "#4F6BD8"); ctx.fillStyle = "#FFFFFF"; ctx.font = "5px monospace"; ctx.fillText("CCMN", x + w - 20, fy - 16);
+    return { w, door: x + w / 2 };
+  }
+  if (lv === 3) {                                                   // CĂN HỘ: tháp kính cao, ban công cây, sảnh kính
+    const w = 84, y = 0;
+    px(ctx, x, y, w, fy, "#5A6A88"); px(ctx, x + w - 10, y, 10, fy, "#4A5878");
+    for (let r = 0; r < 6; r++) {
+      const ry = y + 4 + r * 10;
+      for (let c = 0; c < 5; c++) win(x + 4 + c * 15, ry, 11, 6, (r * 5 + c + (f >> 4)) % 5 !== 1);
+      px(ctx, x + 2, ry + 7, w - 14, 1, "#8A9AB8");
+      if (r % 2) px(ctx, x + 6 + (r * 13) % 50, ry + 4, 4, 3, "#3E8E5E");                           // cây ban công
+    }
+    px(ctx, x + 10, fy - 12, w - 20, 12, night ? "#F2C14E" : "#9ED4E8"); px(ctx, x + w / 2 - 1, fy - 12, 2, 12, "#3A4466");
+    px(ctx, x + 6, fy - 15, w - 12, 3, "#2E3A55");
+    return { w, door: x + w / 2 };
+  }
+  if (lv === 4) {                                                   // NHÀ PHỐ 3 TẦNG: ban công hoa, cửa cuốn gara
+    const w = 64, y = fy - 70;
+    px(ctx, x, y, w, 70, "#F2E6C8"); px(ctx, x - 2, y - 3, w + 4, 3, "#C8322B"); px(ctx, x + 4, y - 7, w - 8, 4, "#A0543A");
+    [y + 6, y + 28].forEach((ry, i) => {
+      win(x + 8, ry, 22, 14, true); win(x + 36, ry, 20, 14, i === 0 || f % 11 < 7);
+      px(ctx, x + 4, ry + 16, w - 8, 2, "#5A5F70");                                                   // lan can
+      for (let k = 0; k < 6; k++) fFlower(ctx, x + 6 + k * 9, ry + 13, ["#E0588A", "#F2C14E", "#E0303A"][k % 3], "#FFF3A0");
+    });
+    px(ctx, x + 4, fy - 22, 34, 22, "#8A8FA0");
+    for (let i = 0; i < 22; i += 3) px(ctx, x + 4, fy - 22 + i, 34, 1, "#6A7088");                   // cửa cuốn
+    px(ctx, x + 42, fy - 22, 16, 22, "#8C5A30"); px(ctx, x + 54, fy - 12, 2, 2, "#F2C14E");
+    win(x + 44, fy - 34, 12, 8, true);
+    return { w, door: x + 50 };
+  }
+  // BIỆT THỰ: 2 tầng rộng, mái ngói đỏ, cột trắng, cây cọ, hàng rào, hồ bơi nhỏ
+  const w = 160, y = fy - 58;
+  px(ctx, x + 2, fy - 4, w - 4, 4, "#3E8E5E");
+  px(ctx, x + 10, y, w - 20, 58, "#FBF5E6");
+  for (let i = 0; i < 12; i++) px(ctx, x + 4 + i, y - 1 - i, w - 8 - i * 2, 1, i % 3 ? "#C8322B" : "#A82620");   // mái ngói
+  [x + 22, x + w / 2 - 2, x + w - 26].forEach((cx) => px(ctx, cx, y + 28, 4, 30, "#FFFFFF"));               // cột
+  px(ctx, x + 14, y + 26, w - 28, 3, "#E0D6C0");
+  for (let c = 0; c < 4; c++) win(x + 22 + c * 32, y + 7, 20, 14, (c + (f >> 4)) % 3 !== 2);
+  win(x + 34, fy - 22, 20, 16, true); win(x + w - 56, fy - 22, 20, 16, true);
+  px(ctx, x + w / 2 - 8, fy - 24, 16, 24, "#8C5A30"); px(ctx, x + w / 2, fy - 24, 1, 24, "#6B4426");
+  px(ctx, x + w / 2 + 4, fy - 13, 2, 2, "#F2C14E");
+  for (let i = 0; i < w; i += 8) px(ctx, x + i, fy - 8, 6, 8, "#2C7A3E");                                 // bụi cây
+  px(ctx, x + w + 4, fy - 4, 30, 4, "#5AB8E8"); px(ctx, x + w + 4, fy - 5, 30, 1, "#E8EDF2");             // hồ bơi
+  px(ctx, x - 12, fy - 40, 3, 40, "#8C5A30");                                                                 // cây cọ
+  [[-22, -44, 10], [-12, -46, 12], [-8, -42, 10], [-20, -40, 8]].forEach(([dx, dy, l]) => px(ctx, x + dx, fy + dy, l, 2, "#3E8E5E"));
+  return { w, door: x + w / 2 };
+}
+
+/* ---------- cảnh VỀ NHÀ ---------- */
+function sceneHomeLife(ctx, av, t, f, W, H) {
+  const fy = H - 10, cy = fy - 48, hr = realHour(), night = hr >= 18 || hr < 6;
+  const home = homeOf(), ph = t % 40000, riding = ph < 16000;
+  // trời
+  px(ctx, 0, 0, W, H, night ? "#14121F" : "#9ED4E8");
+  if (night) {
+    for (let i = 0; i < Math.ceil(W / 60); i++) px(ctx, (i * 61 + 17) % W, (i * 13) % 20 + 2, 1, 1, "#F4EBC3");
+    px(ctx, W - 52, 5, 10, 10, "#F4EBC3"); px(ctx, W - 48, 7, 6, 6, "#14121F");
+  }
+  const speed = riding ? RIDE_SPEED[home.vehicle] || 40 : 0;
+  const off = Math.floor((t / 1000) * speed) % 100;
+  for (let i = -1; i <= Math.ceil(W / 100); i++) {                  // phố nền (trôi khi đang chạy về)
+    const bx = i * 100 - (riding ? off : 0), tall = (i % 2 + 2) % 2;
+    // ở nhà: phố phía sau tối + thưa đèn cho căn nhà nổi lên
+    px(ctx, bx, 16 - tall * 5, 62, fy - 16 + tall * 5, night ? (riding ? "#232746" : "#1A1D33") : riding ? "#B8C4D8" : "#C8D2E2");
+    for (let wy = 0; wy < 3 + tall; wy++) for (let wx = 0; wx < 2; wx++)
+      px(ctx, bx + 10 + wx * 30, 23 + wy * 11 - tall * 5, 9, 6,
+         night ? ((i + wx + wy) % (riding ? 3 : 5) ? (riding ? "#F2C14E" : "#22253C") : "#2C3154") : riding ? "#E8F2F8" : "#D8E2EE");
+  }
+  groundBand(ctx, W, H, night ? "#232032" : "#5A5F70", night ? "#1C1A2B" : "#4E5364", night ? "#2E2A45" : "#6A7088", "#4F6BD8");
+  for (let i = 0; i < W; i += 24) px(ctx, ((i - (riding ? (t / 1000 * speed * 1.4) % 24 : 0)) | 0), fy + 5, 10, 1, "#E8EDF2");   // vạch đường
+  [0.22, 0.78].forEach((p) => {
+    const lx = (W * p) | 0;
+    px(ctx, lx, fy - 36, 3, 36, "#3A4152"); px(ctx, lx - 4, fy - 41, 11, 5, "#F2C14E");
+    if (night) dither(ctx, lx - 7, fy - 35, 17, 16, "#F5E3C0", 2);
+  });
+  const v = home.vehicle, car = !!CARS[v];
+  if (riding) {
+    const x = (W / 2 - 30) | 0;
+    if (v === "bus") drawChar(ctx, av, walkSide(t), "happy", x + 10, cy, 2.0);
+    else if (car) drawCar(ctx, v, x - 10, fy, t, av, night);
+    else {
+      // người trước, xe sau: thân xe phía gần người xem đè lên chân
+      const sx = x + BIKE_RIDER.dx, sy = fy + BIKE_RIDER.dy;
+      drawChar(ctx, av, BODY_SIT1, "happy", sx, sy, 2.0);
+      if (v !== "bike") helmet(ctx, sx, sy, { wave: "#C8322B", scooter: "#4F6BD8", sh: "#F2C14E" }[v] || "#C8322B");
+      drawBike(ctx, v, x, fy, t);
+    }
+  } else {
+    const hx = Math.max(8, ((W * 0.42) | 0) - 60), h = drawHouse(ctx, home.houseLv, hx, fy, night, f);
+    const px0 = hx + h.w + 14;                                      // xe đậu cạnh nhà
+    if (car) drawCar(ctx, v, px0, fy, t, null, night);
+    else if (v !== "bus") drawBike(ctx, v, px0, fy, 0);
+    drawChar(ctx, av, (t / 600 | 0) % 6 === 0 ? BODY_WAVE : BODY_STAND, "happy", (h.door - 16) | 0, cy, 2.0);
+  }
+  // tan làm ĐÚNG GIỜ (trong 30 phút sau giờ tan) → pháo hoa ăn mừng
+  const ws = globalThis.WORK_STATS || {};
+  if (ws.workEnd != null && hr >= ws.workEnd && hr < ws.workEnd + 0.5) {
+    evFireworks(ctx, W, (t % 14000) / 14000, t);
+    ctx.fillStyle = f % 2 ? "#F2C14E" : "#FFF3D6"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
+    ctx.fillText("TAN LÀM ĐÚNG GIỜ!", W / 2, 12); ctx.textAlign = "left";
+  }
+}
+
+/* ---------- phòng ngủ theo hạng nhà + nội thất ---------- */
+const ROOM_STYLE = [   // [tường, chân tường, sàn A, sàn B]
+  ["#120F20", "#1D1626", "#231B2E", "#1D1626"],
+  ["#1A1626", "#241D30", "#2A2032", "#231B2B"],
+  ["#1C2030", "#262B3E", "#2E2A3A", "#262230"],
+  ["#202638", "#2C3448", "#3A2E28", "#322822"],
+  ["#2A2230", "#3A2E40", "#4A3626", "#3E2E20"],
+  ["#2C2438", "#3C3250", "#5A4028", "#4A3420"],
+];
+// trả về true khi đã bày mèo cưng (cảnh bỏ con mèo mặc định)
+function bedroomDecor(ctx, W, H, fy, f, bx) {
+  const home = homeOf(), lv = home.houseLv || 0, st = ROOM_STYLE[lv];
+  if (lv > 0) {                                                     // giấy dán tường / ốp gỗ chân tường
+    px(ctx, 0, 0, W, fy, st[0]);
+    for (let x = 0; x < W; x += 12) px(ctx, x, 0, 1, fy - 14, st[1]);
+    px(ctx, 0, fy - 14, W, 14, st[1]);
+    spWindowP(ctx, (W * 0.74) | 0, 6, true);
+    if (lv >= 3) for (let i = 0; i < 5; i++) px(ctx, ((W * 0.74) | 0) + 3 + i * 6, 14 - (i % 3) * 3, 3, 10 + (i % 3) * 3, "#2A3350");   // toà nhà ngoài cửa sổ
+    for (let x = 0; x < W; x += 10) px(ctx, x, fy, 10, 10, (x / 10) % 2 ? st[2] : st[3]);
+    px(ctx, 0, fy, W, 1, "#3A2E40");
+  }
+  // chỗ bày: trái giường (xa → gần) rồi phải giường
+  const slots = [bx - 60, bx - 90, bx + 112, bx + 140, bx - 120, bx + 170, bx - 150, bx + 200, bx - 180, bx + 230]
+    .filter((x) => x > 4 && x < W - 40);
+  let pet = false;
+  home.furniture.forEach((id, i) => {
+    const x = slots[i];
+    if (x == null) return;
+    if (id === "pet") pet = true;
+    FURN_DRAW[id] && FURN_DRAW[id](ctx, x, fy, f);
+  });
+  return pet;
+}
+const FURN_DRAW = {
+  poster: (ctx, x, fy) => { px(ctx, x, fy - 44, 14, 18, "#1E1826"); px(ctx, x + 1, fy - 43, 12, 16, "#E07A1F"); px(ctx, x + 3, fy - 38, 8, 8, "#F2C14E"); },
+  plant: (ctx, x, fy) => { px(ctx, x + 3, fy - 8, 8, 8, "#C98B52"); [[0, -16], [5, -20], [9, -15], [3, -12], [8, -11]].forEach(([dx, dy]) => px(ctx, x + dx, fy + dy, 5, 5, "#3E8E5E")); },
+  nlamp: (ctx, x, fy, f) => { px(ctx, x + 4, fy - 14, 2, 14, "#8A8FA0"); px(ctx, x, fy - 20, 10, 6, "#F2C14E"); dither(ctx, x - 4, fy - 16, 18, 14, "#F5E3C0", 2); },
+  rug: (ctx, x, fy) => { px(ctx, x - 6, fy + 2, 34, 4, "#B03C82"); px(ctx, x - 4, fy + 3, 30, 2, "#E0588A"); },
+  shelf: (ctx, x, fy) => { px(ctx, x, fy - 34, 18, 34, "#6B4A33"); for (let r = 0; r < 3; r++) { px(ctx, x + 2, fy - 31 + r * 11, 14, 8, "#3A2B20"); for (let b = 0; b < 4; b++) px(ctx, x + 3 + b * 3, fy - 30 + r * 11, 2, 7, ["#C8322B", "#4F6BD8", "#F2C14E", "#3E8E5E"][(b + r) % 4]); } },
+  tv: (ctx, x, fy, f) => { px(ctx, x, fy - 10, 26, 10, "#4E3A2C"); px(ctx, x + 1, fy - 30, 24, 16, "#1E1826"); px(ctx, x + 2, fy - 29, 22, 14, f % 4 < 2 ? "#4F6BD8" : "#6FA8DC"); px(ctx, x + 12, fy - 14, 2, 4, "#1E1826"); },
+  sofa: (ctx, x, fy) => { px(ctx, x, fy - 14, 34, 10, "#C8322B"); px(ctx, x, fy - 20, 34, 7, "#A82620"); px(ctx, x - 2, fy - 16, 4, 12, "#A82620"); px(ctx, x + 32, fy - 16, 4, 12, "#A82620"); px(ctx, x + 2, fy - 4, 3, 4, "#3A2B20"); px(ctx, x + 29, fy - 4, 3, 4, "#3A2B20"); },
+  fishtank: (ctx, x, fy, f) => { px(ctx, x, fy - 10, 22, 10, "#4E3A2C"); px(ctx, x, fy - 26, 22, 16, "#5AB8E8"); px(ctx, x, fy - 26, 22, 2, "#9ED4E8"); px(ctx, x + 4 + (f % 10), fy - 19, 4, 2, "#FF9A1F"); px(ctx, x + 14 - (f % 8), fy - 15, 3, 2, "#E0303A"); px(ctx, x + 2, fy - 12, 18, 2, "#C9972F"); },
+  pet: (ctx, x, fy) => { px(ctx, x, fy - 5, 16, 5, "#B03C82"); px(ctx, x + 2, fy - 4, 12, 2, "#E0588A"); px(ctx, x + 19, fy - 3, 6, 3, "#4F6BD8"); px(ctx, x + 20, fy - 4, 4, 1, "#C98B52"); },   // ổ mèo + bát (mèo nằm trên giường)
+  gaming: (ctx, x, fy, f) => { px(ctx, x, fy - 18, 30, 3, "#2A2E3E"); px(ctx, x + 2, fy - 15, 2, 15, "#2A2E3E"); px(ctx, x + 26, fy - 15, 2, 15, "#2A2E3E"); px(ctx, x + 6, fy - 32, 18, 12, "#1E1826"); px(ctx, x + 7, fy - 31, 16, 10, ["#E0303A", "#3ECF7A", "#5AB8FF", "#B98AFF"][f % 4]); px(ctx, x + 22, fy - 26, 5, 8, "#1E1826"); px(ctx, x + 23, fy - 25, 3, 1, ["#3ECF7A", "#E0303A"][f % 2]); },
+  piano: (ctx, x, fy) => { px(ctx, x, fy - 26, 30, 20, "#1E1826"); px(ctx, x + 2, fy - 14, 26, 3, "#FFFFFF"); for (let k = 0; k < 8; k++) px(ctx, x + 3 + k * 3, fy - 14, 1, 2, "#1E1826"); px(ctx, x + 2, fy - 6, 3, 6, "#1E1826"); px(ctx, x + 25, fy - 6, 3, 6, "#1E1826"); },
+  massage: (ctx, x, fy, f) => { px(ctx, x, fy - 28, 10, 22, "#3A2B20"); px(ctx, x + 8, fy - 14, 18, 8, "#3A2B20"); px(ctx, x + 24, fy - 10, 8, 6, "#3A2B20"); px(ctx, x + 2, fy - 26, 6, 18, "#6B4A33"); px(ctx, x + 4, fy - 6, 20, 6, "#2A2E3E"); if (f % 2) px(ctx, x + 1, fy - 22, 1, 4, "#F2C14E"); },
+};

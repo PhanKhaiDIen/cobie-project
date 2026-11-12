@@ -2215,6 +2215,8 @@ function sceneSleep(ctx, f, W, H) {
   groundBand(ctx, W, H, "#231B2E", "#1D1626", "#30253E", "#4F6BD8");
 
   const bx = (W / 2 - 44) | 0;
+  // nhà to hơn → tường / sàn khác + nội thất đã mua (scenes-home.js); mèo chỉ có khi đã "mua" mèo cưng
+  const ownPet = typeof bedroomDecor === "function" ? bedroomDecor(ctx, W, H, fy, f, bx) : true;
   px(ctx, bx, fy - 32, 5, 32, "#4E3A2C");                   // đầu giường
   px(ctx, bx + 1, fy - 29, 3, 13, "#6B4F39");
   px(ctx, bx + 5, fy - 16, 74, 9, "#C9C4D4");               // nệm
@@ -2225,8 +2227,10 @@ function sceneSleep(ctx, f, W, H) {
   px(ctx, bx + 24, fy - 21, 52, 3, "#3A50A8");
   px(ctx, bx + 32, fy - 26, 13, 7, "#D6A87E");              // đầu nhân vật
   px(ctx, bx + 32, fy - 28, 13, 4, "#241F1C");              // tóc
-  px(ctx, bx + 62, fy - 27, 11, 6, "#E0A23C");              // mèo
-  px(ctx, bx + 60, fy - 24, 3, 3, "#E0A23C"); px(ctx, bx + 70, fy - 30, 3, 3, "#E0A23C");
+  if (ownPet) {                                              // mèo ngủ trên chăn
+    px(ctx, bx + 62, fy - 27, 11, 6, "#E0A23C");
+    px(ctx, bx + 60, fy - 24, 3, 3, "#E0A23C"); px(ctx, bx + 70, fy - 30, 3, 3, "#E0A23C");
+  }
   px(ctx, bx - 26, fy - 18, 16, 18, "#4E3A2C"); px(ctx, bx - 23, fy - 15, 10, 5, "#3A2B20"); // tủ
   px(ctx, bx + 88, fy - 4, 8, 4, "#B5382F"); px(ctx, bx + 98, fy - 4, 8, 4, "#B5382F");     // dép
   ctx.fillStyle = "#4C556B"; ctx.font = "11px monospace"; ctx.textAlign = "center";
@@ -2492,7 +2496,7 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
     case "break":    sceneBreakRoom(ctx, av, f, W, H); break;
     case "slacking": sceneSlack(ctx, av, f, t, W, H); break;
     case "salary":   sceneSalaryDay(ctx, av, f, t, W, H); break;
-    case "home":     sceneStreet(ctx, av, t, f, W, H); break;
+    case "home":     (typeof sceneHomeLife === "function" ? sceneHomeLife : sceneStreet)(ctx, av, t, f, W, H); break;
     case "off":
     default:         sceneSleep(ctx, f, W, H); break;
   }
