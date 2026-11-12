@@ -1,0 +1,33 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "male-14-wave",
+  "subject": "the same office worker character, full body",
+  "identity": "young Vietnamese male office worker, full body, chibi office-sim proportions (big square head about one third of the body height with a clear neck, light warm skin, short neat dark-brown hair with a soft side part, small solid black square eyes, short thin eyebrows, tiny calm mouth, small ears; slim body; white long-sleeve office shirt with a collar, a thin red necktie, sleeves ending at the wrists, hands bare and skin-coloured; straight mid-grey dress trousers; dark brown leather shoes. Clean flat colour blocks with simple 2-3 tone shading per material. No bag, no badge, no glasses, no hat, nothing in the hands)",
+  "pose": "standing and waving hello: the right arm raised up beside the head with the open hand at head height, the left arm relaxed down at the side, friendly smile, feet slightly apart; the raised hand is beside the head and must NOT cover the face; the head stays upright in exactly the same place as when standing",
+  "recap": null,
+  "facing": "front",
+  "facing_parts": null,
+  "view": "straight front view",
+  "class": "hero",
+  "finish": "pixel",
+  "key": "#FF00FF",
+  "genre": "for a cosy office-life desktop pet game",
+  "pronoun": "he",
+  "identity_ref": {
+    "path": "../../../master/male/master.png",
+    "sha256": "b596220c288feec07e667d75a9a9ab0c1a67b450e908975d08e4219d0744feda",
+    "what": "the approved master still of this exact character",
+    "copy": "his or her face, hair, head size, body proportions, outfit, colours, outline weight and chunky pixel style"
+  },
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [
+    "chair",
+    "desk",
+    "keyboard",
+    "second figure",
+    "watermark"
+  ],
+  "opaque_parts": null,
+  "extra": null
+}

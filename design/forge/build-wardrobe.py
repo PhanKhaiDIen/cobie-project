@@ -28,7 +28,15 @@ FW, FH = bs.FW, bs.FH
 # 10 tư thế gốc (bắt buộc) + 2 dáng ĐI NGANG nhìn nghiêng phải (tuỳ chọn — thiếu thì runtime
 # lùi về dáng đi thẳng 1/2). Tư thế ≥ 8 dùng đầu nghiêng.
 POSES = bs.POSES + ["10-walks1", "11-walks2", "12-walkp"]   # 12 = nhịp chuyển chân (dùng cho cả 2 nửa chu kỳ)
+# ĐỘNG TÁC THÊM (12/11/2026, tuỳ chọn — thiếu thì runtime lùi về dáng gần nhất): 13 vỗ tay · 14 vẫy tay (chính diện)
+# · 15 vươn vai khi ngồi (nghiêng). Đầu nằm CỐ ĐỊNH như mọi tư thế: không đo đỉnh đầu (tay giơ cao làm đo sai).
+POSES += ["13-clap", "14-wave", "15-stretch"]
 CORE = len(bs.POSES)
+STABLE = 13                                  # bảng màu / tông áo chỉ tính từ 13 khung cũ → thêm động tác không đổi màu cũ
+SIDE = {8, 9, 10, 11, 12, 15}                # khung dùng đầu NGHIÊNG
+RAISED = {7, 14}                             # tay giơ SANG HAI BÊN sát đầu (nhảy, vẫy) → chỉ xoá mặt + tóc + viền tối
+# (vươn vai 15: tay giơ THẲNG trên đỉnh đầu → dải giữa sẽ xoá mất tay; dùng xoá theo hình đầu ngồi như thường)
+FIXED_HEAD = {13, 14, 15}                    # đỉnh đầu lấy theo dáng đứng / ngồi, không đo
 N_OUTFIT, N_HAIR = 8, 10
 GBASE = {"male": {1: 214.5, 2: 76.8, 3: 254.0}, "female": {1: 219.7, 2: 66.3, 3: 219.2}}
 BASE_V = 160
@@ -175,13 +183,13 @@ def main():
         pal0 = G.pal_v8                      # chỉ số materials.json neo theo palette v8
         base_frames = [G.frame(s, pal0) if s is not None else None for s in G.base_src]
         front_top, side_top = head_top(base_frames[0]), head_top(base_frames[8])
-        tops = [head_top(f) if f is not None else (side_top if i >= 8 else front_top)
+        tops = [head_top(f) if f is not None and i not in FIXED_HEAD else (side_top if i in SIDE else front_top)
                 for i, f in enumerate(base_frames)]
         chin_off = NECK[who]
         yy0, xx0 = np.mgrid[0:FH, 0:FW]
         headmask = [ndimage.binary_dilation((base_frames[i] >= 0) & (yy0 < tops[i] + chin_off[v]) & (np.abs(xx0 - CX) <= 18))
                     for i, v in ((0, "front"), (8, "side"))]
-        meta[who] = {"headDy": [t - (side_top if i >= 8 else front_top) for i, t in enumerate(tops)],
+        meta[who] = {"headDy": [t - (side_top if i in SIDE else front_top) for i, t in enumerate(tops)],
                      "neck": chin_off, "top": [front_top, side_top]}
         print(who, meta[who])
         # độ sáng gốc: da/tóc CỐ ĐỊNH theo giới (khớp v8 → đầu và thân cùng màu da);
@@ -211,7 +219,7 @@ def main():
             # ô đi ngang chỉ dựng khi có cả ảnh gốc (để căn) lẫn ảnh của bộ đồ
             ok = [gen(d).exists() and G.base_src[pi] is not None for pi, d in enumerate(dirs)]
             srcs = G.base_src if o == 0 else [bs.load_fg(gen(d)) if ok[pi] else None for pi, d in enumerate(dirs)]
-            pal = pal0 if o == 0 else G.palette([s for s in srcs if s is not None])
+            pal = pal0 if o == 0 else G.palette([s for s in srcs[:STABLE] if s is not None])
             items = []
             for pi, s in enumerate(srcs):
                 if s is None:
@@ -223,15 +231,16 @@ def main():
                 col = to_rgb(pal, f)
                 alpha = f >= 0
                 top = tops[pi]
-                chin = top + chin_off["side" if pi >= 8 else "front"]
+                chin = top + chin_off["side" if pi in SIDE else "front"]
                 yy, xx = np.mgrid[0:FH, 0:FW]
                 # xoá đầu cũ theo ĐÚNG hình đầu gốc (khung đứng/ngồi không có tay trên cằm,
                 # đầu cùng chỗ ở mọi tư thế) + pixel màu tóc còn sót; tay giơ sát cổ khi nhảy được giữ
                 adx = np.abs(xx - CX)
-                headzone = headmask[1 if pi >= 8 else 0] | ((yy < chin) & (adx <= 17) & hair_tone(col))
-                if pi == 7:   # nhảy: tay giơ xuyên qua vùng tóc bob gốc → chỉ xoá mặt + tóc + viền tối
+                hm = headmask[1 if pi in SIDE else 0]
+                headzone = hm | ((yy < chin) & (adx <= 17) & hair_tone(col))
+                if pi in RAISED:   # nhảy / vẫy / vươn vai: tay giơ xuyên qua vùng tóc → chỉ xoá mặt + tóc + viền tối
                     headzone = (yy < chin) & ((adx <= 10) | ((adx <= 18) & hair_tone(col))
-                                              | (headmask[0] & (lum(col) < 45)))
+                                              | (hm & (lum(col) < 45)))
                 # tóc cũ thừa dưới cằm = mảng màu tóc NỐI LIỀN vùng đầu (không ăn cà vạt / viền tay)
                 cand = (f >= 0) & hair_tone(col) & (np.abs(xx - CX) <= 24) & (yy < chin + 16)
                 lab, _ = ndimage.label(cand)
@@ -252,7 +261,7 @@ def main():
             if o > 0:
                 # tông giữa = trung vị độ sáng áo (màu phổ biến nhất có thể là sợi len/bóng tối
                 # → mọi tông sáng hơn bị đẩy gần trắng, áo bạc màu)
-                cs = np.concatenate([it[0][it[1] & (it[2] == 3)] for it in items if it])
+                cs = np.concatenate([it[0][it[1] & (it[2] == 3)] for it in items[:STABLE] if it])
                 base_l[3] = float(np.median(lum(cs)))
             for pi, it in enumerate(items):
                 if it is None:

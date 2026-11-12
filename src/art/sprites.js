@@ -215,6 +215,17 @@ const BODY_SCOLD1 = [...BODY_STAND];
 const BODY_SCOLD2 = [...BODY_STAND];
 // cùng 2 khung đó với NPC model riêng khác = "hành động" (cô lao công: lau nhà)
 const BODY_ACT1 = BODY_SCOLD1, BODY_ACT2 = BODY_SCOLD2;
+// ĐỘNG TÁC có tên của NPC model riêng (khung 16 + 2·i theo NPC_ACTS trong charsheet.js): vái · trao · vỗ tay ·
+// cầm mic · ôm đồ · sửa máy. Model chưa có ảnh động tác → đứng; nhân vật thường → đứng.
+const BODY_BOW1 = [...BODY_STAND], BODY_BOW2 = [...BODY_STAND];
+const BODY_GIVE1 = [...BODY_STAND], BODY_GIVE2 = [...BODY_STAND];
+const BODY_CLAP1 = [...BODY_STAND], BODY_CLAP2 = [...BODY_STAND];
+const BODY_MIC1 = [...BODY_STAND], BODY_MIC2 = [...BODY_STAND];
+const BODY_CARRY1 = [...BODY_STAND], BODY_CARRY2 = [...BODY_STAND];
+const BODY_FIX1 = [...BODY_STAND], BODY_FIX2 = [...BODY_STAND];
+// động tác NHÂN VIÊN (body-v9 cột 14-15, charsheet EMP_POSE): vẫy tay (đứng) · vươn vai (ngồi nghiêng).
+// Vỗ tay của nhân viên dùng chung BODY_CLAP1 (cột 13) / BODY_CLAP2 (dáng nhảy) → vừa vỗ vừa reo.
+const BODY_WAVE = [...BODY_STAND], BODY_STRETCH = [...BODY_STAND];
 const WALK_SIDE = [BODY_WALKS1, BODY_WALKS3, BODY_WALKS2, BODY_WALKS4];
 // khung đi ngang tại thời điểm t (ms): 4 nhịp × 125ms = cùng tốc độ bước với bản 2 khung × 250ms
 function walkSide(t) { return WALK_SIDE[Math.floor(t / 125) % 4]; }
@@ -224,6 +235,9 @@ const FRAME_OF = new Map([
   [BODY_TYPE1, 3], [BODY_TYPE2, 4], [BODY_PHONE, 5],
   [BODY_COFFEE, 6], [BODY_DANCE1, 7], [BODY_DANCE2, 7], // dance2 tạm dùng khung 7, vẽ sau
   [BODY_SIT1, 8], [BODY_SIT2, 9], [BODY_WALKS1, 10], [BODY_WALKS2, 11], [BODY_WALKS3, 12], [BODY_WALKS4, 13], [BODY_SCOLD1, 14], [BODY_SCOLD2, 15],
+  [BODY_BOW1, 16], [BODY_BOW2, 17], [BODY_GIVE1, 18], [BODY_GIVE2, 19], [BODY_CLAP1, 20], [BODY_CLAP2, 21],
+  [BODY_MIC1, 22], [BODY_MIC2, 23], [BODY_CARRY1, 24], [BODY_CARRY2, 25], [BODY_FIX1, 26], [BODY_FIX2, 27],
+  [BODY_WAVE, 28], [BODY_STRETCH, 29],
 ]);
 const MOOD_IDX = { focus: 0, happy: 1, tired: 2, sneaky: 3 };
 

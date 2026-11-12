@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-12T05:59:07.641Z",
+  "name": "male-15-stretch",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "e979bb345ac06bf83d71cce068736d5daaaed6faa935a9cde07ee86b3f7a47bd",
+    "bytes": 2332
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "8d0b0dc42d8c5bc310ff4d87522df368f6a035455c2ec5be4d984eaca98810b2",
+    "bytes": 2057
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/male-15-stretch/takes/take-01/generated.png",
+      "sha256": "e1209100244222a4698029f910805f264d2235cd9fb9bcf7a184e32a3d599738",
+      "bytes": 1233849
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../male-o02-00-stand/takes/take-01/generated.png",
+      "sha256": "cfa3b0a9a0b4b0b799c3089cb7f0b1ef735a35fb84e31dcf5dd147a6cacc0dda",
+      "bytes": 1225463
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 44.64,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "b87915d9acb3d7ea870fc7f4099c9c3633a8fe182ac5188e01850369a005f725",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "b87915d9acb3d7ea870fc7f4099c9c3633a8fe182ac5188e01850369a005f725",
+        "bytes": 1240917,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/male-15-stretch/takes/take-01/generated.png",
+      "sha256": "e1209100244222a4698029f910805f264d2235cd9fb9bcf7a184e32a3d599738",
+      "bytes": 1233849
+    },
+    "change": "only his clothes change to a short-sleeve polo shirt with a collar in bright medium green with darker green shading, beige khaki trousers and brown shoes; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../male-o02-00-stand/takes/take-01/generated.png",
+        "sha256": "cfa3b0a9a0b4b0b799c3089cb7f0b1ef735a35fb84e31dcf5dd147a6cacc0dda",
+        "bytes": 1225463
+      }
+    ],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 28 percent from the left edge and its right-most point about 28 percent from the right edge"
+  },
+  "warnings": []
+}

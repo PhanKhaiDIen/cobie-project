@@ -62,8 +62,9 @@ src/art/palette.js            px()/dither() + swatch/tên creator (SKINS/HAIR_CO
                               và HAIR/OUTFIT (gen-wardrobe.py)
 src/art/assets/*.png          body-v9 / head-v9 / boss-v9 / cleaner-v9 (SINH TỪ design/forge) — đừng sửa tay;
                               7 sheet v7 + char-sheet.png (v8) còn đó nhưng runtime không dùng
-src/dev/dashboard.html/.js    dashboard test: ép 21 sự kiện (FORCE_EVENT), tua k, tốc độ,
-                              ngày/đêm, kéo giờ (FORCE_HOUR), lịch sự kiện sắp tới
+src/dev/dashboard.html/.js    dashboard test: 2 tab — Văn phòng (ép 21 sự kiện FORCE_EVENT) · Đặc biệt (YEP, sếp gọi,
+                              lướt bị sếp ghé, hộp quà KPI, thăng chức, 5 sự kiện VN, lương); tua, tốc độ, ngày/đêm,
+                              kéo giờ (FORCE_HOUR), NGÀY GIẢ (FORCE_DATE), lịch sự kiện + ngày đặc biệt sắp tới
 design/forge/                 PIPELINE ART v8/v9 (Python): gen-wardrobe.py → build-wardrobe.py →
                               test-compose.py; build-npc.py (NPC model riêng); gemini-*/ = ảnh +
                               prompt + HUONG-DAN.txt để user tự sinh bằng ChatGPT/Gemini
@@ -100,12 +101,26 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
 
 ## Hệ sprite v9 — ĐANG DÙNG (2 lớp THÂN + ĐẦU, tủ đồ Codex)
 
-- `body-v9.png` 6656×144: 8 bộ đồ (`wear`) × 13 tư thế (`POSE_COUNT`) × khung 64×72, hàng 0 nam / 1 nữ;
+- `body-v9.png` 8192×144: 8 bộ đồ (`wear`) × 16 tư thế (`POSE_COUNT`) × khung 64×72, hàng 0 nam / 1 nữ;
   vùng đầu đã xoá. Tư thế 0-9 như v7; 10-11 = sải bước đi ngang (nhìn phải), 12 = chuyển chân
   (dùng cho cả nhịp 12 và 13 của chu kỳ đi 4 khung). Thiếu ô 12 → giữ khung sải 10-11; thiếu 10-11 → đi chính diện.
-- NPC model riêng `<model>-v9.png` 448×72 (`NPC_MODELS` = boss, cleaner): 7 cột đứng · sải A · chuyển ·
-  sải B · chuyển · hành động 1 · hành động 2 (sếp la / lao công lau). Khung sprites.js 14-15 = hành động.
-  Dựng bằng `build-npc.py` (bảng `MODELS`) từ ảnh trong `design/forge/gemini-<tên>/`.
+  ĐỘNG TÁC NHÂN VIÊN (12/11/2026): cột 13 vỗ tay · 14 vẫy tay (chính diện) · 15 vươn vai khi ngồi (nghiêng).
+  CỘT THÂN ≠ KHUNG CỦA CẢNH: charsheet `EMP_POSE` {20 BODY_CLAP1 → 13, 21 BODY_CLAP2 → 7 nhảy, 28 BODY_WAVE → 14,
+  29 BODY_STRETCH → 15}, thiếu ảnh → `EMP_FALLBACK`; đầu nghiêng theo `SIDE_POSES` (= `SIDE` build-wardrobe.py).
+  build-wardrobe: bảng màu + tông áo chỉ tính từ 13 khung đầu (`STABLE`) → thêm tư thế không đổi màu ô cũ
+  (đã kiểm: 0/104 ô cũ đổi); `FIXED_HEAD` không đo đỉnh đầu ở tư thế tay giơ cao; `RAISED` chỉ xoá mặt + tóc.
+  Thêm tư thế: 1 dòng `gen-poses.sh` (dáng gốc 2 giới) → `gen-wardrobe.py outfit <giới> --poses <id>` (7 bộ đồ)
+  → `POSES`/`SIDE`/`RAISED` build-wardrobe → `POSE_COUNT`/`EMP_POSE` charsheet. Dựng lại sheet ~10 phút.
+- NPC model riêng `<model>-v9.png` 1216×72 (`NPC_MODELS` = boss, cleaner, shipper, it): 7 cột đứng · sải A · chuyển ·
+  sải B · chuyển · hành động 1 · hành động 2 (sếp la / lao công lau; khung 14-15) + 6 ĐỘNG TÁC CÓ TÊN × 2 cột
+  (`ACTS` build-npc.py = `NPC_ACTS` charsheet.js: bow · give · clap · mic · carry · fix → khung 16 + 2·i,
+  `BODY_BOW1/2 … BODY_FIX1/2` sprites.js). Ô động tác trống → đứng; tư thế model không có (ngồi, gõ, nhảy) → thân thường.
+  Cảnh hỏi `npcHasAct(model, act)` để chỉ vẽ đạo cụ bằng code khi chưa có ảnh. Bảng màu tính từ 7 khung gốc (thêm
+  động tác không đổi màu sheet cũ). Dựng bằng `build-npc.py <model>` từ ảnh trong `design/forge/gemini-<tên>/`.
+- ẢNH ĐỘNG TÁC bằng Codex: `gen-npc-acts.py boss|shipper|it [tên…]` — edit ảnh nền (khung đi nghiêng của SẾP → cùng cỡ,
+  cùng chỗ, nhìn PHẢI) chỉ đổi tư thế, tay KHÔNG (đạo cụ lì xì / hoa / hộp do cảnh vẽ → một dáng dùng nhiều dịp).
+  Shipper / IT: ảnh đứng = edit nhân viên đã duyệt (wardrobe male-o03 / o02), khung đi = thay người trên khung đi
+  của sếp. Lượt chạy ở `design/forge/wardrobe-npc/` (không vào repo). ~200 ảnh = 1 lần đầy quota (số liệu 11/11).
   `head-v9.png` 1280×144: 10 kiểu tóc (`hair`) × [chính diện, nghiêng]; tư thế ≥ 8 dùng nghiêng.
   Đầu cùng chỗ ở mọi tư thế (headDy = 0). Runtime: tóc DƯỚI cằm vẽ trước thân (rủ sau vai,
   không che tay nhảy), phần trên cằm vẽ sau — `HEAD_SPLIT` [[30,30],[29,29]] trong charsheet.js.
@@ -219,7 +234,13 @@ AGENTS.md                     bản rút gọn cho agent (Codex/Claude) khi vẽ
   mưa+chớp+cầu vồng, pháo hoa đêm, UFO hiếm 1/29) · trong VP 3-7,14-20 (sếp la ngủ gật,
   rời VP, uống nước, WC, văn thư giao giấy, sếp đi tuần, lao công, mất điện,
   shipper trà sữa, sinh nhật, IT sửa máy 5 pha, mèo). Đêm chỉ POOL_NIGHT.
-  Sự kiện nhắm slot: SLOT_EVENTS=[3,4,5,6,19] → slot 3 (fallback 1), không bao giờ player.
+  Sự kiện nhắm slot: SLOT_EVENTS=[3,4,5,6,19] → chỗ NGẪU NHIÊN trong các NPC còn vừa màn hình (băm chu kỳ + loại,
+  cố định cả lượt; `FORCE_EVENT.slot` / peek `SLOT=` ép chỗ), không bao giờ player. Người dùng: "sếp la nhân viên ngủ
+  gật ngẫu nhiên không phải 1 người".
+  Văn thư (7, 30 giây): `COURIER_STOPS` — dừng ở TỪNG bàn (cả bàn mình) từ cửa sang trái, đứng ĐẦU BÀN bên
+  phải (`sx + 62`) ĐỐI DIỆN người ngồi, quay trái trao giấy qua mặt bàn (BODY_GIVE) — người dùng: "phải đưa trước mặt",
+  không đứng sau lưng ghế; `sx + 30` thì bị màn hình che. Để lại xấp giấy trên bàn đã giao; 25% cuối quay ra cửa.
+  LƯU Ý peek: `peek.js working ev:7` render 2 KHUNG (cảnh thường + sự kiện) — xem riêng sự kiện: `peek.js ev:7`.
   Walker đi SAU dãy bàn (bị bàn che chân = chiều sâu); riêng sếp la + IT đi lối TRƯỚC
   (walker.front). Hook test: `globalThis.FORCE_EVENT={type,k}`, `globalThis.FORCE_HOUR`.
 - **Vẽ sự kiện (11/2026)**: hình mới dùng `spSil(ctx, x, y, [[dx,dy,w,h,màu]…], viền)` = khối ghép có VIỀN NGOÀI 1px
@@ -314,7 +335,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Cảnh: tường gỗ, cửa sổ lớn trời theo giờ thật (ctx co giãn KHÔNG có save/clip — vẽ trời tay), sếp khua tay sau bàn,
   mình đứng cúi đầu + mồ hôi, câu la `BOSS_ROOM_LINES` đổi mỗi 3 giây.
 - Soát: `BOSSCALL=1 node tools/peek.js working --w 1160 --h 128` · `SUSP=80 node tools/peek.js slacking`.
-- Chưa làm: dashboard 🧪 chưa có nút ép cảnh gọi lên phòng; thẻ tổng kết chưa hiện số lần bị gọi.
+- Chưa làm: thẻ tổng kết chưa hiện số lần bị gọi. (Dashboard 🧪 tab Đặc biệt đã có nút "Sếp gọi lên phòng".)
 
 ## KPI ngày + chuỗi ngày (12/11/2026)
 
@@ -375,9 +396,29 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - Soát: `VN=lunch|altar|teambuild node tools/peek.js working --hour 10` · `VN=groupchat … off` · `VN=latepay … salary` ·
   giờ tan: `WEND=19 node tools/peek.js working --hour 19.05`.
 
+## Hoạt cảnh ngày lễ (12/11/2026)
+
+- NGƯỜI DÙNG: "các animation trong những ngày đó lại phải khác chứ" — trước chỉ có đồ trang trí đứng yên, nay mỗi dịp
+  có HOẠT CẢNH riêng trong văn phòng (officeHigh). `holiday()` (scenes-strip.js) ưu tiên ngày cụ thể hơn mùa:
+  valentine 14/2 · women83 8/3 · reunif 28-30/4 · national 31/8-2/9 · women2010 20/10 · teacher 20/11 ·
+  midautumn (`MIDAUTUMN_DATES` rằm tháng 8, 4 ngày trước tới ngày rằm) · tet/xmas/halloween (`season()`) · sale (`saleDay()`).
+  `FORCE_HOLIDAY` ép một dịp (saleDay/season/holiday đều nghe theo).
+- 4 lớp mỗi dịp: `holidaySky` ngoài kính (tuyết Noel, trăng + đèn lồng Trung thu, ma bay Halloween, pháo hoa đêm Tết) ·
+  `holidayActor` người đi lại sau dãy bàn, vòng 24 giây cửa → bàn → đứng làm việc của dịp → ra (`HOLIDAY_ACTOR`: chỉ dùng
+  NPC không ngồi bàn — BOSS / SHIPPER / ITGUY; đội đầu santa/pumpkin, đạo cụ lì xì / bao quà / hoa / bánh / hộp hàng / vali)
+  · `holidayRoom` trong phòng (cánh mai đào rơi, tim bay, đèn chập chờn, hộp hàng chất đống) · `seasonDecor` treo trần +
+  món dưới sàn cho mọi dịp · thoại `HOLIDAY_LINES` (hiện 2/3 thời gian, nhường giờ về / sự kiện VN).
+- Người đi lại nhường sự kiện văn phòng có walker, sự kiện VN, giờ về; ban đêm (OT) chỉ còn trang trí + ngoài kính.
+- Dashboard tab Đặc biệt: nút "Lễ: …" (`HOLIDAY_NAMES`); lịch ngày đặc biệt liệt kê cả ngày lễ.
+- Soát: `HOL=tet|xmas|halloween|valentine|women83|women2010|teacher|midautumn|sale|reunif|national node tools/peek.js
+  working --hour 10 --t 10000` (t 10000 = lúc người đi lại đang đứng ở bàn); đêm: `… overtime --hour 21`.
+
 ## Cách test (không có framework)
 
-- **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.
+- **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html. Tab **Đặc biệt** = bảng `SPECIAL`
+  trong dashboard.js `[tên, cảnh, {cờ toàn cục}, độ dài vòng ms, cần ban ngày]` — thêm cảnh mới = thêm 1 dòng (cờ phải
+  có trong `SPECIAL_FLAGS` để được xoá khi đổi). Cảnh đặc biệt chạy đồng hồ riêng từ `SPECIAL_T0` (bội số 60 giây,
+  quãng 60 giây không có sự kiện ngẫu nhiên — dò lúc mở trang).
 - **Harness Node render PNG** (viết lại được trong scratchpad của phiên mới):
   fake ctx {fillRect/fillText/clearRect} ghi vào Buffer RGBA + stub drawChar dùng
   frames export từ `design/gen-sheets.js` (module.exports: BODY_M/F, TOP_M/F,
@@ -448,57 +489,54 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
    `design/forge/build/`, `.forge/`, thư mục lượt Codex lỗi, `.claude/settings.local.json`, bộ nhớ Claude
    (`~/.claude/projects/…/memory` — 2 quy tắc trong đó đã chép vào mục "Quy tắc bắt buộc").
 
-## Tình trạng hiện tại (cập nhật 12/11/2026, main tại 7ebcbb9)
+## Tình trạng hiện tại (cập nhật 12/11/2026 cuối phiên, main tại a620282 = PR #14)
 
-**ĐÃ MERGE VÀO main** (PR #5 → #12, tất cả nhánh tính năng đã xoá ở máy):
-- Nền tảng trước 11/2026: sprite v9 2 lớp (8 bộ đồ × 10 tóc mỗi giới, 13 tư thế), NPC model riêng sếp + lao công,
-  21 sự kiện, thẻ tổng kết + sổ sưu tầm, mã nhân vật, câu thoại theo ngành, skill trong repo, xuất/nhập dữ liệu.
-- #6 Thăng chức 7 cấp (tua nhanh ×3) + xu lương + cửa hàng góc bàn 17 món + ăn mừng lên cấp;
-  giao diện mới THẺ NHÂN VIÊN PIXEL (gỗ + giấy, phông Tiny5, icon pixel, bỏ emoji/Courier) cho cả 5 màn.
-- #7 Sửa logic detect(): video không tính rời máy, Teams chỉ họp khi phát tiếng, ~25 trang giải trí VN,
-  lướt ngoài giờ = ở nhà, qua nửa đêm = tăng ca, 23h-6h máy để không = ngủ, cuối tuần + chip "Làm thứ 7".
-- #8 Vẽ lại sự kiện có viền pixel (`spSil`): Người Nhện, máy bay, lau kính, bồ câu, drone, băng rôn, pháo hoa,
-  UFO hút bò, mèo nằm bàn phím, capybara; đồng nghiệp hiện "!" khi có chuyện lạ ngoài kính.
-- #9 + #11 Phòng họp: sếp thuyết trình trước màn hình phát sáng, team quanh bàn gỗ, mảng kính lớn theo giờ thật,
-  nhiều đồ (tủ, camera họp, poster, kệ, thảm, loa hội nghị, bình nước…).
-- #10 Bong bóng thoại bám đầu nhân vật, tự ẩn, nhường chỗ bong bóng của cảnh.
-- #12 Lướt mạng = vẫn ở văn phòng: màn hình bàn mình + khung phóng to hiện giao diện pixel trang đang xem
-  (chỉ lưu tên miền), sếp đi tới đứng sau lưng → Excel.
+**ĐÃ MERGE VÀO main** (PR #5 → #14):
+- Nền tảng: sprite v9 2 lớp, 21 sự kiện, thẻ tổng kết + sổ sưu tầm, mã nhân vật, ngành, xuất/nhập dữ liệu (trước #5).
+- #6 thăng chức + xu + cửa hàng + giao diện thẻ nhân viên pixel · #7 sửa detect() · #8 vẽ lại sự kiện viền pixel ·
+  #9/#11 phòng họp · #10 bong bóng thoại bám đầu · #12 lướt mạng vẫn ở văn phòng.
+- #13 cập nhật tài liệu · #14 (gộp nhiều nhánh xếp chồng): kho ý tưởng · thanh Sếp nghi ngờ + phòng giám đốc · bỏ thanh
+  tâm trạng/năng lượng · KPI ngày + chuỗi ngày (hiện rõ trên thẻ) · truyện 4 khung · tiệc cuối năm YEP · 5 sự kiện
+  công sở VN + giờ về theo giờ tan cài đặt · ô phút lướt · quy ước commit/PR chuyên nghiệp.
 
-**VIỆC TIẾP THEO đã bàn với người dùng (theo thứ tự ưu tiên):**
-1. ✅ **KPI ngày + chuỗi ngày** (đã làm, nhánh `feat/kpi-ngay` — xem mục riêng): 3 nhiệm vụ nhỏ mỗi sáng gắn hành vi thật (vd "25 phút không mở mạng xã hội",
-   "nghỉ uống nước 2 lần", "về trước 18h") → thưởng xu, đủ 3 = hộp quà; chuỗi ngày có ngọn lửa trên thẻ nhân viên.
-   Số liệu sẵn có: background đếm phút làm/họp/lướt/tăng ca, continuousWork, longestStreak, history 14 ngày.
-2. **Tương tác chuột**: bấm nhân vật / mèo / sếp có phản ứng; mini-game 20 giây chỉ lúc giải lao.
+**CHƯA MERGE — 23 commit trên MỘT chuỗi nhánh, mở PR từ nhánh CUỐI `fix/su-kien-van-thu-sep-la` vào main là đủ**
+(các nhánh giữa: feat/dashboard-su-kien-dac-biet → feat/hoat-canh-ngay-le → feat/dong-tac-npc → feat/dong-tac-nhan-vien):
+- Dashboard 🧪 tab "Đặc biệt": 11 nút ép cảnh + 11 nút "Lễ: …", ngày giả, lịch ngày đặc biệt sắp tới.
+- Hoạt cảnh 11 dịp lễ (Tết, Noel, Halloween, Valentine, 8/3, 30/4, 2/9, Trung thu, 20/10, 20/11, sale).
+- Động tác NPC: sếp (vái, trao, vỗ tay, mic), model riêng shipper / IT / văn thư — 35 ảnh Codex.
+- Động tác nhân viên + nhân vật mình: vỗ tay, vẫy tay, vươn vai ngồi × 8 bộ đồ × 2 giới; bù đủ ô trống (cardigan nữ…).
+- Văn thư giao giấy từng bàn, đứng đầu bàn đưa TRƯỚC MẶT; sự kiện nhắm chỗ ngồi chọn đồng nghiệp ngẫu nhiên.
+- Quota Codex đã dùng hôm 12/11: ~120 ảnh ≈ 60% một lần đầy (~200 ảnh). Kiểm `codex` → `/status` trước khi chạy tiếp.
+- Mọi thứ trên mới soát bằng ảnh peek + trang thử giả `chrome.*`, CHƯA soát trong Chrome thật.
+- Sau merge: `git switch main && git pull`, xoá các nhánh đã merge (hỏi người dùng trước khi xoá trên GitHub).
+
+**VIỆC TIẾP THEO (theo thứ tự ưu tiên đã bàn):**
+1. **Đưa lên Chrome Web Store** (đề xuất: chưa có thì không ai dùng được) — rà quyền manifest, chính sách quyền riêng tư,
+   ảnh chụp + mô tả + icon, đóng gói .zip; người dùng tự đăng ký tài khoản nhà phát triển (5 USD).
+2. **Tương tác chuột**: bấm nhân vật / mèo / sếp có phản ứng; mini-game 20 giây lúc giải lao.
 3. **Sổ sưu tầm có độ hiếm** (thường / hiếm / huyền thoại) + biến thể shiny (Người Nhện đen, UFO hút sếp, mèo đen).
 4. **Quay clip 10 giây** dải cảnh (MediaRecorder) xuất video dọc kèm khung thẻ để đăng TikTok.
 5. Để sau: phim dài tập công sở, bảng xếp hạng bạn bè, "Công sở Wrapped" cuối năm.
-6. Giữ hướng EXTENSION (đã cân nhắc desktop app Tauri 12/11/2026 — để sau). Khi chạm code thì gom dần lệnh `chrome.*`
-   về một chỗ để sau này port được.
+6. Giữ hướng EXTENSION (desktop app Tauri để sau). Khi chạm code thì gom dần lệnh `chrome.*` về một chỗ.
 
-**KHO Ý TƯỞNG (12/11/2026, làm dần — ưu tiên ★):**
-- ✅ **Thanh "Sếp nghi ngờ"** (đã làm, nhánh `feat/sep-nghi-ngo` — xem mục riêng bên dưới).
-- ✅ **Truyện 4 khung** (đã làm, nhánh `feat/comic-4-khung`): tab "Truyện 4 khung" trong cửa sổ Tổng kết.
-- ✅ **Tiệc cuối năm (YEP)** (đã làm, nhánh `feat/tiec-cuoi-nam` — xem mục riêng).
-- ✅ Sự kiện công sở VN (nhánh `feat/su-kien-cong-so-vn` — xem mục riêng): cơm trưa chung, group chat 23h, cúng thần tài,
-  team building, lương về trễ. CHƯA làm: đi muộn gặp sếp ở thang máy · mất mạng cả công ty.
-- Gameplay: drama NPC nhiều tập (mỗi ngày một mẩu, đủ tuần mở kết) · kèo cược xu với đồng nghiệp ("hôm nay sếp la ai") ·
-  nghỉ phép tốn xu (đi biển/Đà Lạt gửi ảnh về, NPC lén lấy đồ bàn mình) · thực tập sinh ngồi cạnh từ cấp Trưởng nhóm.
-- Bùng nổ hiếm (để chụp khoe): sếp bị UFO hút 1/500 + thông báo · Godzilla ngoài kính · "nghỉ việc" giả sau 5 ngày
-  OT liên tục (ôm thùng ra, quay lại vì quên sạc) · tỷ phú phát lì xì · văn phòng ma Halloween.
-- Nội dung đăng: "đồng nghiệp ảo nhận xét về bạn" (câu hài từ số liệu tuần) · chọn phe hằng tháng (trà sữa vs cà phê).
+**KHO Ý TƯỞNG còn lại (làm dần):**
+- Sự kiện VN chưa làm: đi muộn gặp sếp ở thang máy · mất mạng cả công ty.
+- Gameplay: drama NPC nhiều tập · kèo cược xu với đồng nghiệp · nghỉ phép tốn xu (đi biển gửi ảnh, NPC lấy đồ bàn mình)
+  · thực tập sinh ngồi cạnh từ cấp Trưởng nhóm.
+- Bùng nổ hiếm: sếp bị UFO hút 1/500 · Godzilla ngoài kính · "nghỉ việc" giả sau 5 ngày OT · tỷ phú phát lì xì.
+- Nội dung đăng: "đồng nghiệp ảo nhận xét về bạn" · chọn phe hằng tháng (trà sữa vs cà phê).
+- Thẻ tổng kết chưa hiện số lần bị sếp gọi lên phòng.
 
 **CÒN LẠI (không gấp):**
 - Chữ vẽ trong canvas cảnh (bong bóng, băng rôn, tên bạn bè) còn monospace — đổi sang Tiny5 phải nới khung bong bóng.
 - Chưa làm lại: sự kiện mưa (11) và các sự kiện dùng sprite người (3-7, 14-19).
-- Cardigan nữ (female-o07, ô wear 7 tư thế 10-12 trống trong body-v9) chưa có dáng đi ngang:
-  cần 2 ảnh sải bước + 1 ảnh khép chân (ChatGPT, theo `design/forge/gemini-walkp/HUONG-DAN.txt`).
-- Comment đầu `src/art/charsheet.js` còn ghi "6144×144, 12 tư thế" — thực tế 6656×144, 13 tư thế.
-- NPC khác (shipper, IT, văn thư) có thể làm model riêng như sếp: thêm vào `MODELS` (build-npc.py)
-  + `NPC_MODELS` (charsheet.js) + `model: "<tên>"` trong scenes.
-- Dashboard Thử chưa có nút ép ngày (FORCE_DATE), capybara, trang lướt (SITE) — hiện thử bằng `tools/peek.js`.
+- Động tác nhân viên thêm (cúi chào, ngủ gục…) bị giới hạn: ĐẦU CỐ ĐỊNH và khung chỉ chừa ~2px trên đầu → dáng cúi /
+  giơ tay thẳng lên trời không làm được bằng hệ v9 (đã thử vươn vai giơ tay → mất tay, phải đổi sang duỗi tay ra trước).
+- NPC model mới: thêm vào `MODELS` + `JOBS` (gen-npc-acts.py) + `NPC_MODELS` (charsheet.js) + `model:` trong scenes.
+- Dashboard Thử chưa có capybara và chọn loại trang lướt (SITE) — thử bằng `tools/peek.js`.
 - Mặt theo tâm trạng (cười khi nhảy, cúi nhìn điện thoại) đã mất từ v9; tóc dựng/búi chạm mép khung.
-- Các màn mới (cửa hàng, thẻ tổng kết, tab Thông tin, cảnh lướt mạng) mới soát bằng trang thử + ảnh peek,
-  người dùng chưa soát kỹ trong Chrome thật.
-- Trên GitHub còn nhánh cũ đã merge (feat/thang-chuc, feat/tu-do-v9, art/nang-cap-ui, feat/su-kien-van-phong, …)
-  — chỉ xoá khi người dùng đồng ý. Worktree `.claude/worktrees/claude-md-skills-progress-efdb9b` xoá được sau phiên này.
+- Trên GitHub còn nhánh cũ đã merge (feat/thang-chuc, feat/tu-do-v9, art/nang-cap-ui, feat/su-kien-van-phong, các nhánh
+  #14…) — chỉ xoá khi người dùng đồng ý.
+- Thư mục repo ở máy này: `C:\Users\dien.phan\Downloads\dong-nghiep-ao-pixel` (mục Git ghi `E:\Work Space\cobie-project`
+  là máy khác) — Chrome phải nạp extension từ đúng thư mục đang sửa. File `src/art/scenes-strip.js` đôi khi bị khoá tạm
+  khi ghi bằng Python (`OSError 22`) → dùng công cụ Edit hoặc chạy lại.

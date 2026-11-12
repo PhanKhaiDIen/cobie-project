@@ -1,0 +1,98 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-12T06:05:18.443Z",
+  "name": "female-15-stretch",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "5f0ddcea399bc4d5b578f0f3ce02216f31c5ac7dfea3db01fe4e644cbd16f16d",
+    "bytes": 2511
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "e537f2ab49ab76aa8840cde371b54a869b9f42a607bb8bb89f43d05bc5773dde",
+    "bytes": 2232
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../../../poses/female-15-stretch/takes/take-01/generated.png",
+      "sha256": "50ea23a70a0ff205cdd1b704fc0a29a7914a3770dc5e40cb89f30ab227bb0ad4",
+      "bytes": 1248386
+    },
+    {
+      "role": "extra",
+      "ordinal": "SECOND",
+      "path": "../female-o02-00-stand/takes/take-01/generated.png",
+      "sha256": "2ea8de0793780a364da573fda6ac503806d7d44ac05449a7bbdf84bcc6a0a75f",
+      "bytes": 1250252
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "d34a1f26f6f56103b896f3a0a0ffb8040857d66a3d8b038b37450b47d7c713cc",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 56.766,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "c88c72bd50ebe5aff06d83219759dd7bbae25a0b73805a21d271b0f8c10f67c5",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "c88c72bd50ebe5aff06d83219759dd7bbae25a0b73805a21d271b0f8c10f67c5",
+        "bytes": 1253358,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../../../poses/female-15-stretch/takes/take-01/generated.png",
+      "sha256": "50ea23a70a0ff205cdd1b704fc0a29a7914a3770dc5e40cb89f30ab227bb0ad4",
+      "bytes": 1248386
+    },
+    "change": "only her clothes change to a long-sleeve knit sweater in bright medium green with darker green shading, a knee-length pleated dark grey skirt and black flat shoes; the head, hair, face, skin colour, hands, held objects, pose, body proportions, size and position stay identical; copy the clothes exactly from the SECOND image",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [
+      {
+        "role": "the same character already wearing the new clothes (standing front view): copy the clothes, not the pose",
+        "path": "../female-o02-00-stand/takes/take-01/generated.png",
+        "sha256": "2ea8de0793780a364da573fda6ac503806d7d44ac05449a7bbdf84bcc6a0a75f",
+        "bytes": 1250252
+      }
+    ],
+    "framing": "the top of the figure about 14 percent below the top edge, its lowest point about 13 percent above the bottom edge, its left-most point about 30 percent from the left edge and its right-most point about 29 percent from the right edge"
+  },
+  "warnings": []
+}
