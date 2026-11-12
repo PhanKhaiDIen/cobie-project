@@ -55,9 +55,17 @@ function recolorSheet(img, skinHex, hairHex, shirtHex) {
 }
 
 const Sheets = { ready: false, npc: {} };
-// NPC có model RIÊNG (av.model): sheet <model>-v9.png 7 cột do design/forge/build-npc.py dựng —
-// đứng · sải A · chuyển · sải B · chuyển · hành động 1 · hành động 2. Chưa có file → dùng model thường.
-const NPC_MODELS = ["boss", "cleaner"];
+// NPC có model RIÊNG (av.model): sheet <model>-v9.png do design/forge/build-npc.py dựng — 7 cột cố định
+// đứng · sải A · chuyển · sải B · chuyển · hành động 1 · hành động 2, rồi mỗi ĐỘNG TÁC có tên (NPC_ACTS,
+// cùng thứ tự ACTS trong build-npc.py) thêm 2 cột = khung 16 + 2·i (BODY_BOW1/2, BODY_GIVE1/2… sprites.js).
+// Chưa có file → dùng model thường. Ô động tác trống → đứng yên. Tư thế model không có (ngồi, gõ…) → thân thường.
+const NPC_MODELS = ["boss", "cleaner", "shipper", "it"];
+const NPC_ACTS = ["bow", "give", "clap", "mic", "carry", "fix"];
+// model đã có ảnh động tác chưa — cảnh dùng để quyết định có vẽ thêm đạo cụ bằng code không (vd mic khi chưa có)
+function npcHasAct(model, act) {
+  const i = NPC_ACTS.indexOf(act), has = Sheets.npcHas && Sheets.npcHas[model];
+  return i >= 0 && !!has && !!has[7 + 2 * i];
+}
 
 function loadImg(file) {
   return new Promise((resolve, reject) => {
@@ -98,8 +106,12 @@ async function initCharSheets() {
     console.warn("Không nạp được sprite sheet, dùng sprite cũ:", e);
   }
   // model SẾP riêng (3 tư thế đứng/đi, màu cố định) — chưa có file thì sếp dùng model thường
+  Sheets.npcHas = {};
   for (const m of NPC_MODELS)
-    loadImg(m + "-v9.png").then((img) => { Sheets.npc[m] = img; }).catch(() => {});
+    loadImg(m + "-v9.png").then((img) => {
+      Sheets.npcHas[m] = cellsPresent(img, Math.round(img.width / SHEET_W))[0];   // ô nào có hình (1 hàng)
+      Sheets.npc[m] = img;
+    }).catch(() => {});
 }
 initCharSheets();
 
@@ -139,7 +151,11 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
   let dx = x - pad * scale;
   // khung 10-11 (đi ngang, nhìn sang PHẢI) chưa sinh → lùi về đi thẳng 1-2, khỏi lật
   // (sếp có sheet riêng đã gồm khung đi ngang → không lùi, vẫn lật theo hướng)
-  const npcSheet = av.model ? Sheets.npc[av.model] : null;
+  let npcSheet = av.model ? Sheets.npc[av.model] : null;
+  // cột trên sheet NPC: đứng 0 · đi 10-13 → 1-4 · hành động 14-15 → 5-6 · động tác 16+ → 7+
+  let npcCol = npcSheet ? (frame >= 16 ? 7 + (frame - 16) : { 0: 0, 10: 1, 12: 2, 11: 3, 13: 4, 14: 5, 15: 6 }[frame]) : null;
+  if (npcSheet && npcCol == null) npcSheet = null;               // tư thế model không có → vẽ bằng thân thường
+  else if (npcSheet && npcCol >= 7 && !(Sheets.npcHas[av.model] || [])[npcCol]) npcCol = 0;   // động tác chưa có ảnh → đứng
   const isBoss = !!npcSheet;                                   // (tên cũ: mọi NPC model riêng)
   // khung 12-13 = nhịp CHUYỂN CHÂN của chu kỳ đi 4 khung; nhân viên chưa có → giữ khung sải 10-11
   // khung 14-15 = sếp LA MẮNG (chỉ sheet sếp có) → nhân vật thường đứng yên
@@ -157,9 +173,7 @@ function drawCharSprite(ctx, frame, moodIdx, avRaw, x, y, scale, flip) {
   // flip = đi sang TRÁI: lật gương quanh khung, mọi lớp vẽ tại x = 0 trong hệ đã lật
   if (flip) { ctx.save(); ctx.translate(dx + dw, 0); ctx.scale(-1, 1); dx = 0; }
   if (isBoss) {
-    // boss-v9.png CỐ ĐỊNH 7 cột (build-boss.py): đứng · sải A · chuyển · sải B · chuyển · la 1 · la 2
-    const col = { 10: 1, 12: 2, 11: 3, 13: 4, 14: 5, 15: 6 }[frame] || 0;
-    ctx.drawImage(npcSheet, col * SHEET_W, 0, SHEET_W, SHEET_H, dx, y, dw, dh);
+    ctx.drawImage(npcSheet, npcCol * SHEET_W, 0, SHEET_W, SHEET_H, dx, y, dw, dh);
   } else {
     let hair = av.hair;
     const view = frame >= 8 ? 1 : 0;
