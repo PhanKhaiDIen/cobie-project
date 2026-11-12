@@ -14,3 +14,4 @@ design/forge/build/
 preview/
 # cau hinh quyen rieng tung may
 .claude/settings.local.json
+design/forge/wardrobe-npc/
