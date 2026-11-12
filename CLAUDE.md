@@ -295,6 +295,19 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
   (băng rôn + pháo giấy, vẽ đè MỌI cảnh trong renderStrip).
 - Soát: `LEVEL=5 DECOR=duck,luckycat,corgi node tools/peek.js working` · `LEVEL=2 PROMO=1 node tools/peek.js break`.
 
+## Thanh "Sếp nghi ngờ" + phòng giám đốc (12/11/2026)
+
+- background.js: `suspicion` 0-100, mỗi phút (alarm) lướt mạng trong giờ +`SUSP_UP` 4, làm/họp/tăng ca −`SUSP_DOWN` 2
+  (nghỉ / ở nhà giữ nguyên). Chạm 100 → `bossCallAt = Date.now()`, `bossCallsToday++`, tụt về `SUSP_AFTER_CALL` 50.
+  Sang ngày mới reset; `history[ngày].calls`. ~25 phút lướt liên tục là bị gọi.
+- bar: thanh thứ 3 "Sếp nghi" (`#suspBar`, ≥ 40 vàng, ≥ 70 đỏ, title có số lần bị gọi hôm nay). Trong `BOSS_CALL_MS`
+  25 giây sau `bossCallAt` → `globalThis.BOSS_CALL` → renderStrip vẽ `sceneBossRoom` ĐÈ mọi cảnh (XEM THỬ thì không).
+  `globalThis.SUSPICION ≥ 70` → khi lướt mạng sếp ghé bàn dày hơn (chu kỳ 50 khung thay vì 80).
+- Cảnh: tường gỗ, cửa sổ lớn trời theo giờ thật (ctx co giãn KHÔNG có save/clip — vẽ trời tay), sếp khua tay sau bàn,
+  mình đứng cúi đầu + mồ hôi, câu la `BOSS_ROOM_LINES` đổi mỗi 3 giây.
+- Soát: `BOSSCALL=1 node tools/peek.js working --w 1160 --h 128` · `SUSP=80 node tools/peek.js slacking`.
+- Chưa làm: dashboard 🧪 chưa có nút ép cảnh gọi lên phòng; thẻ tổng kết chưa hiện số lần bị gọi.
+
 ## Cách test (không có framework)
 
 - **Dashboard trong extension**: nút 🧪 trên panel → src/dev/dashboard.html.
@@ -392,7 +405,7 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
    về một chỗ để sau này port được.
 
 **KHO Ý TƯỞNG (12/11/2026, làm dần — ưu tiên ★):**
-- ★ **Thanh "Sếp nghi ngờ"**: lướt mạng tăng, làm tập trung giảm; đầy → sếp gọi lên phòng (cảnh riêng). Không phạt thật.
+- ✅ **Thanh "Sếp nghi ngờ"** (đã làm, nhánh `feat/sep-nghi-ngo` — xem mục riêng bên dưới).
 - ★ **Comic 4 khung cuối ngày**: tự ghép 4 khoảnh khắc trong ngày (renderStrip) → ảnh để đăng story.
 - ★ **Tiệc cuối năm (YEP)**: sân khấu, bốc thăm — trúng chảo chống dính (thường) / xe máy (siêu hiếm). Hợp mùa 12-1.
 - Sự kiện công sở VN: team building (thứ 6 cuối tháng, áo đồng phục, sếp cầm loa) · đi muộn gặp sếp ở thang máy ·

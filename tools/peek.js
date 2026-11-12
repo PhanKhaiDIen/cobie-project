@@ -183,6 +183,8 @@ if (E.LEVEL || E.DECOR) {
 }
 if (E.SITE) globalThis.SLACK_SITE = E.SITE;   // cảnh lướt mạng: SITE=youtube.com | tiktok.com | shopee.vn …
 if (E.PROMO) globalThis.PROMO = { name: RANKS[Math.max(1, +(E.LEVEL || 1))].name };
+if (E.BOSSCALL) globalThis.BOSS_CALL = true;   // phòng giám đốc (thanh Sếp nghi ngờ đầy)
+if (E.SUSP) globalThis.SUSPICION = +E.SUSP;    // ≥ 70 → sếp ghé bàn dày hơn khi lướt mạng
 globalThis.WORK_STATS = { workMin: 120, continuous: +(E.CONT || 10), tabs: +(E.TABS || 8), meetMin: +(E.MEET || 0),
                           workEnd: E.WEND != null ? +E.WEND : 18 };
 if (E.DATE) globalThis.FORCE_DATE = E.DATE;

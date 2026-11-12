@@ -915,7 +915,8 @@ function officeHigh(ctx, av, f, W, H, night, t, mode) {
   // LƯỚT MẠNG ngay tại bàn (mode "slack"): màn hình player hiện trang đang xem; ~22s một lần sếp đi từ cửa
   // vào đứng sau lưng ~3s (mình alt-tab sang Excel) rồi đi ra. Không chồng lên sự kiện có sếp (3, 14).
   const slack = mode === "slack";
-  const vk = f % 80, bossVisit = slack && !(evIn && (evIn.type === 3 || evIn.type === 14)) && vk < 36;
+  // sếp càng nghi (SUSPICION ≥ 70) càng ghé dày: ~14 giây thay vì ~22 giây
+  const vk = f % ((globalThis.SUSPICION || 0) >= 70 ? 50 : 80), bossVisit = slack && !(evIn && (evIn.type === 3 || evIn.type === 14)) && vk < 36;
   const caught = bossVisit && vk >= 12 && vk < 26;
   const slackSkin = !slack ? "" : caught ? "excel" : siteSkin(globalThis.SLACK_SITE || (globalThis.SLACK_DEMO ? SITE_DEMO[Math.floor(f / 22) % SITE_DEMO.length] : ""));
   const SLOT_EVENTS = [3, 4, 5, 6, 19];
@@ -1882,6 +1883,61 @@ function scaledCtx(ctx, S, Wl, Hl, Wr, Hr) {
   };
 }
 
+// PHÒNG GIÁM ĐỐC: thanh "Sếp nghi ngờ" đầy → bị gọi lên (bar.js bật globalThis.BOSS_CALL ~25 giây).
+// Sếp đứng sau bàn gỗ lớn khua tay la, mình đứng cúi đầu trước bàn, mồ hôi nhỏ giọt.
+const BOSS_ROOM_LINES = ["EM LƯỚT GÌ MÀ CẢ BUỔI VẬY?", "DEADLINE TỚI ĐÂU RỒI EM?", "ANH THẤY HẾT ĐÓ NHA!",
+  "LẦN SAU ANH TRỪ LƯƠNG ĐÓ!", "5H NỘP BÁO CÁO CHO ANH!"];
+function sceneBossRoom(ctx, av, f, t, W, H) {
+  const fy = H - 10, cy = fy - 48;
+  px(ctx, 0, 0, W, H, "#3B2A22");                                   // tường ốp gỗ tối
+  for (let x = 0; x < W; x += 24) px(ctx, x, 0, 1, fy, "#2E2019");
+  px(ctx, 0, fy - 20, W, 1, "#5C4332");                             // nẹp ngang chân tường
+  const wx = (W * 0.5 - 50) | 0, wy = 4, ww = 100, wh = Math.max(16, fy - 34);
+  px(ctx, wx - 2, wy - 2, ww + 4, wh + 4, "#1E1510");               // cửa sổ lớn sau lưng sếp
+  const SP = SKY_PHASES[dayPhase(realHour())], dark = dayPhase(realHour()) === "night";
+  px(ctx, wx, wy, ww, wh, SP.mid); px(ctx, wx, wy, ww, 5, SP.top);  // trời theo giờ thật (ctx co giãn không clip được)
+  for (let i = 0; i < 5; i++) {                                    // toà nhà phía xa
+    const h = 6 + ((i * 7) % 4) * 3;
+    px(ctx, wx + i * 20 + 2, wy + wh - h, 15, h, dark ? "#181D33" : "#A8C6DD");
+    if (dark) px(ctx, wx + i * 20 + 6, wy + wh - h + 2, 2, 2, "#F2C14E");
+  }
+  for (let i = 1; i < 4; i++) px(ctx, wx + i * 25, wy, 1, wh, "#1E1510");
+  groundBand(ctx, W, H, "#5A2A2A", "#4E2424", "#7A3A34", "#C8322B"); // thảm đỏ
+  spRankRug(ctx, (W * 0.5 - 40) | 0, fy);
+  spBookshelf(ctx, (W * 0.12) | 0, fy);
+  spPlant(ctx, (W * 0.5 - 92) | 0, fy);
+  spPalm(ctx, wx + ww + 10, fy);
+  spClock(ctx, (W * 0.84) | 0, 6, f);
+  spFrame(ctx, (W * 0.84) | 0, 24, "#6FA8DC", "#3E7A4E");
+  // cờ + bằng khen
+  px(ctx, wx + ww + 30, 8, 14, 10, "#C8322B"); px(ctx, wx + ww + 35, 11, 4, 4, "#F2C14E"); px(ctx, wx + ww + 29, 8, 1, fy - 8, "#8A8FA0");
+
+  // SẾP sau bàn: khua tay xen kẽ, quay mặt sang trái (về phía mình)
+  const bx = (W * 0.5 + 4) | 0, beat = Math.floor(t / 260);
+  drawChar(ctx, BOSS, beat % 4 < 2 ? BODY_SCOLD1 : BODY_SCOLD2, "sneaky", bx, cy, 2.0, true);
+  // bàn giám đốc che nửa dưới sếp
+  const dx = (W * 0.5 - 30) | 0, dw = 76, dy = fy - 22;
+  px(ctx, dx, dy, dw, 3, "#7A5236"); px(ctx, dx, dy, dw, 1, "#9C6E48");
+  px(ctx, dx + 2, dy + 3, dw - 4, 19, "#5C3A26"); px(ctx, dx + 6, dy + 7, dw - 12, 11, "#4A2E1E");
+  px(ctx, dx + 30, dy - 4, 16, 4, "#2A2A33"); px(ctx, dx + 31, dy - 3, 14, 2, "#F2C14E");   // bảng tên vàng
+  px(ctx, dx + 8, dy - 6, 10, 6, "#E8E3D6"); px(ctx, dx + 9, dy - 7, 8, 1, "#F5EFDD");     // chồng hồ sơ
+  px(ctx, dx + 60, dy - 5, 4, 5, "#E0A23C");                         // cốc trà
+  // MÌNH đứng trước bàn, bên trái, cúi đầu
+  const mx = (W * 0.5 - 62) | 0;
+  drawChar(ctx, av, BODY_STAND, "tired", mx, cy + 1, 2.0, false);
+  for (let i = 0; i < 2; i++) {                                     // giọt mồ hôi rơi
+    const d = (Math.floor(t / 120) + i * 5) % 10;
+    px(ctx, mx + 24 + i * 4, cy + 6 + d, 2, 2, "#8FD3F0");
+  }
+  // bong bóng của sếp (lời la đổi mỗi ~3 giây)
+  globalThis.SCENE_BUBBLE = true;
+  const msg = BOSS_ROOM_LINES[Math.floor(t / 3000) % BOSS_ROOM_LINES.length], bw = msg.length * 5 + 8;
+  const x0 = Math.max(2, Math.min(bx - bw + 24, W - bw - 2));
+  px(ctx, x0 - 1, 1, bw + 2, 13, "#1E1826"); px(ctx, x0, 2, bw, 11, "#FFFFFF");
+  px(ctx, bx + 8, 13, 4, 3, "#1E1826"); px(ctx, bx + 9, 13, 2, 2, "#FFFFFF");
+  ctx.fillStyle = "#C8322B"; ctx.font = "bold 8px monospace"; ctx.fillText(msg, x0 + 4, 10);
+}
+
 function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   Wr = Wr | 0; Hr = Hr | 0;
   const W = Math.floor(Wr / SCENE_SCALE), H = Math.floor(Hr / SCENE_SCALE);
@@ -1892,7 +1948,9 @@ function renderStrip(ctxReal, av, state, t, Wr, Hr) {
   globalThis.__PLAYER_AV = av; globalThis.PLAYER_POS = null; globalThis.SCENE_BUBBLE = false;
   const f = Math.floor(t / 280);
   ctx.clearRect(0, 0, W, H);
+  if (globalThis.BOSS_CALL) state = "bosscall";                     // bị gọi lên phòng: đè mọi cảnh
   switch (state) {
+    case "bosscall": sceneBossRoom(ctx, av, f, t, W, H); break;
     case "working":  sceneWork(ctx, av, f, t, W, H); break;
     case "overtime": sceneOT(ctx, av, f, t, W, H); break;
     case "meeting":  sceneMeet(ctx, av, f, W, H); break;

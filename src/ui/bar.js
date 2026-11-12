@@ -73,6 +73,16 @@ function updateMeters() {
   setBar($("#energyBar"), Math.max(8, Math.min(100,
     100 - (cfg.workMinutesToday || 0) * 0.18 - (cfg.meetingMinutesToday || 0) * 0.3)));
 }
+// SẾP NGHI NGỜ (background đếm): càng đầy càng đỏ — ngược với tâm trạng/năng lượng
+function updateSuspicion() {
+  const v = Math.max(0, Math.min(100, cfg.suspicion || 0)), el = $("#suspBar");
+  el.style.width = Math.round(v) + "%";
+  el.className = v >= 70 ? "low" : v >= 40 ? "mid" : "";
+  $("#suspMeter").title = v >= 70 ? "Sếp bắt đầu để ý rồi đó — làm việc chút đi!"
+    : "Lướt mạng trong giờ làm thì tăng, làm việc thì giảm. Đầy là bị gọi lên phòng."
+    + (cfg.bossCallsToday ? ` Hôm nay đã bị gọi ${cfg.bossCallsToday} lần.` : "");
+}
+const BOSS_CALL_MS = 25000;   // cảnh "lên phòng sếp" chiếu bao lâu sau khi bị gọi
 function daysToSalary() {
   const now = new Date();
   const d = Number(cfg.salaryDay || 25);
@@ -89,6 +99,7 @@ function updateStats() {
   const ds = daysToSalary();
   $("#salaryCount").textContent = ds === 0 ? "!!" : ds;
   updateCareer();
+  updateSuspicion();
 }
 
 /* ---------------- thăng chức + xu (src/shared/career.js) ---------------- */
@@ -192,6 +203,9 @@ function loop(t) {
   if (cfg) globalThis.CAREER = careerForScene(cfg);      // ghế/bảng tên theo cấp + đồ bày bàn
   drawPortrait();                                        // chỉ vẽ lại khi avatar đổi / sheet vừa nạp xong
   if (globalThis.PROMO && t > promoUntil) globalThis.PROMO = null;
+  globalThis.SUSPICION = demoState ? 0 : (cfg && cfg.suspicion) || 0;   // sếp đi tuần dày hơn khi nghi
+  // vừa bị gọi lên phòng → cảnh riêng đè trạng thái hiện tại (XEM THỬ thì không)
+  globalThis.BOSS_CALL = !demoState && !!cfg && Date.now() - (cfg.bossCallAt || 0) < BOSS_CALL_MS;
   trackEvent(state, t);
   renderStrip(ctx, (cfg && cfg.avatar) || {}, state, t, cv.width, cv.height);
   placeSpeech(t);
@@ -252,6 +266,12 @@ chrome.storage.onChanged.addListener((changes) => {
   if (changes.workMinutesToday || changes.meetingMinutesToday || changes.salaryDay) {
     updateStats();
     if (currentState) updateMeters();
+  }
+  if (changes.suspicion || changes.bossCallsToday) updateSuspicion();
+  if (changes.bossCallAt && cfg.bossCallAt && !demoState) {   // vừa bị gọi lên phòng
+    const sp = $("#speech");
+    sp.hidden = false; sp.textContent = "Dạ... em lên liền ạ";
+    speechTimer = performance.now();
   }
   if (changes.reason && !demoState) $("#stateLabel").title = cfg.reason || "";
   if (changes.careerMinutes || changes.coinPoints || changes.coinsBonus || changes.coinsSpent) {

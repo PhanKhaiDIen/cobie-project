@@ -58,6 +58,9 @@ const DEFAULTS = {
   // số liệu cho THẺ TỔNG KẾT (reset mỗi ngày, ngày cũ dồn vào history)
   slackMinutesToday: 0, overtimeMinutesToday: 0, maxTabsToday: 0, longestStreakToday: 0,
   bossScoldToday: 0,   // bar.js cộng khi sự kiện "sếp la" xuất hiện
+  // THANH "SẾP NGHI NGỜ" 0-100: lướt mạng trong giờ +SUSP_UP / phút, làm-họp-tăng ca −SUSP_DOWN / phút.
+  // Đầy → sếp gọi lên phòng (bossCallAt = lúc gọi, bar.js chiếu cảnh riêng ~25 giây) rồi tụt về SUSP_AFTER_CALL.
+  suspicion: 0, bossCallAt: 0, bossCallsToday: 0,
   tabCount: 0,         // số tab đang mở (cảnh: ≥ 30 tab là bốc khói)
   history: {},         // { "2026-11-11": {work, meet, slack, ot, tabs, streak, scold} } — giữ 14 ngày
   seenEvents: {},      // sổ sưu tầm: { type: số lần gặp } — bar.js ghi
@@ -76,6 +79,7 @@ const DEFAULTS = {
                        // Chỉ lưu tên miền (không đường dẫn / nội dung), xoá khi không còn lướt.
 };
 const PAYDAY_BONUS = 150;   // = career.js
+const SUSP_UP = 4, SUSP_DOWN = 2, SUSP_AFTER_CALL = 50;   // ~25 phút lướt liên tục là bị gọi lên phòng
 
 function hostMatches(url, hosts) {
   try {
@@ -109,7 +113,7 @@ async function detect(countMinutes = false) {
       const h = { ...(data.history || {}) };
       h[data.dayKey] = { work: data.workMinutesToday, meet: data.meetingMinutesToday, slack: data.slackMinutesToday,
                          ot: data.overtimeMinutesToday, tabs: data.maxTabsToday, streak: data.longestStreakToday,
-                         scold: data.bossScoldToday };
+                         scold: data.bossScoldToday, calls: data.bossCallsToday };
       const keys = Object.keys(h);
       keys.slice(0, Math.max(0, keys.length - 14)).forEach((k) => delete h[k]);
       data.history = h;
@@ -119,6 +123,7 @@ async function detect(countMinutes = false) {
     data.workMinutesToday = 0;
     data.slackMinutesToday = 0; data.overtimeMinutesToday = 0; data.maxTabsToday = 0;
     data.longestStreakToday = 0; data.bossScoldToday = 0;
+    data.suspicion = 0; data.bossCallsToday = 0;             // sáng ra sếp "quên" chuyện hôm qua
   }
   // người dùng cũ: khởi tạo kinh nghiệm + xu từ lịch sử đã có (một lần)
   if (data.careerMinutes < 0) {
@@ -223,6 +228,20 @@ async function detect(countMinutes = false) {
     } else if (state === "break" || state === "home" || state === "off") {
       data.continuousWork = 0;
     }
+  }
+
+  // Sếp nghi ngờ: tính theo trạng thái THẬT (trước khi ngày lương đè lên)
+  if (countMinutes) {
+    let s = data.suspicion || 0;
+    if (state === "slacking") s += SUSP_UP;
+    else if (state === "working" || state === "overtime" || state === "meeting") s -= SUSP_DOWN;
+    s = Math.max(0, Math.min(100, s));
+    if (s >= 100) {
+      data.bossCallAt = Date.now();
+      data.bossCallsToday = (data.bossCallsToday || 0) + 1;
+      s = SUSP_AFTER_CALL;
+    }
+    data.suspicion = s;
   }
 
   // Ngày lương đè lên mọi trạng thái trong cả ngày hôm đó
