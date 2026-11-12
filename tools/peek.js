@@ -161,7 +161,7 @@ class FakeImage {
 globalThis.chrome = { runtime: { getURL: (p) => p } };
 globalThis.document = { createElement: () => new FakeCanvas() };
 globalThis.Image = FakeImage;
-for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js"])
+for (const f of ["palette.js", "charsheet.js", "sprites.js", "scenes-strip.js", "scenes-fest.js"])
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/art", f), "utf8"), { filename: f });
 vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/shared/career.js"), "utf8"), { filename: "career.js" });
 
@@ -185,6 +185,7 @@ if (E.SITE) globalThis.SLACK_SITE = E.SITE;   // cảnh lướt mạng: SITE=you
 if (E.PROMO) globalThis.PROMO = { name: RANKS[Math.max(1, +(E.LEVEL || 1))].name };
 if (E.KPIGIFT) globalThis.PROMO = { msg: "ĐỦ KPI HÔM NAY! +30 XU", gift: true };   // hộp quà KPI
 if (E.HOL) globalThis.FORCE_HOLIDAY = E.HOL;   // ngày lễ: tet|xmas|halloween|valentine|women83|women2010|teacher|midautumn|sale|reunif|national
+if (E.DECO) globalThis.FORCE_DECOR = E.DECO;  // chỉ trang trí (cửa sổ dài, không hoạt cảnh) — cùng tên dịp như HOL
 if (E.VN) globalThis.FORCE_VN = E.VN;   // sự kiện công sở VN: lunch|altar|teambuild (working) · groupchat (off) · latepay (salary)
 if (E.YEP) globalThis.FORCE_YEP = true;   // tiệc cuối năm (--t: 5000 phát biểu, 25000 bốc thăm, 40000 trúng giải)
 if (E.PNAME) globalThis.PLAYER_NAME = E.PNAME;   // tên mình → đổi giải YEP

@@ -56,6 +56,8 @@ src/art/sprites.js            drawChar() chữ ký cũ → cầu nối drawCharS
                               FRAME_OF (khung 0-13, 14-15 = sếp la); fallback legacy
 src/art/scenes-strip.js       8 CẢNH + 21 SỰ KIỆN + NPC + thời gian thật (~1400 dòng — KHÔNG
                               đọc cả file, dùng tools/ctx.js)
+src/art/scenes-fest.js        TRANG TRÍ NGÀY LỄ treo theo cửa sổ dài (holidayDecor, festBack/festFront/festFloor) —
+                              nạp SAU scenes-strip.js ở bar/dashboard/recap/shop + peek.js
 src/art/scenes-iso.js         KHÔNG dùng nữa (cảnh isometric cũ, giữ tham khảo)
 src/art/palette.js            px()/dither() + swatch/tên creator (SKINS/HAIR_COLORS/SHIRTS,
                               HAIR9_NAMES/WEAR_NAMES v9) — PHẢI cùng thứ tự *_TONES (charsheet.js)
@@ -406,12 +408,36 @@ Thứ tự ưu tiên (ngày lương đè lên tất cả, bộ đếm vẫn ch�
 - 4 lớp mỗi dịp: `holidaySky` ngoài kính (tuyết Noel, trăng + đèn lồng Trung thu, ma bay Halloween, pháo hoa đêm Tết) ·
   `holidayActor` người đi lại sau dãy bàn, vòng 24 giây cửa → bàn → đứng làm việc của dịp → ra (`HOLIDAY_ACTOR`: chỉ dùng
   NPC không ngồi bàn — BOSS / SHIPPER / ITGUY; đội đầu santa/pumpkin, đạo cụ lì xì / bao quà / hoa / bánh / hộp hàng / vali)
-  · `holidayRoom` trong phòng (cánh mai đào rơi, tim bay, đèn chập chờn, hộp hàng chất đống) · `seasonDecor` treo trần +
-  món dưới sàn cho mọi dịp · thoại `HOLIDAY_LINES` (hiện 2/3 thời gian, nhường giờ về / sự kiện VN).
+  · `holidayRoom` trong phòng (cánh mai đào rơi, tim bay, đèn chập chờn, hộp hàng chất đống) · trang trí (mục dưới) ·
+  thoại `HOLIDAY_LINES` (hiện 2/3 thời gian, lệch trái nhường băng rôn giữa trần, nhường giờ về / sự kiện VN).
 - Người đi lại nhường sự kiện văn phòng có walker, sự kiện VN, giờ về; ban đêm (OT) chỉ còn trang trí + ngoài kính.
 - Dashboard tab Đặc biệt: nút "Lễ: …" (`HOLIDAY_NAMES`); lịch ngày đặc biệt liệt kê cả ngày lễ.
 - Soát: `HOL=tet|xmas|halloween|valentine|women83|women2010|teacher|midautumn|sale|reunif|national node tools/peek.js
   working --hour 10 --t 10000` (t 10000 = lúc người đi lại đang đứng ở bàn); đêm: `… overtime --hour 21`.
+
+## Trang trí ngày lễ — cửa sổ dài (12/11/2026, `src/art/scenes-fest.js`)
+
+- NGƯỜI DÙNG: trang trí phải kéo dài như văn phòng thật và "thật đẹp, thật rực rỡ, đừng sơ sài" (bản cũ chỉ 1 dây
+  treo + 1 món dưới sàn). Tách 2 lớp: TRANG TRÍ treo lâu (`holidayDecor()`) · HOẠT CẢNH chỉ quanh đúng ngày (`holiday()`).
+- Cửa sổ trang trí → cao điểm: Tết rằm Chạp (−15) → mùng 10, cao điểm −5 → mùng 8 (Tết thắng Valentine khi trùng) ·
+  Valentine 12-15/2 → 14/2 · 8/3: 6-10/3 · 30/4: 23/4-1/5 → 28-30/4 · 2/9: 26/8-3/9 → 31/8-2/9 · Trung thu mùng 1 → 16
+  tháng 8 âm → 4 ngày trước rằm · 20/10: 18-22/10 · Halloween 23/10-1/11 → 28/10-1/11 · 20/11: 17-20/11 · Noel cả tháng 12
+  → 18-26/12 · sale: băng rôn từ hôm trước. Ngày lễ đúng hôm luôn thắng; ngày sale giữa tháng 12 vẫn giữ trang trí Noel
+  (băng rôn SALE thay băng rôn lễ). `FORCE_DECOR` ép riêng trang trí (holiday() = null); peek `DECO=<dịp>`.
+- 7 lớp: `festBack` (vẽ ngay sau tường kính, người / bàn / nội thất đè lên) — dán kính ở 1/4 mỗi ô (giữa ô đã có đồ
+  treo), đèn nháy dọc bệ kính, vách + cửa (câu đối, vòng nguyệt quế + tất, ma dán cửa + nhện, vòng hoa, cờ cắm chéo…) ·
+  `festFront` (cuối cảnh) — dây võng giữa các đố kính + đồ treo ở điểm neo / giữa nhịp (lồng đèn, dây pháo, lì xì, châu
+  thông + bóng, cờ đuôi nheo + dơi / nhện, tim, quả cầu hoa, hạc giấy, đèn ông sao / cá chép, dây cờ đỏ sao vàng), băng
+  rôn giữa trần (`FEST[d].banner`, đổi câu 6 giây; Tết có can chi `canChi(tetYear())`), đồ trên TỪNG bàn (nóc màn hình
+  x+6…26 đỉnh fy−43: mũ Noel, bí ngô, đèn lồng; góc phải mặt bàn x+27…30: lì xì, quà, nến, lọ hoa, cờ) ·
+  `festFloor` qua officeDecor — món lớn ≤ 36px thay bảng trắng sau bàn mình (mai vàng 120 bông, thông 4 tầng + quà, tháp
+  bí ngô + bia mộ + mèo đen, gấu bông + bóng tim, kệ vòng hoa, đầu lân + trống, cột cờ + chậu hoa, chồng hàng SALE) và món
+  nhỏ ≤ 21px đứng TRƯỚC máy photocopy cạnh cửa (quất, người tuyết, vạc phù thuỷ, xô hoa, giá đèn lồng). Màn hẹp thì
+  officeDecor tự bỏ món không vừa.
+- Hình nhỏ vẽ bằng `fArt(ctx, x, y, rows, pal)` — mỗi dòng một chuỗi, "." trong suốt, ký tự → màu (`FA` + `PAL`). Ban đêm
+  quầng sáng `fGlow` vẽ TRƯỚC hình (vẽ sau thành lốm đốm).
+- Dashboard tab Đặc biệt: nút "Lễ: chỉ trang trí" (bật thì các nút Lễ dùng FORCE_DECOR); lịch ghi "treo trang trí …".
+- Soát: `DECO=tet node tools/peek.js working --w 1160 --h 128 --hour 10` · `HOL=xmas … overtime --hour 21` · `--w 640` (hẹp).
 
 ## Cách test (không có framework)
 
